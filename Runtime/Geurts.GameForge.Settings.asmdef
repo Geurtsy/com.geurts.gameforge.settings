@@ -1,0 +1,13 @@
+{
+  "name": "Geurts.GameForge.Settings",
+  "rootNamespace": "Geurts.GameForge.Settings",
+  "references": [
+    "Geurts.GameForge.God",
+    "QFSW.QC"
+  ],
+  "autoReferenced": true,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "Sirenix.OdinInspector.Attributes.dll"
+  ]
+}

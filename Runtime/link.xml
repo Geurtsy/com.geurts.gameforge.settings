@@ -1,0 +1,5 @@
+<linker>
+  <assembly fullname="Geurts.GameForge.Settings">
+    <type fullname="Geurts.GameForge.Settings.SettingsBrick" preserve="all" />
+  </assembly>
+</linker>

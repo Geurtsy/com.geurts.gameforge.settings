@@ -1,0 +1,17 @@
+{
+  "name": "Geurts.GameForge.Settings.Editor.Tests",
+  "rootNamespace": "Geurts.GameForge.Settings.Tests",
+  "references": [
+    "Geurts.GameForge.Settings",
+    "Geurts.GameForge.Settings.Editor",
+    "Geurts.GameForge.God",
+    "Geurts.GameForge.God.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "autoReferenced": false
+}
