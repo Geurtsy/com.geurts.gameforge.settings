@@ -22,6 +22,8 @@ namespace Geurts.GameForge.Settings.Universal
         public IReadOnlyList<ForgeSettingRegistration> Settings => _settings.AsReadOnly();
         private UniversalRenderPipelineAsset Current => _clone != null ? _clone : _source;
         /// <summary>Connects authored definitions to the current URP configuration. Construction does not activate a pipeline or capture defaults.</summary>
+        /// <param name="owner">Provider identity responsible for this value.</param>
+        /// <param name="definitions">Explicitly selected authored definitions.</param>
         public SettingsUniversalProvider(string owner, IEnumerable<SettingDefinition> definitions)
         {
             if (!ForgeSettingDescriptor.ValidId(owner)) throw new ArgumentException("A stable rendering owner is required.");

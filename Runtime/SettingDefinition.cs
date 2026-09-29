@@ -77,6 +77,7 @@ namespace Geurts.GameForge.Settings
         public SettingsCategory CategoryAsset => _categoryAsset;
         private bool IsStructured => _type == FORGE_SETTING_TYPE.STRUCTURED;
         /// <summary>Creates validated immutable metadata; it never invokes the effect adapter.</summary>
+        /// <returns>Validated immutable setting metadata.</returns>
         public ForgeSettingDescriptor Describe()
         {
             string codec = _type == FORGE_SETTING_TYPE.STRUCTURED ? _codec : _type == FORGE_SETTING_TYPE.BOOLEAN ? "Boolean" : _type == FORGE_SETTING_TYPE.INTEGER ? "Integer" : _type == FORGE_SETTING_TYPE.FLOAT ? "Float" : _type == FORGE_SETTING_TYPE.CHOICE ? "Choice" : "String";
@@ -86,17 +87,33 @@ namespace Geurts.GameForge.Settings
                 _searchTerms, _uiHint, _categoryAsset ? _categoryAsset.Label : _category, _categoryAsset ? _categoryAsset.Order : 0, _developerOnly, _maximumLength);
         }
         /// <summary>Configures an in-memory authoring draft; the Editor caller owns Undo and targeted saving.</summary>
+        /// <param name="id">Stable owner-qualified identity.</param>
+        /// <param name="owner">Provider identity responsible for this value.</param>
+        /// <param name="label">Human-readable label.</param>
+        /// <param name="description">Explanation presented to the author or player.</param>
+        /// <param name="defaultValue">Explicit authored default; never captured from runtime implicitly.</param>
+        /// <param name="adapter">Registered effect adapter key.</param>
+        /// <param name="minimum">Inclusive supported minimum.</param>
+        /// <param name="maximum">Inclusive supported maximum.</param>
+        /// <param name="choices">Stable supported choice identities.</param>
+        /// <param name="group">Linked transaction identity, or empty for an independent value.</param>
+        /// <param name="displayRisky">Whether acceptance requires confirmed display readback.</param>
+        /// <param name="timing">Explicit activation boundary.</param>
         public void Configure(string id, string owner, string label, string description, ForgeSettingValue defaultValue, string adapter, double minimum = 0, double maximum = 100,
             string[] choices = null, string group = "", bool displayRisky = false, FORGE_SETTING_TIMING timing = FORGE_SETTING_TIMING.AFTER_APPLY)
         { _id = id; _owner = owner; _label = label; _description = description; _type = defaultValue.Type; _defaultValue = defaultValue.Text; _codec = defaultValue.Codec; _adapter = adapter; _minimum = minimum; _maximum = maximum; _choices = choices == null ? Array.Empty<string>() : (string[])choices.Clone(); _group = group; _displayRisky = displayRisky; _timing = timing; }
         /// <summary>Assigns a fresh identity to an explicitly duplicated authoring draft.</summary>
         public void AssignDuplicateIdentity() { _id = _id + "." + Guid.NewGuid().ToString("N"); _label += " Copy"; }
         /// <summary>Changes presentation only; callers own Undo and targeted saving.</summary>
+        /// <param name="label">Human-readable label.</param>
+        /// <param name="category">Reusable authored category, or null to use inline presentation.</param>
         public void ConfigurePresentation(string label, SettingsCategory category) { _label = label; _categoryAsset = category; }
         /// <summary>Explicitly adopts a reviewed baseline. Never called by registration or opening an inspector.</summary>
+        /// <param name="value">Typed candidate value.</param>
         public void AdoptDefault(ForgeSettingValue value)
         { string error = Describe().Validate(value); if (error != null) throw new ArgumentException(error); _defaultValue = value.Text; }
         /// <summary>Validates this draft through the same descriptor rules as runtime registration.</summary>
+        /// <returns>A validation explanation for this authoring draft.</returns>
         [Button("Validate definition")]
         public string ValidateDefinition() { try { Describe(); return "Valid definition. Adapter and menu coverage require catalogue validation."; } catch (Exception error) { return error.Message; } }
     }

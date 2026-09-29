@@ -8,9 +8,16 @@ using Geurts.GameForge.God;
 
 namespace Geurts.GameForge.Settings
 {
-    public sealed partial class SettingsService
+    public sealed partial class SettingsService : IForgeSettingsActivation
     {
+        Task IForgeSettingsActivation.ActivateAsync(FORGE_SETTING_TIMING timing, CancellationToken cancellation)
+        {
+            if (timing != FORGE_SETTING_TIMING.NEXT_SCENE && timing != FORGE_SETTING_TIMING.NEXT_RUN) throw new ArgumentException("Game lifecycle hooks accept only next-scene or next-run success.");
+            return ActivateAsync(timing, cancellation);
+        }
         /// <summary>Initializes actual state and activates current defaults or accepted saved values at startup. Registration itself stays inert.</summary>
+        /// <param name="cancellation">Cancellation requested by the operation owner.</param>
+        /// <returns>An awaitable result completing after the documented operation.</returns>
         public async Task InitializeAsync(CancellationToken cancellation = default)
         {
             CheckMutable();
@@ -21,6 +28,10 @@ namespace Geurts.GameForge.Settings
         }
 
         /// <summary>Consumes an explicit successful owner boundary. Next-run values are never inferred from scene events.</summary>
+        /// <param name="timing">Explicit activation boundary.</param>
+        /// <param name="cancellation">Cancellation requested by the operation owner.</param>
+        /// <param name="startup">Whether this call represents service initialization and may activate accepted startup values.</param>
+        /// <returns>An awaitable result completing after the documented operation.</returns>
         public async Task ActivateAsync(FORGE_SETTING_TIMING timing, CancellationToken cancellation = default, bool startup = false)
         {
             CheckMutable(); IsBusy = true; Notify();
@@ -37,12 +48,13 @@ namespace Geurts.GameForge.Settings
                         if (unit.Any(entry => Availability(entry) != null)) continue;
                         // A fresh startup can activate previously confirmed display settings. Recovery/safe-start never does.
                         if (TemporaryDefaults && unit.Any(entry => entry.Definition.DisplayRisky)) continue;
-                        var changes = unit.ToDictionary(entry => entry, entry => entry.Committed);
+                        var changes = unit.ToDictionary(entry => entry, entry => TemporaryDefaults && entry.Definition.Default.Codec == "InputBinding" ? entry.Definition.Default : entry.Committed);
                         var projected = _entries.ToDictionary(pair => pair.Key, pair => pair.Value.Committed, StringComparer.Ordinal);
-                        string preflight = unit.Select(entry => entry.Adapter.Supports(entry.Definition.Timing) ? entry.Adapter.Preflight(entry.Definition, entry.Committed, projected) : "Unsupported activation timing.").FirstOrDefault(reason => reason != null);
+                        foreach (var change in changes) projected[change.Key.Definition.Id] = change.Value;
+                        string preflight = unit.Select(entry => entry.Adapter.Supports(entry.Definition.Timing) ? entry.Adapter.Preflight(entry.Definition, changes[entry], projected) : "Unsupported activation timing.").FirstOrDefault(reason => reason != null);
                         if (preflight != null) { foreach (var entry in unit) entry.Message = preflight; continue; }
                         string failure = await ExecuteUnit(unit, changes, linked.Token);
-                        foreach (var entry in unit) { entry.Deferred = failure != null; entry.Message = failure ?? "Active"; }
+                        foreach (var entry in unit) { entry.Deferred = failure != null || !entry.Committed.Equals(entry.Effective); entry.Message = failure ?? (entry.Deferred ? "Safe start uses the authored recovery binding. Saved desired controls remain preserved until explicit Apply or Reset." : "Active"); }
                     }
                 }
                 finally { _operation = null; IsBusy = false; if (!_disposed) Notify(); }
@@ -50,6 +62,8 @@ namespace Geurts.GameForge.Settings
         }
 
         /// <summary>Prevalidates the whole proposal, applies ordered units, retains failures and saves accepted values only.</summary>
+        /// <param name="cancellation">Cancellation requested by the operation owner.</param>
+        /// <returns>An awaitable result completing after the documented operation.</returns>
         public async Task<ForgeSettingsResult> ApplyAsync(CancellationToken cancellation = default)
         {
             CheckMutable();

@@ -17,6 +17,10 @@ namespace Geurts.GameForge.Settings
         public string Owner { get; }
         public IReadOnlyList<ForgeSettingRegistration> Settings => _settings.AsReadOnly();
         /// <summary>Connects caller-selected scene targets and authored definitions; registration remains inert.</summary>
+        /// <param name="owner">Provider identity responsible for this value.</param>
+        /// <param name="definitions">Explicitly selected authored definitions.</param>
+        /// <param name="camera">Explicit scene camera owner.</param>
+        /// <param name="terrain">Explicit scene terrain owner.</param>
         public SettingsSceneProvider(string owner, IEnumerable<SettingDefinition> definitions, Camera camera = null, Terrain terrain = null)
         {
             if (!ForgeSettingDescriptor.ValidId(owner)) throw new ArgumentException("A stable scene owner is required.");

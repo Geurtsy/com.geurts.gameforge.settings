@@ -21,6 +21,7 @@ namespace Geurts.GameForge.Settings
         public IReadOnlyList<SettingDefinition> Definitions => Array.AsReadOnly(_definitions);
         public IReadOnlyList<SettingsRuleDefinition> Rules => Array.AsReadOnly(_rules);
         /// <summary>Configures an authoring draft; callers own Unity Undo and targeted asset saving.</summary>
+        /// <param name="definitions">Explicitly selected authored definitions.</param>
         public void Configure(params SettingDefinition[] definitions) { _definitions = (SettingDefinition[])definitions.Clone(); }
     }
 }

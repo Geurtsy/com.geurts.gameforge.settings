@@ -20,6 +20,7 @@ namespace Geurts.GameForge.Settings
             {
                 if (unit.Any(entry => !values[entry].Equals(captured[entry])))
                     await BoundGroupOperation(unit, owners, group, values, captured, false, cancellation);
+                if (_disposed || unit.Any(entry => entry.Adapter != owners[entry])) throw new InvalidOperationException("Group provider stopped during application; actual owner state is unknown.");
                 foreach (var entry in unit)
                 { entry.Effective = owners[entry].Read(); if (!values[entry].Equals(entry.Effective)) throw new InvalidOperationException("Group readback differs for " + entry.Definition.Label); }
                 return null;
@@ -35,13 +36,15 @@ namespace Geurts.GameForge.Settings
             owners = owners ?? unit.ToDictionary(entry => entry, entry => entry.Adapter);
             try
             {
+                if (_disposed || unit.Any(entry => entry.Adapter != owners[entry] || !owners[entry].CanRestore)) throw new InvalidOperationException("Group provider is no longer available for restoration.");
                 if (unit.Any(entry => entry.OperationUncertain)) throw new InvalidOperationException("An unfinished group operation prevents safe restoration.");
                 var group = (owners[unit[0]] as IForgeSettingGroupMember)?.Coordinator ?? throw new InvalidOperationException("Group owner unavailable.");
                 await BoundGroupOperation(unit, owners, group, captured, captured, true, CancellationToken.None);
                 foreach (var entry in unit) { entry.Effective = owners[entry].Read(); if (!captured[entry].Equals(entry.Effective)) throw new InvalidOperationException("Group restoration readback differs."); }
                 return null;
             }
-            catch (Exception error) { return error.Message; }
+            catch (Exception error)
+            { foreach (var entry in unit) entry.Effective = entry.OperationUncertain ? null : SafeRead(entry); return error.Message; }
         }
         private async Task BoundGroupOperation(Entry[] unit, Dictionary<Entry, IForgeSettingAdapter> owners, IForgeSettingsGroup group,
             Dictionary<Entry, ForgeSettingValue> values, Dictionary<Entry, ForgeSettingValue> captured, bool restoring, CancellationToken cancellation)
@@ -65,6 +68,7 @@ namespace Geurts.GameForge.Settings
             try
             {
                 try { await operation; } catch { }
+                if (_disposed || unit.Any(entry => entry.Adapter != owners[entry] || !owners[entry].CanRestore)) return;
                 if (!restoring)
                 {
                     using (var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(_options.AdapterTimeoutSeconds)))

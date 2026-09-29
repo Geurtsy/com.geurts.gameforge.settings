@@ -4,12 +4,60 @@ using System.Threading.Tasks;
 using Geurts.GameForge.God;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEditor;
+using System.Collections.Generic;
+using Geurts.GameForge.Settings.Editor;
 
 namespace Geurts.GameForge.Settings.Tests
 {
     /// <summary>Verifies real Inspector-wired configuration receivers across staging and provider replacement.</summary>
     public sealed class SettingsAuthoringTests
     {
+        /// <summary>A catalogue reference alone cannot satisfy a required adapter; an explicitly connected prefab source can.</summary>
+        [Test] public void RequiredAdapterNeedsConnectedHostSource()
+        {
+            string folder = "Assets/_Project/Settings/SettingsGate" + System.Guid.NewGuid().ToString("N");
+            bool projectCreated = !AssetDatabase.IsValidFolder("Assets/_Project"); if (projectCreated) AssetDatabase.CreateFolder("Assets", "_Project");
+            bool settingsCreated = !AssetDatabase.IsValidFolder("Assets/_Project/Settings"); if (settingsCreated) AssetDatabase.CreateFolder("Assets/_Project", "Settings");
+            AssetDatabase.CreateFolder("Assets/_Project/Settings", System.IO.Path.GetFileName(folder)); AssetDatabase.CreateFolder(folder, "Resources");
+            var instance = new GameObject("Required provider");
+            try
+            {
+                var definition = ScriptableObject.CreateInstance<SettingDefinition>(); definition.Configure("game.gate.value", "game.gate", "Gate", "Required effect", ForgeSettingValue.Float(1), "game.appliedValue"); AssetDatabase.CreateAsset(definition, folder + "/Definition.asset");
+                var catalogue = ScriptableObject.CreateInstance<SettingsCatalogue>(); catalogue.Configure(definition); AssetDatabase.CreateAsset(catalogue, folder + "/Resources/Catalogue.asset");
+                Assert.That(SettingsBuildValidation.ValidateDefinitions().Any(error => error.Contains("game.gate.value") && error.Contains("required external adapter")), Is.True);
+                var receiver = instance.AddComponent<SettingsAppliedValue>(); receiver.Configure(definition); var host = instance.AddComponent<SettingsProviderHost>(); host.Configure(receiver);
+                var prefab = PrefabUtility.SaveAsPrefabAsset(instance, folder + "/Provider.prefab");
+                using (var serialized = new SerializedObject(catalogue)) { serialized.FindProperty("_providerPrefab").objectReferenceValue = prefab; serialized.ApplyModifiedPropertiesWithoutUndo(); }
+                Assert.That(SettingsBuildValidation.ValidateDefinitions().Where(error => error.Contains("game.gate.value")), Is.Empty);
+            }
+            finally { Object.DestroyImmediate(instance); AssetDatabase.DeleteAsset(folder); if (settingsCreated) AssetDatabase.DeleteAsset("Assets/_Project/Settings"); if (projectCreated) AssetDatabase.DeleteAsset("Assets/_Project"); }
+        }
+        /// <summary>Authored ALL and ANY conditions evaluate the full typed proposal and identify every participating definition.</summary>
+        [TestCase(false)] [TestCase(true)] public void ConditionalRulesRetainAllParticipants(bool any)
+        {
+            var left = ScriptableObject.CreateInstance<SettingDefinition>(); var right = ScriptableObject.CreateInstance<SettingDefinition>(); var extra = ScriptableObject.CreateInstance<SettingDefinition>(); var rule = ScriptableObject.CreateInstance<SettingsRuleDefinition>();
+            try
+            {
+                left.Configure("game.rule.left", "game.rule", "Left", "Activating condition", ForgeSettingValue.Boolean(false), "game.appliedValue");
+                right.Configure("game.rule.right", "game.rule", "Right", "Required value", ForgeSettingValue.Boolean(false), "game.appliedValue");
+                extra.Configure("game.rule.extra", "game.rule", "Extra", "Second condition", ForgeSettingValue.Boolean(false), "game.appliedValue");
+                using (var serialized = new SerializedObject(rule))
+                {
+                    serialized.FindProperty("_left").objectReferenceValue = left; serialized.FindProperty("_right").objectReferenceValue = right;
+                    serialized.FindProperty("_anyCondition").boolValue = any;
+                    var conditions = serialized.FindProperty("_conditions"); conditions.arraySize = 1;
+                    var condition = conditions.GetArrayElementAtIndex(0); condition.FindPropertyRelative("Definition").objectReferenceValue = extra; condition.FindPropertyRelative("Value").stringValue = "true";
+                    serialized.ApplyModifiedPropertiesWithoutUndo();
+                }
+                var compiled = rule.Compile(); Assert.That(compiled.Settings.Count, Is.EqualTo(3));
+                var values = new Dictionary<string, ForgeSettingValue> { [left.Id] = ForgeSettingValue.Boolean(true), [right.Id] = ForgeSettingValue.Boolean(false), [extra.Id] = ForgeSettingValue.Boolean(false) };
+                Assert.That(compiled.Validate(values) != null, Is.EqualTo(any));
+                values[extra.Id] = ForgeSettingValue.Boolean(true); Assert.That(compiled.Validate(values), Is.Not.Null);
+                values[right.Id] = ForgeSettingValue.Boolean(true); Assert.That(compiled.Validate(values), Is.Null);
+            }
+            finally { Object.DestroyImmediate(rule); Object.DestroyImmediate(left); Object.DestroyImmediate(right); Object.DestroyImmediate(extra); }
+        }
         /// <summary>Definition discovery remains visible without a provider; activation reaches only the assigned receiver.</summary>
         [Test] public async Task AuthoredReceiverActivatesOnlyAcceptedValuesAndReconnects()
         {

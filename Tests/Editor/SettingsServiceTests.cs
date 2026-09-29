@@ -40,6 +40,65 @@ namespace Geurts.GameForge.Settings.Tests
         private IDisposable Register(params ForgeSettingRegistration[] settings) => _service.Register(new SettingsProvider("game.tests", settings));
         private ForgeSettingState State(string id) => _service.Snapshot().Single(state => state.Definition.Id == id);
 
+        /// <summary>A registered compatible definition migration preserves the original bytes before activating the renamed value.</summary>
+        [Test] public async Task CompatibleMigrationPreservesOriginalAndRenamesIdentity()
+        {
+            var old = new SettingsDocument { GameId = "geurts.game" }; old.Values["game.old"] = Stored(7);
+            byte[] original = new SettingsXmlCodec().Encode(old); File.WriteAllBytes(_store.Resolve("CurrentSettings.xml"), original);
+            Register(First()); _service.RegisterMigration(new RenameMigration()); await _service.InitializeAsync();
+            Assert.That(_first, Is.EqualTo(7)); Assert.That(State("game.first").IsSaved, Is.True);
+            Assert.That(File.ReadAllBytes(Directory.GetFiles(Path.Combine(_root, "Recovery")).Single()), Is.EqualTo(original));
+            var migrated = new SettingsXmlCodec().Decode(_store.Read("CurrentSettings.xml"), "geurts.game");
+            Assert.That(migrated.Values.ContainsKey("game.old"), Is.False); Assert.That(migrated.Values["game.first"].Value.AsInteger(), Is.EqualTo(7));
+        }
+        private sealed class RenameMigration : ISettingsMigration
+        {
+            public bool Applies(SettingsDocument document) => document.Values.ContainsKey("game.old");
+            public SettingsDocument Convert(SettingsDocument document) { document.Values["game.first"] = document.Values["game.old"]; document.Values.Remove("game.old"); return document; }
+        }
+
+        /// <summary>Write failures preserve the accepted runtime state and original file; retry saves without repeating effects.</summary>
+        [TestCase(112)] [TestCase(5)] [TestCase(999)] public async Task StorageFailureRetainsTruthfulUnsavedStateAndRetry(int code)
+        {
+            _service.Dispose(); _service = new SettingsService(); var storage = new FailingStore(new SettingsFileStore(_root)); _service.ConfigureStorage(storage);
+            Register(First()); await _service.InitializeAsync(); _service.Stage("game.first", ForgeSettingValue.Integer(4));
+            storage.Failure = new IOException("Injected Windows I/O failure " + code, unchecked((int)0x80070000) | code);
+            var result = await _service.ApplyAsync(); Assert.That(result.Saved, Is.False); Assert.That(_first, Is.EqualTo(4)); Assert.That(State("game.first").IsSaved, Is.False);
+            Assert.That(storage.Read("CurrentSettings.xml"), Is.Null); int calls = _calls;
+            string message = _service.Requests.Last().Message; Assert.That(message, Does.Contain("not saved"));
+            if (code != 112) Assert.That(message, Does.Not.Contain("Insufficient disk space"));
+            storage.Failure = null; Assert.That(await _service.RetrySaveAsync(), Is.True); Assert.That(_calls, Is.EqualTo(calls)); Assert.That(State("game.first").IsSaved, Is.True);
+        }
+        private sealed class FailingStore : ISettingsFileStore
+        {
+            private readonly SettingsFileStore _inner;
+            internal Exception Failure;
+            internal FailingStore(SettingsFileStore inner) { _inner = inner; }
+            public bool ReadOnly => _inner.ReadOnly;
+            public string Root => _inner.Root;
+            public byte[] Read(string path) => _inner.Read(path);
+            public void Write(string path, byte[] bytes, string hash, Action<byte[]> validate) { if (Failure != null) throw Failure; _inner.Write(path, bytes, hash, validate); }
+            public IEnumerable<string> PresetFiles() => _inner.PresetFiles();
+            public void Delete(string path, string hash) => _inner.Delete(path, hash);
+            public IEnumerable<string> BackupFiles() => _inner.BackupFiles();
+            public void Recover(string path, byte[] bytes, string hash, Action<byte[]> validate) => _inner.Recover(path, bytes, hash, validate);
+            public void Dispose() => _inner.Dispose();
+        }
+
+        /// <summary>Default refresh stages a new source default without effects, while explicit equal-valued overrides remain explicit.</summary>
+        [Test] public async Task AuthoringRefreshPreservesOverrideProvenanceAndApplyBoundary()
+        {
+            Register(First()); await _service.InitializeAsync(); int calls = _calls;
+            var revised = new ForgeSettingDescriptor("game.first", "game.tests", "Renamed", "Updated authoring metadata", ForgeSettingValue.Integer(3), minimum: 0, maximum: 100);
+            _service.RefreshDefinitions(new[] { revised });
+            Assert.That(_first, Is.EqualTo(1)); Assert.That(_calls, Is.EqualTo(calls));
+            Assert.That(State("game.first").Pending, Is.EqualTo(ForgeSettingValue.Integer(3)));
+            await _service.ApplyAsync(); Assert.That(_first, Is.EqualTo(3));
+            _service.Stage("game.first", ForgeSettingValue.Integer(3)); await _service.ApplyAsync();
+            _service.RefreshDefinitions(new[] { new ForgeSettingDescriptor("game.first", "game.tests", "Renamed again", "Updated metadata", ForgeSettingValue.Integer(4), minimum: 0, maximum: 100) });
+            Assert.That(_service.HasPending, Is.False); Assert.That(_first, Is.EqualTo(3)); Assert.That(State("game.first").FollowsDefault, Is.False);
+        }
+
         /// <summary>A repaired external write is offered only after equal byte fingerprints span the quiet interval.</summary>
         [Test] public async Task ExternalPartialWriteWaitsForStableValidBytes()
         {

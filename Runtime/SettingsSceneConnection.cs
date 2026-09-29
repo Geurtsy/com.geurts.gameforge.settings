@@ -16,6 +16,7 @@ namespace Geurts.GameForge.Settings
         [SerializeField, Tooltip("Explicit scene terrain. Its authored TerrainData is never modified.")]
         private Terrain _terrain;
         /// <summary>Creates inert adapters for the selected scene targets.</summary>
+        /// <returns>An inert provider whose registration does not apply effects.</returns>
         public override IForgeSettingsProvider CreateProvider()
         {
             if (_definitions.Length == 0 || !_definitions[0]) throw new InvalidOperationException("Assign at least one scene setting definition.");

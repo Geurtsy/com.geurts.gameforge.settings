@@ -10,6 +10,8 @@ namespace Geurts.GameForge.Settings
     {
         IReadOnlyList<string> Settings { get; }
         /// <summary>Returns a complete conflict or null; never mutates any value.</summary>
+        /// <param name="values">Complete typed candidate values keyed by stable setting identity.</param>
+        /// <returns>An actionable reason or conflict, or null when the candidate is supported.</returns>
         ForgeSettingsConflict Validate(IReadOnlyDictionary<string, ForgeSettingValue> values);
     }
     /// <summary>Safe built-in rule vocabulary, without expression execution.</summary>
@@ -22,6 +24,12 @@ namespace Geurts.GameForge.Settings
         private readonly ForgeSettingValue _when, _required;
         public IReadOnlyList<string> Settings { get; }
         /// <summary>Creates an inert rule. Requires and incompatible compare exact typed values.</summary>
+        /// <param name="kind">Closed rule or request operation.</param>
+        /// <param name="left">Stable identity of the left participant.</param>
+        /// <param name="right">Stable identity of the right participant.</param>
+        /// <param name="reason">Actionable explanation for the conflict.</param>
+        /// <param name="when">Typed left value that activates this rule.</param>
+        /// <param name="required">Typed right value required or forbidden by the rule.</param>
         public SettingsRule(SETTINGS_RULE_KIND kind, string left, string right, string reason, ForgeSettingValue when = null, ForgeSettingValue required = null)
         {
             if (!ForgeSettingDescriptor.ValidId(left) || !ForgeSettingDescriptor.ValidId(right) || left == right || string.IsNullOrWhiteSpace(reason)) throw new ArgumentException("Two distinct setting identities and an explanation are required.");
@@ -29,6 +37,8 @@ namespace Geurts.GameForge.Settings
             _kind = kind; _left = left; _right = right; _reason = reason; _when = when; _required = required; Settings = Array.AsReadOnly(new[] { left, right });
         }
         /// <summary>Reports missing members and invalid combinations without silently correcting choices.</summary>
+        /// <param name="values">Complete typed candidate values keyed by stable setting identity.</param>
+        /// <returns>An actionable reason or conflict, or null when the candidate is supported.</returns>
         public ForgeSettingsConflict Validate(IReadOnlyDictionary<string, ForgeSettingValue> values)
         {
             if (!values.TryGetValue(_left, out var left) || !values.TryGetValue(_right, out var right)) return new ForgeSettingsConflict(Settings, "Rule references a missing setting: " + _reason);

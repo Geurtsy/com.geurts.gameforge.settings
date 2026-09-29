@@ -29,6 +29,7 @@ namespace Geurts.GameForge.Settings
         public bool ReadOnly => _store?.ReadOnly ?? false;
 
         /// <summary>Attaches an explicitly selected options store. The service owns and disposes it.</summary>
+        /// <param name="store">Scoped file store owned by this service.</param>
         public void ConfigureStorage(ISettingsFileStore store)
         {
             CheckMutable(); if (_store != null) throw new InvalidOperationException("Storage is already configured.");
@@ -116,6 +117,8 @@ namespace Geurts.GameForge.Settings
             }
         }
         /// <summary>Retries storage without replaying game effects; known disk drift still blocks replacement.</summary>
+        /// <param name="cancellation">Cancellation requested by the operation owner.</param>
+        /// <returns>An awaitable result completing after the documented operation.</returns>
         public async Task<bool> RetrySaveAsync(CancellationToken cancellation = default)
         { CheckMutable(); IsBusy = true; Notify(); try { return await SaveAcceptedAsync(cancellation); } finally { IsBusy = false; if (!_disposed) Notify(); } }
         private string DescribeSaveError(Exception error)
@@ -131,6 +134,7 @@ namespace Geurts.GameForge.Settings
             return "Changes may be active but are not saved. " + error.Message + " " + space + " Retry after fixing the cause. If you restart, unsaved changes may be lost.";
         }
         /// <summary>Reads an external candidate for review; does not apply or acknowledge it for overwriting.</summary>
+        /// <returns>The review external result described above.</returns>
         public SettingsMerge ReviewExternal()
         {
             CheckMutable(); if (_store == null) throw new InvalidOperationException("Storage is not configured.");
@@ -147,6 +151,8 @@ namespace Geurts.GameForge.Settings
             return new SettingsMerge(_document ?? new SettingsDocument { GameId = _options.GameId }, local, external, _reviewHash, Revision);
         }
         /// <summary>Accepts a reviewed three-way merge as pending only. Every differing overlap needs an explicit value or default marker.</summary>
+        /// <param name="review">Previously captured revision-bound external review.</param>
+        /// <param name="resolutions">Explicit choices for every overlapping external edit.</param>
         public void StageExternalMerge(SettingsMerge review, IReadOnlyDictionary<string, SettingsStoredValue> resolutions)
         {
             CheckMutable();
@@ -200,6 +206,11 @@ namespace Geurts.GameForge.Settings
         public long Revision { get; }
         public IReadOnlyDictionary<string, (SettingsStoredValue local, SettingsStoredValue external)> Conflicts => _conflicts;
         /// <summary>Combines independent edits and records different overlapping edits without choosing a winner.</summary>
+        /// <param name="ancestor">The acknowledged common document used as the three-way merge base.</param>
+        /// <param name="local">Current local desired state including pending edits.</param>
+        /// <param name="external">Detached document read from the external editor.</param>
+        /// <param name="fingerprint">Fingerprint of the selected document version.</param>
+        /// <param name="revision">Service revision associated with this operation.</param>
         public SettingsMerge(SettingsDocument ancestor, SettingsDocument local, SettingsDocument external, string fingerprint, long revision)
         {
             External = external.Copy(); _merged = external.Copy(); Fingerprint = fingerprint; Revision = revision;
@@ -212,6 +223,8 @@ namespace Geurts.GameForge.Settings
             }
         }
         /// <summary>Creates a resolved candidate; null resolution means follow Default. Unresolved overlaps are rejected.</summary>
+        /// <param name="resolutions">Explicit choices for every overlapping external edit.</param>
+        /// <returns>The resolve result described above.</returns>
         public SettingsDocument Resolve(IReadOnlyDictionary<string, SettingsStoredValue> resolutions)
         {
             var result = _merged.Copy();

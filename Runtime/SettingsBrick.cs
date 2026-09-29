@@ -40,6 +40,7 @@ namespace Geurts.GameForge.Settings
                 context.Provide<IForgeSettingsPresets>(_service);
                 context.Provide<IForgeSettingsFiles>(_service);
                 context.Provide<IForgeSettingsCapture>(_service);
+                context.Provide<IForgeSettingsActivation>(_service);
                 context.Own(ForgeDiagnostics.Register(new ForgeInspection
                 {
                     Owner = PackageId, Id = "Settings.State." + System.Guid.NewGuid().ToString("N"), Label = "Settings state", Audience = FORGE_AUDIENCE.DEVELOPER,

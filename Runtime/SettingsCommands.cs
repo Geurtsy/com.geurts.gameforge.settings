@@ -14,6 +14,8 @@ namespace Geurts.GameForge.Settings
         private static IForgeSettingsService Service()
         { if (BrickHost.Current != null && BrickHost.Current.TryGet<IForgeSettingsService>(out var service)) return service; throw new InvalidOperationException("Settings is not running."); }
         /// <summary>Inspects up to 100 matching state rows without changing values.</summary>
+        /// <param name="search">Case-insensitive library search text.</param>
+        /// <returns>At most 100 matching state rows as readable text.</returns>
         [Command("GeurtsSettings.Inspect", "Inspect matching settings. Read-only, at most 100 rows."), ForgeCommand(FORGE_AUDIENCE.DEVELOPER), Preserve]
         public static string Inspect(string search = "")
         {
@@ -22,10 +24,12 @@ namespace Geurts.GameForge.Settings
                 .Select(row => row.Definition.Id + ": active=" + (row.Effective?.Text ?? "Unknown") + ", desired=" + row.Committed.Text + ", pending=" + (row.Pending?.Text ?? "None") + ", saved=" + row.IsSaved + ". " + row.Message));
         }
         /// <summary>Runs the same pure proposal validation used by Apply.</summary>
+        /// <returns>A readable validation result without applying changes.</returns>
         [Command("GeurtsSettings.Validate", "Validate pending settings without applying or saving."), ForgeCommand(FORGE_AUDIENCE.DEVELOPER), Preserve]
         public static string Validate()
         { var conflicts = Service().Validate(); return conflicts.Count == 0 ? "No pending configuration conflicts." : string.Join("\n", conflicts.Select(conflict => conflict.Reason)); }
         /// <summary>Reports lifecycle health without requiring the Diagnostics brick.</summary>
+        /// <returns>Current provider, draft and persistence health counts.</returns>
         [Command("GeurtsSettings.Health", "Inspect provider, pending and persistence counts."), ForgeCommand(FORGE_AUDIENCE.DEVELOPER), Preserve]
         public static string Health()
         { var service = Service(); var states = service.Snapshot(); return "Settings " + SettingsBrick.PackageVersion + "; available=" + states.Count(state => state.Available) + "/" + states.Count + "; unsaved=" + states.Count(state => !state.IsSaved) + "; pending=" + service.HasPending + "; busy=" + service.IsBusy; }

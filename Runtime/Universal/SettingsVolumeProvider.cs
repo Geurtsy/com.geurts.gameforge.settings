@@ -22,6 +22,10 @@ namespace Geurts.GameForge.Settings.Universal
         private VolumeProfile Current => _clone != null ? _clone : _source;
 
         /// <summary>Connects explicit authored defaults and scene targets without adding components or changing their settings.</summary>
+        /// <param name="owner">Provider identity responsible for this value.</param>
+        /// <param name="volume">Explicit scene Volume owner.</param>
+        /// <param name="camera">Explicit scene camera owner.</param>
+        /// <param name="definitions">Explicitly selected authored definitions.</param>
         public SettingsVolumeProvider(string owner, Volume volume, UniversalAdditionalCameraData camera, IEnumerable<SettingDefinition> definitions)
         {
             if (!ForgeSettingDescriptor.ValidId(owner)) throw new ArgumentException("A stable volume owner is required.");
@@ -89,10 +93,13 @@ namespace Geurts.GameForge.Settings.Universal
                 case "volume.chromaticAberration": return Number<ChromaticAberration>(component => component.intensity, 0, 1);
                 case "volume.lensDistortion": return Number<LensDistortion>(component => component.intensity, -1, 1);
                 case "volume.lensFlare": return Number<ScreenSpaceLensFlare>(component => component.intensity, 0, 100);
+                case "volume.lensFlare.enabled": return Enabled<ScreenSpaceLensFlare>();
                 case "volume.exposure": return Number<ColorAdjustments>(component => component.postExposure, -20, 20);
                 case "volume.contrast": return Number<ColorAdjustments>(component => component.contrast, -100, 100);
                 case "volume.saturation": return Number<ColorAdjustments>(component => component.saturation, -100, 100);
                 case "volume.hueShift": return Number<ColorAdjustments>(component => component.hueShift, -180, 180);
+                case "volume.temperature": return Number<WhiteBalance>(component => component.temperature, -100, 100);
+                case "volume.tint": return Number<WhiteBalance>(component => component.tint, -100, 100);
                 case "volume.toneMapping": return ToneMapping();
                 default: throw new ArgumentException("Unsupported volume adapter: " + key);
             }

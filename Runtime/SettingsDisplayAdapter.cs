@@ -15,22 +15,31 @@ namespace Geurts.GameForge.Settings
     {
         private readonly double _transitionSeconds;
         /// <summary>Uses an explicit real-time transition budget, independently of the confirmation countdown.</summary>
+        /// <param name="transitionSeconds">Real-time transition deadline in seconds.</param>
         public SettingsDisplayAdapter(double transitionSeconds = 5)
         { if (transitionSeconds <= 0 || double.IsNaN(transitionSeconds) || double.IsInfinity(transitionSeconds)) throw new ArgumentOutOfRangeException(nameof(transitionSeconds)); _transitionSeconds = transitionSeconds; }
         public bool CanRestore => true;
         /// <summary>Temporarily keeps frame processing alive during focus loss so the real-time safety deadline can restore the display.</summary>
+        /// <returns>The begin trial result described above.</returns>
         public IDisposable BeginTrial() => new BackgroundLease();
         private sealed class BackgroundLease : IDisposable
         {
-            private readonly bool _previous = Application.runInBackground;
+            private static int _leases;
+            private static bool _previous;
             private bool _disposed;
-            internal BackgroundLease() { Application.runInBackground = true; }
+            internal BackgroundLease() { if (_leases++ == 0) _previous = Application.runInBackground; Application.runInBackground = true; }
             /// <summary>Restores the caller's prior unfocused execution policy once.</summary>
-            public void Dispose() { if (_disposed) return; _disposed = true; Application.runInBackground = _previous; }
+            public void Dispose() { if (_disposed) return; _disposed = true; if (--_leases == 0 && Application.runInBackground) Application.runInBackground = _previous; }
         }
         /// <summary>Reports the actual platform boundary; the Editor Game view cannot verify output transitions.</summary>
+        /// <param name="definition">Immutable metadata governing the value.</param>
+        /// <returns>An actionable reason or conflict, or null when the candidate is supported.</returns>
         public string UnavailableReason(ForgeSettingDescriptor definition) => Application.platform == RuntimePlatform.WindowsPlayer ? null : "Display changes require a Windows player; the Editor Game view is not monitor-output evidence.";
         /// <summary>Checks dimensions, mode and supported exclusive refresh before effects.</summary>
+        /// <param name="definition">Immutable metadata governing the value.</param>
+        /// <param name="value">Typed candidate value.</param>
+        /// <param name="projected">Complete projected configuration used for validation.</param>
+        /// <returns>An actionable reason or conflict, or null when the candidate is supported.</returns>
         public string Preflight(ForgeSettingDescriptor definition, ForgeSettingValue value, IReadOnlyDictionary<string, ForgeSettingValue> projected)
         {
             try
@@ -44,14 +53,20 @@ namespace Geurts.GameForge.Settings
             catch (Exception error) { return error.Message; }
         }
         /// <summary>Display trials activate only at Apply or a previously accepted startup.</summary>
+        /// <param name="timing">Explicit activation boundary.</param>
+        /// <returns>The supports result described above.</returns>
         public bool Supports(FORGE_SETTING_TIMING timing) => timing == FORGE_SETTING_TIMING.AFTER_APPLY || timing == FORGE_SETTING_TIMING.RESTART;
         /// <summary>Captures actual mode, client dimensions and exclusive refresh.</summary>
+        /// <returns>The observed effective owner value.</returns>
         public ForgeSettingValue Read()
         {
             var refresh = Screen.currentResolution.refreshRateRatio;
             return Encode(Screen.width, Screen.height, Screen.fullScreenMode, Screen.fullScreenMode == FullScreenMode.ExclusiveFullScreen ? refresh.numerator : 0, Screen.fullScreenMode == FullScreenMode.ExclusiveFullScreen ? refresh.denominator : 1);
         }
         /// <summary>Requests an end-of-frame transition and waits up to five real-time seconds for exact readback.</summary>
+        /// <param name="value">Typed candidate value.</param>
+        /// <param name="cancellation">Cancellation requested by the operation owner.</param>
+        /// <returns>An awaitable result completing after the documented operation.</returns>
         public async Task ApplyAsync(ForgeSettingValue value, CancellationToken cancellation)
         {
             cancellation.ThrowIfCancellationRequested(); var state = Decode(value);
@@ -66,8 +81,17 @@ namespace Geurts.GameForge.Settings
             throw new InvalidOperationException("Display transition timed out or the platform substituted another mode. Inspect actual display state.");
         }
         /// <summary>Restores an observed prior state through the same transition/readback path.</summary>
+        /// <param name="captured">Previously observed effective value to restore.</param>
+        /// <param name="cancellation">Cancellation requested by the operation owner.</param>
+        /// <returns>An awaitable result completing after the documented operation.</returns>
         public Task RestoreAsync(ForgeSettingValue captured, CancellationToken cancellation) => ApplyAsync(captured, cancellation);
         /// <summary>Encodes primary-display state; refresh zero means unchanged for nonexclusive modes.</summary>
+        /// <param name="width">Client width in pixels.</param>
+        /// <param name="height">Client height in pixels.</param>
+        /// <param name="mode">Supported Windows fullscreen mode.</param>
+        /// <param name="numerator">Refresh-rate numerator; zero uses desktop timing for nonexclusive modes.</param>
+        /// <param name="denominator">Nonzero refresh-rate denominator.</param>
+        /// <returns>The encode result described above.</returns>
         public static ForgeSettingValue Encode(int width, int height, FullScreenMode mode, uint numerator = 0, uint denominator = 1) => ForgeSettingValue.Structured("DisplayConfiguration", string.Join(";", width.ToString(CultureInfo.InvariantCulture), height.ToString(CultureInfo.InvariantCulture), ((int)mode).ToString(CultureInfo.InvariantCulture), numerator.ToString(CultureInfo.InvariantCulture), denominator.ToString(CultureInfo.InvariantCulture)));
         internal static (int width, int height, FullScreenMode mode, uint numerator, uint denominator) Decode(ForgeSettingValue value)
         {

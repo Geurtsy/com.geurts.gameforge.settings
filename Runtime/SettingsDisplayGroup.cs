@@ -20,6 +20,8 @@ namespace Geurts.GameForge.Settings
         public string Owner { get; }
         public IReadOnlyList<ForgeSettingRegistration> Settings { get; }
         /// <summary>Creates inert field adapters. Use one group, risky After Apply timing, and unique mode, size, refresh and optional monitor keys.</summary>
+        /// <param name="definitions">Explicitly selected authored definitions.</param>
+        /// <param name="transitionSeconds">Real-time transition deadline in seconds.</param>
         public SettingsDisplayGroup(IEnumerable<SettingDefinition> definitions, double transitionSeconds = 5)
         {
             _seconds = transitionSeconds; _driver = new SettingsDisplayAdapter(transitionSeconds);
@@ -63,17 +65,40 @@ namespace Geurts.GameForge.Settings
             {
                 var values = Keys(proposal); var configuration = Configuration(values);
                 if (values.TryGetValue("display.monitor", out var monitor))
-                { var displays = new List<DisplayInfo>(); Screen.GetDisplayLayout(displays); if (displays.Count(display => display.name == monitor.Text) != 1) return "The selected monitor is absent or its name is ambiguous. Choose a currently identifiable monitor."; }
+                {
+                    var displays = new List<DisplayInfo>(); Screen.GetDisplayLayout(displays);
+                    if (displays.Count(display => display.name == monitor.Text) != 1) return "The selected monitor is absent or its name is ambiguous. Choose a currently identifiable monitor.";
+                    if (monitor.Text != Screen.mainWindowDisplayInfo.name) return null;
+                }
                 // Exclusive modes on another monitor are rechecked after moving, before requesting resolution.
                 return _driver.Preflight(definition, configuration, proposal);
             }
             catch (Exception error) { return error.Message; }
         }
         /// <summary>Applies all display fields in one transition; monitor changes are awaited before resolution changes.</summary>
+        /// <param name="values">Complete typed candidate values keyed by stable setting identity.</param>
+        /// <param name="cancellation">Cancellation requested by the operation owner.</param>
+        /// <returns>An awaitable result completing after the documented operation.</returns>
         public async Task ApplyAsync(IReadOnlyDictionary<string, ForgeSettingValue> values, CancellationToken cancellation)
         { _previousPosition = Screen.mainWindowPosition; await Transition(values, cancellation, false); }
         /// <summary>Restores the complete observed display group, including the previous window position.</summary>
-        public Task RestoreAsync(IReadOnlyDictionary<string, ForgeSettingValue> values, CancellationToken cancellation) => Transition(values, cancellation, true);
+        /// <param name="values">Complete typed candidate values keyed by stable setting identity.</param>
+        /// <param name="cancellation">Cancellation requested by the operation owner.</param>
+        /// <returns>An awaitable result completing after the documented operation.</returns>
+        public async Task RestoreAsync(IReadOnlyDictionary<string, ForgeSettingValue> values, CancellationToken cancellation)
+        {
+            try { await Transition(values, cancellation, true); }
+            catch (Exception error) when (!(error is OperationCanceledException) && !cancellation.IsCancellationRequested)
+            {
+                var current = Screen.mainWindowDisplayInfo;
+                if (current.width < 320 || current.height < 200) throw new InvalidOperationException("Previous display is unreachable and no supported current monitor is reported.", error);
+                var fallback = SettingsDisplayAdapter.Encode(Math.Min(1280, current.width), Math.Min(720, current.height), FullScreenMode.Windowed);
+                string invalid = _driver.Preflight(Settings[0].Definition, fallback, values);
+                if (invalid != null) throw new InvalidOperationException("No validated conservative display fallback: " + invalid, error);
+                await _driver.ApplyAsync(fallback, cancellation);
+                throw new InvalidOperationException("The previous display could not be restored. A verified conservative window is active on the current monitor; saved desired values are unchanged. " + error.Message, error);
+            }
+        }
         private async Task Transition(IReadOnlyDictionary<string, ForgeSettingValue> proposal, CancellationToken cancellation, bool restoring)
         {
             using (var lease = _driver.BeginTrial())

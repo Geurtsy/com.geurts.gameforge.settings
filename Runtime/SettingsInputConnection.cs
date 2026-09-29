@@ -22,13 +22,16 @@ namespace Geurts.GameForge.Settings
         private InputActionAsset _source;
         [SerializeField, Tooltip("Gameplay maps eligible for rebinding. Do not include the separate UI/emergency navigation maps.")]
         private string[] _gameplayMaps = Array.Empty<string>();
+        [SerializeField, Tooltip("Maps that the game may enable simultaneously. Cross-map duplicate detection uses these plus currently enabled maps.")]
+        private string[] _simultaneousMaps = Array.Empty<string>();
         [SerializeField, MinValue(1), Tooltip("Real-time capture deadline; Escape always cancels capture.")]
         private double _captureSeconds = 10;
         /// <summary>Creates an inert provider. The selected PlayerInput adopts its private clone only during accepted application.</summary>
+        /// <returns>An inert provider whose registration does not apply effects.</returns>
         public override IForgeSettingsProvider CreateProvider()
         {
             if (!_player || !_source || _gameplayMaps.Length == 0) throw new InvalidOperationException("Assign PlayerInput, an action source and explicit gameplay maps.");
-            return new Adoption(_owner, _player, _source, _gameplayMaps, _captureSeconds);
+            return new Adoption(_owner, _player, _source, _gameplayMaps, _captureSeconds, _simultaneousMaps);
         }
         private sealed class Adoption : IForgeSettingsProvider, ISettingsRule, IDisposable
         {
@@ -40,10 +43,10 @@ namespace Geurts.GameForge.Settings
             public string Owner => _provider.Owner;
             public IReadOnlyList<ForgeSettingRegistration> Settings { get; }
             System.Collections.Generic.IReadOnlyList<string> ISettingsRule.Settings => ((ISettingsRule)_provider).Settings;
-            internal Adoption(string owner, PlayerInput player, InputActionAsset source, string[] maps, double seconds)
+            internal Adoption(string owner, PlayerInput player, InputActionAsset source, string[] maps, double seconds, string[] simultaneousMaps)
             {
                 _player = player; _previous = player.actions; _previousMap = player.currentActionMap?.name;
-                _provider = new SettingsInputProvider(owner, source, maps, seconds);
+                _provider = new SettingsInputProvider(owner, source, maps, seconds, simultaneousMaps);
                 Settings = Array.AsReadOnly(_provider.Settings.Select(setting => new ForgeSettingRegistration(setting.Definition, new Adapter(this, setting.Adapter))).ToArray());
             }
             private void Adopt()

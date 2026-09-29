@@ -16,6 +16,7 @@ namespace Geurts.GameForge.Settings.Universal
         [SerializeField, Tooltip("Camera definitions sharing one owner, with universal.camera.* adapter keys.")]
         private SettingDefinition[] _definitions = Array.Empty<SettingDefinition>();
         /// <summary>Builds inert owned adapters that restore only assignments they still own.</summary>
+        /// <returns>An inert provider whose registration does not apply effects.</returns>
         public override IForgeSettingsProvider CreateProvider() => new Provider(_camera, _definitions);
         private sealed class Provider : IForgeSettingsProvider, IDisposable
         {

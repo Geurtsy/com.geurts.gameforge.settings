@@ -19,9 +19,15 @@ namespace Geurts.GameForge.Settings
         public ForgeSettingValue Value { get; }
         public bool FollowsDefault { get; }
         /// <summary>Creates a stored value without resolving or executing its owner.</summary>
+        /// <param name="owner">Provider identity responsible for this value.</param>
+        /// <param name="definitionVersion">Version of the saved-value definition contract.</param>
+        /// <param name="value">Typed candidate value.</param>
+        /// <param name="followsDefault">Whether committed desired state follows the authored Default.</param>
         public SettingsStoredValue(string owner, int definitionVersion, ForgeSettingValue value, bool followsDefault = false)
         { Owner = owner; DefinitionVersion = definitionVersion; Value = value ?? throw new ArgumentNullException(nameof(value)); FollowsDefault = followsDefault; }
         /// <summary>Compares provenance as well as typed value.</summary>
+        /// <param name="other">Value to compare by codec and payload.</param>
+        /// <returns>The equals result described above.</returns>
         public bool Equals(SettingsStoredValue other) => other != null && Owner == other.Owner && DefinitionVersion == other.DefinitionVersion && FollowsDefault == other.FollowsDefault && (FollowsDefault || Value.Equals(other.Value));
     }
     /// <summary>Detached document data. XML extensions remain inert and bounded.</summary>
@@ -38,6 +44,7 @@ namespace Geurts.GameForge.Settings
         public Dictionary<string, SettingsStoredValue> Values { get; } = new Dictionary<string, SettingsStoredValue>(StringComparer.Ordinal);
         internal XDocument Source;
         /// <summary>Copies the document and XML so background encoding never shares mutable state.</summary>
+        /// <returns>The copy result described above.</returns>
         public SettingsDocument Copy()
         {
             var copy = new SettingsDocument { GameId = GameId, Id = Id, Revision = Revision, WriterSession = WriterSession, IsPreset = IsPreset, Name = Name, Description = Description, CaptureSource = CaptureSource, Source = Source == null ? null : new XDocument(Source) };
@@ -50,8 +57,13 @@ namespace Geurts.GameForge.Settings
     {
         private readonly int _maximumBytes;
         /// <summary>Creates a codec with a per-document byte ceiling.</summary>
+        /// <param name="maximumBytes">Maximum document byte count.</param>
         public SettingsXmlCodec(int maximumBytes = 8 * 1024 * 1024) { if (maximumBytes < 1024) throw new ArgumentOutOfRangeException(nameof(maximumBytes)); _maximumBytes = maximumBytes; }
         /// <summary>Parses and validates inert data. Unsupported future schemas are rejected without rewriting.</summary>
+        /// <param name="bytes">Bounded document bytes.</param>
+        /// <param name="gameId">Stable application identity used to reject foreign documents.</param>
+        /// <param name="preset">Whether this document is a named partial preset.</param>
+        /// <returns>The decode result described above.</returns>
         public SettingsDocument Decode(byte[] bytes, string gameId, bool preset = false)
         {
             if (bytes == null || bytes.Length > _maximumBytes) throw new InvalidDataException("XML exceeds the configured per-file limit.");
@@ -98,6 +110,8 @@ namespace Geurts.GameForge.Settings
             return document;
         }
         /// <summary>Encodes readable UTF-8/CRLF XML, preserving safe extension nodes and comments.</summary>
+        /// <param name="document">Detached validated document; callers retain their original instance.</param>
+        /// <returns>The encode result described above.</returns>
         public byte[] Encode(SettingsDocument document)
         {
             var xml = document.Source == null ? new XDocument(new XElement(document.IsPreset ? "GeurtsSettingsPreset" : "GeurtsSettings")) : new XDocument(document.Source);

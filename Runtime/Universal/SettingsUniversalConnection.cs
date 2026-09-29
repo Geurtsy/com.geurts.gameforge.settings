@@ -19,6 +19,7 @@ namespace Geurts.GameForge.Settings.Universal
         [SerializeField, Tooltip("Explicit URP camera, required for Volume settings.")]
         private UniversalAdditionalCameraData _camera;
         /// <summary>Builds inert adapters; runtime clones are created only when an accepted value actually changes.</summary>
+        /// <returns>An inert provider whose registration does not apply effects.</returns>
         public override IForgeSettingsProvider CreateProvider()
         {
             if (_definitions.Length == 0 || !_definitions[0]) throw new InvalidOperationException("Assign at least one rendering definition.");

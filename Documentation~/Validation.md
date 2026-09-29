@@ -1,25 +1,38 @@
-# Validation
+# Validation — 0.2.0 implementation candidate
 
-## Current development evidence - 0.2.0
+The final isolated environment uses Unity 6000.3.24f1, God 0.18.0, UI Foundations 0.8.0, Input System 1.20.0, URP 17.3.0 / Renderer2D, Odin 4.0.2.4 and Quantum Console 2.6.7. Licensed tools are private fixture dependencies and are not redistributed.
 
-The isolated fixture uses Unity 6000.3.24f1, God 0.16.0 development source, UI Foundations 0.8.0 development source, Input System 1.20.0, URP 17.3.0 with the 2D Renderer, Odin 4.0.2.4 and Quantum Console 2.6.7. Licensed assets remain in private ignored validation directories.
+## Executed results
 
-- Full Edit Mode regression run `RenderingRetry`: 442 total, 436 passed, zero failed, six skipped. This includes God/UI regressions, Settings transactions, recovery, hostile XML, input clone ownership, display consent models, scene camera ownership and deep-cloned volume tests.
-- Earlier real Windows x64 development build: Mono2x, shared platform Build Profile, zero build errors and warnings. It passed Apply/save/Cancel/export and a second-process restore. This build predates the final source changes; rebuild evidence must be recorded separately.
-- Native Windows checks: readable generated screen and preset library; correct dirty-exit behaviour; real display-size trial, 15-second timeout restoration, explicit Keep and persistence exclusion before consent. Native file picker opens without the original marshalling crash. The successful Keep exposed a stale prior-error notice, now fixed and covered by an automated regression.
-- Current Play Mode, optional-dependency matrices, rebuilt Windows native checks and release gates are tracked in the linked ledger. Do not infer their completion from the Edit Mode total.
-- The earlier player reports graphics resource warnings at teardown. The pre-existing UI Editor `InstanceIDToObject` deprecation warning also remains. Zero build warnings does not mean every runtime or import log is warning-free.
+| Check | Result | Evidence under `.local/SettingsValidation/Evidence/` |
+|---|---|---|
+| Full Editor regression suite | 495 total; 489 passed, 0 failed, 6 skipped; final input subset 8/8 passed | `God018/EditMode.xml` |
+| Final input suite, including equivalent reordered modifier chords | 8 passed, 0 failed | `God018/InputFinal.xml` |
+| Settings without UI, Audio, Diagnostics or URP | 76 passed, 0 failed | `God018/BoundaryGraphics.xml` |
+| God alone | Batch compile exit 0 | `God018/GodOnlyCompile.log` |
+| UI without Settings | Batch compile exit 0 | `God018/UIOnlyCompile.log` |
+| Play Mode (prior God 0.16 candidate; see version note below) | 37 passed; 2 native-panel failures | `FinalPlay/PlayMode.xml` |
+| Windows x64 Mono development player | Build succeeded, 0 errors/warnings; authored receiver/sample, Stage/Apply/save/Cancel/export and fresh-process reload passed | `Windows-Mono2x/` and `God018/Build-Mono.log` |
+| Windows x64 IL2CPP development player, Medium stripping | Build succeeded, 0 errors/warnings; same headless player scenarios and fresh-process reload passed | `Windows-IL2CPP/` and `God018/Build-IL2CPP.log` |
+| God + Settings only, release IL2CPP / Medium stripping | Build succeeded, 0 errors/warnings; Stage/Apply/save and fresh-process reload | `BoundaryPlayer/` and `BoundaryPlayer-God018.log` |
 
-Evidence is under the integration repository's ignored `.local/SettingsValidation/Evidence`, with the full result XML and player logs. See [progress and evidence](ImplementationPlan/11_ProgressAndEvidence.md) and [catalogue coverage](ImplementationPlan/CatalogueCoverage.md). This is development evidence, not a published release certification.
+Player runs used `-batchmode -nographics`; their display adapter was unavailable and no output mode was changed. They establish executable/runtime and persistence behavior, not visual or hardware certification. The authored demo really consumes `SettingsAppliedValue` and moves only its isolated demonstration object.
 
-## Repeatable checks
+The God 0.18 refresh incorporates God main through `316f628` (0.17.0), preserving its new document-import Editor work. The Play Mode record precedes that merge; it is not relabelled as a new 0.18 execution. Full current-version Editor and build/player checks are listed above. The initial core-only run with `-nographics` passed 75/76 but its Editor-window test required a graphics device; hidden batch mode with graphics then passed 76/76 without desktop interaction.
 
-Use a disposable project and independent settings directory. Install these exact development packages together or their eventual immutable releases. Include Settings, God and optionally UI in `testables`; import licensed tools locally. Use the integration repository's `Tools/RunUnityValidation.ps1` for EditMode and PlayMode. The Settings test namespaces are `Geurts.GameForge.Settings.Tests`; the UI contract fixture is `Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests`.
+The six Editor skips are two existing symbolic-link tests (Windows error 1314) and four existing God tests requiring their dedicated Build Forge setup. The two Play Mode failures are `HostRefreshPlayModeTests.InitialFocusConnectsWhenNativePanelHandlerAppearsLater` and `DeferredPanelHookupDoesNotTakeExistingSelectionOrSurviveRelease`; the batch fixture does not acquire the expected native PanelEventHandler. They are not reported as passes. The user waived checks requiring desktop/device control, including the native follow-up for these failures.
 
-Run the full touched God/UI regressions after changing contracts. Test God alone and God+Settings without UI/Audio/Diagnostics/URP in an independent project. Build the actual selected Windows backend, then test native dialogs and real display transitions without `-nographics`. An Editor simulated display is not monitor evidence. IL2CPP, multi-monitor/HDR, real gamepad and actual Audio integration require separate recorded runs.
+Fault coverage includes actual Windows final-replacement races, injected disk-full/access/unknown failures, separate-process writer exclusion, recovery/migration preservation, late noncooperating group completion and provider loss. A 1001-preset library test exercises a bounded visible page and records a noisy post-GC retained-heap delta (-724992 bytes in the final run), not a peak-memory measurement. One thousand warmed idle watcher checks allocated 0 managed bytes on the test thread; this is not a whole-game allocation profile.
 
-Before publication, complete the supplied milestone and acceptance gates, validate all required authored definitions and owner bindings, import the sample, verify actual rendered effects and native Editor layout, account for every catalogue row, and recheck protected live assets. Do not publish unresolved active-owner controls as unsupported hardware. Never use the user's real settings files for corruption or deletion tests.
+Existing UI Editor deprecation and occasional graphics teardown diagnostics are separate from build-summary warning counts. Native layouts, physical input, HDR/multiple monitors, focus switching, OS file dialogs and audible FMOD effects remain unverified. See [all acceptance scenarios](ImplementationPlan/AcceptanceEvidence.md) for partial evidence and owner gates.
 
+## Reproduce safely
+
+Use a disposable Windows Unity project with independent settings storage. Embed copies of the three implementation packages and import the licensed tools separately. Use the Unity Test Framework in batch mode with `-runTests -testPlatform EditMode` or `PlayMode`; write XML and logs to an explicit evidence directory. The focused filter is `Geurts.GameForge.Settings.Tests;Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests`. Run existing God/UI suites for shared-contract changes. Do not run two Unity processes against the same project.
+
+The implementation workspace includes repeatable player probe sources under `Tools~/Validation`. Copy a selected probe into an isolated project's Assets and its build helper into Assets/Editor. The full probe needs optional UI and the imported Enemy Aggression sample; the core-only probe needs only God and Settings. Build helpers change only the disposable fixture. Use a fresh `--session=<unique-name>` for each full probe self-test, then `--verify-load` with the same name; run both with `-batchmode -nographics`. The core probe uses its own Evidence/CorePlayerData directory beside the executable.
+
+No publication, catalogue pin or live installation is implied. Native-certified release gates remain separate. Six independently changed live files were retained; all 190 other originally hashed files still match. No test targets real player preference files.
 ## Release checks - 0.1.0 (2026-09-29)
 
 - Compiled in an isolated Unity 6000.3.24f1 project with God 0.14.2 pinned to 9c25456d31f64c8f04972da2690d7dad8a2754b7, Odin Inspector 4.0.2.4 and Quantum Console 2.6.7.

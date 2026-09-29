@@ -22,6 +22,9 @@ namespace Geurts.GameForge.Settings
         private double _nextCheck;
         private readonly CancellationTokenSource _lifetime = new CancellationTokenSource();
         /// <summary>Supplies an existing coordinator and explicitly authored catalogues; executes no effect here.</summary>
+        /// <param name="service">Optional shared Settings service.</param>
+        /// <param name="options">Validated lifecycle and storage policy.</param>
+        /// <param name="catalogues">Explicit runtime catalogues selected by the caller.</param>
         public void Initialize(SettingsService service, SettingsOptions options, SettingsCatalogue[] catalogues)
         {
             _service = service; _options = options;

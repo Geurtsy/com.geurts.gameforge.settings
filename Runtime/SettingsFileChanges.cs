@@ -18,6 +18,9 @@ namespace Geurts.GameForge.Settings
         private readonly double _quietSeconds, _pollSeconds;
         public bool Degraded => Volatile.Read(ref _failed) != 0;
         /// <summary>Watches the contained settings tree; unavailable watchers degrade to bounded polling.</summary>
+        /// <param name="root">Explicit filesystem or visual root owned by the caller.</param>
+        /// <param name="quietSeconds">Real-time quiet interval before reviewing file changes.</param>
+        /// <param name="pollSeconds">Real-time interval between degraded watcher polls.</param>
         public SettingsFileChanges(string root, double quietSeconds = 0.5, double pollSeconds = 2)
         {
             if (quietSeconds <= 0 || pollSeconds <= 0 || double.IsNaN(quietSeconds) || double.IsNaN(pollSeconds) || double.IsInfinity(quietSeconds) || double.IsInfinity(pollSeconds)) throw new ArgumentOutOfRangeException(nameof(quietSeconds));
@@ -33,6 +36,7 @@ namespace Geurts.GameForge.Settings
         private void Renamed(object sender, RenamedEventArgs args) => Changed(sender, args);
         private void Failed(object sender, ErrorEventArgs args) { Interlocked.Exchange(ref _failed, 1); Interlocked.Exchange(ref _lastEvent, Stopwatch.GetTimestamp()); }
         /// <summary>Returns true once after a 500 ms quiet interval, or every two seconds after watcher failure.</summary>
+        /// <returns>The should check result described above.</returns>
         public bool ShouldCheck()
         {
             if (_disposed) return false;

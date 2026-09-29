@@ -36,10 +36,16 @@ namespace Geurts.GameForge.Settings
             [Tooltip("Match values other than the comparison value.")] public bool Negated;
         }
         /// <summary>Creates a validated rule without changing settings or source assets.</summary>
+        /// <returns>The compile result described above.</returns>
         public ISettingsRule Compile()
         {
             if (!_left || !_right) throw new InvalidOperationException("Assign both setting definitions.");
             var left = _left.Describe(); var right = _right.Describe();
+            if (!Enum.IsDefined(typeof(SETTINGS_RULE_KIND), _kind)) throw new InvalidOperationException("Select a supported rule operation.");
+            if (_kind == SETTINGS_RULE_KIND.LESS_THAN_OR_EQUAL && ((left.Default.Type != FORGE_SETTING_TYPE.INTEGER && left.Default.Type != FORGE_SETTING_TYPE.FLOAT) || (right.Default.Type != FORGE_SETTING_TYPE.INTEGER && right.Default.Type != FORGE_SETTING_TYPE.FLOAT)))
+                throw new InvalidOperationException("Numeric bounds require numeric definitions on both sides.");
+            if (_kind != SETTINGS_RULE_KIND.LESS_THAN_OR_EQUAL && (left.Validate(ForgeSettingValue.Parse(left.Default.Codec, _when)) != null || right.Validate(ForgeSettingValue.Parse(right.Default.Codec, _comparison)) != null))
+                throw new InvalidOperationException("Rule comparison values must be valid for their definitions.");
             var simple = new SettingsRule(_kind, left.Id, right.Id, _reason,
                 _kind == SETTINGS_RULE_KIND.LESS_THAN_OR_EQUAL ? null : ForgeSettingValue.Parse(left.Default.Codec, _when),
                 _kind == SETTINGS_RULE_KIND.LESS_THAN_OR_EQUAL ? null : ForgeSettingValue.Parse(right.Default.Codec, _comparison));

@@ -1,30 +1,66 @@
-# Settings implementation progress
+# Settings implementation progress and evidence
 
-Version: 0.2.0 work in progress. Full plan completion is not yet claimed.
+**Versions:** Settings 0.2.0, God 0.18.0, UI Foundations 0.8.0 — unpublished implementation candidate.
+**User constraint:** finish the plan while excluding checks requiring control of the user's PC. No new native desktop/device tests were performed after that instruction.
+**Release interpretation:** generic implementation and conditional catalogue dispositions are delivered; native certification and real Audio-owner integration are not claimed. [AcceptanceEvidence.md](AcceptanceEvidence.md) distinguishes executed tests, partial evidence, waived checks and external owner gates.
 
-## Selected sources
+## Authoritative source and working copies
 
-- Required authoritative copy: C:/Users/david/Documents/GitHub/GeurtsGameForge/UNITY_TEST_GeurtsGameForge/GeurtsGameForgeDocumentation, package 0.24.2. No snapshot replacement performed. Its source commit is not recorded locally; entry/manifest and every selected technique were read from this exact copy. Content checks passed; source-index-only validator checks fail because the fetched snapshot contains untracked new files in the integration repository.
-- Settings baseline: 49e2dd0b66abfab63d20ca2b2c74cf049b0b76d6 (0.1.0), clean standalone checkout, now branch codex/settings-system.
-- God baseline: 427bec2159a171cf811fa12792b7275f44f04b79 (0.15.0), clean existing checkout reused on codex/settings-contracts.
-- UI source: 35fcef15cee9b91f3eee8ebb0d1ecdbcad5447eb (0.7.0), clean working copy including editable draft work, now branch codex/settings-bindings. Installed release remains 8721309eb5c305ab55bc0ec8f9eebd504294fbe9.
-- Audio: installed 0.1.0 starter, ed18bdcab73d37bf30d2e64ead56bf3679bc4c69. Real sound implementation remains external owner work. Active Forge standard selects FMOD; Settings does not implement an audio engine.
-- Unity 6000.3.24f1; Input System 1.20.0; URP 17.3.0; Odin 4.0.2.4; Quantum Console 2.6.7. Existing locally installed licensed vendor assets are used only in an ignored local fixture, never distributed.
-- Windows fixture: .local/SettingsValidation/Project in the integration repository. Copied source assets/settings for isolated validation. Live manifest, scenes, UI assets and guides are unchanged. Protected hashes captured under .local/SettingsValidation/Evidence/ProtectedHashes.json.
-- Source project active Windows profile/backend requires final Editor API verification; serialized standalone backend override is absent. No editor, pipeline or live build profile migration performed.
+The exact required documentation copy is `C:/Users/david/Documents/GitHub/GeurtsGameForge/UNITY_TEST_GeurtsGameForge/GeurtsGameForgeDocumentation`, package 0.24.2. AI_READ_FIRST and its manifest were read first, followed by the selected Technical 0.12.13, Brick Contract 1.7.0, Catalogue 0.24.2, Editor Theme 1.2.0, Diagnostics 0.3.10, Automation 0.9.1 and Folder Structure 0.13.1 guidance from that same copy. The fetched documentation does not record its source commit locally. It was not replaced; project game-design documents were not inspected or changed.
 
-## Executed checks
+Implementation sources are durable isolated Git checkouts under `C:/Users/david/Documents/GitHub/GeurtsSettingsImplementation/`:
 
-- Baseline EditMode: 389 total, 382 passed, one fixture setup failure, six skipped. The failed existing God guide test needed the documentation copy in the fixture. Fixed by copying the selected reference snapshot into the isolated fixture; live project unchanged.
-- First core compilation: succeeded. Found a diagnostic inspection identity collision when two isolated God registries coexist; fixed by context-specific registration identities.
-- Transactions run: 412 total, 406 passed, zero failed, six skipped. Includes 23 new Settings behavioral cases plus existing God/UI regressions. Evidence: .local/SettingsValidation/Evidence/Transactions/EditMode.xml.
-- Baseline UI code emits an existing obsolete EntityId warning; new Settings Odin Expanded warning was corrected.
-- Later authoring/UI edits still need the next compilation and focused tests. These totals do not validate later edits automatically.
+| Package | Baseline | Working branch |
+|---|---|---|
+| `com.geurts.gameforge.settings` | `49e2dd0b66abfab63d20ca2b2c74cf049b0b76d6`, starter 0.1.0 | `codex/settings-system` |
+| `com.geurts.gameforge.god` | `427bec2159a171cf811fa12792b7275f44f04b79`, 0.15.0 | `codex/settings-contracts` |
+| `com.geurts.gameforge.userinterface` | `35fcef15cee9b91f3eee8ebb0d1ecdbcad5447eb0`, 0.7.0 including editable draft work | `codex/settings-bindings` |
 
-## Current scope
+An external package-update operation replaced earlier uncommitted implementation files in the original source locations. The implementation was recovered from recorded edits, retested, then isolated and checkpointed in these checkouts. The recovery snapshot under `.local/SettingsRecovery` is archival and is not the current source. Original dirty source locations were preserved. Final God history includes main through `316f628` (0.17.0); the neutral Settings contracts are therefore versioned as 0.18.0 rather than colliding with main 0.16/0.17. The isolated delivery branches are merged locally to main after validation; no external repository is updated. Git origins in the delivery checkouts point to local source repositories; they are not publication targets.
 
-Implemented source: neutral values/descriptors/provider/presenter/preset contracts; optional lifecycle connections; registration/staging; typed rules; whole-candidate preflight; ordered independent and linked units; deferred boundaries; Apply/Cancel facets; guarded XML store, writer lease, backups, hash checks; protected Default/custom partial presets; pure three-way merge; real engine property adapters; primary-display transition and confirmation; ScriptableObject definitions/catalogues/rules; central draft editor; opt-in UI bindings, virtualized generated screen and existing-navigator presenter.
+## Milestone disposition
 
-Still unfinished: full recovery/migration and watcher workflow, complete preset/recovery/merge UI, structured/input renderers and capture, all active pipeline adapters and row-level proof, complete authoring/build gates, lifecycle/race hardening, full sample/setup flow, Windows player/native/visual validation and publication readiness. See the full supplied specification and CatalogueCoverage.md. Missing implementation is not hardware unavailability.
+| Milestone | Implemented delivery | Evidence / remaining boundary |
+|---|---|---|
+| M00 | Authoritative source/dependency inventory, baseline, source isolation and protected-file hashes | Exact environment below; baseline fixture issues recorded separately. |
+| M01 | God-neutral immutable contracts, lifecycle, provider connections, registration/disposal | God-only, Settings-only and UI-only compile/test matrices; stripped core player. |
+| M02 | Typed definitions, separate state facets, explicit effects and game receiver | Transaction tests; authored receiver/sample in Mono and IL2CPP players. |
+| M03 | Schema-1 XML, bounded store, writer lease, guarded promotion, backups and unsaved state | Windows race, I/O injection, separate-process lock and fresh-process reload tests. |
+| M04 | Generated/manual bindings, reset, Apply/Cancel, editable dialogs, category filter and dirty exit | UI binding/navigation regressions; native layout/focus checks waived. |
+| M05 | Common conditional rules, dependency order, partial success, linked/coherent groups and activation hooks | Failure, restore, late completion, provider loss and deferred state tests. |
+| M06 | Windows mode/monitor/size/refresh coordinator, HDR, consent deadlines, safe start and fallback | Consent/clock/group model tests; actual display/HDR/focus checks waived. |
+| M07 | Protected Default and unlimited partial custom preset CRUD/import/export/recovery | 1001-file library test, explicit selection snapshots, fingerprints and deletion preservation. |
+| M08 | Scoped recovery, trusted migration, watcher/polling, external three-way review and race preservation | Migration, corruption, merge, partial-write, drift, writer and replacement-race tests. |
+| M09 | Central themed authoring, metadata refresh, baseline preview/adopt, categories/groups/rules, required-owner/renderer build gates | Required connected-source test and player assets; native Editor workflow checks waived. |
+| M10 | Explicit engine, display, camera/terrain, conditional URP/Volume and input providers | All C001–C178 rows have a concrete disposition. Optional absent algorithms are not fake controls. Native effects/device checks waived. |
+| M11 | Optional Sound contract, fake-provider test and exact owner-side integration handoff | Local Audio 0.2.0 FMOD source has cached auto-saving preference APIs but lacks transactional effective readback/restoration and single-writer adoption. Real integration remains an Audio-owner gate. |
+| M12 | Setup/API/storage/commands/recovery docs, compiling sample, player probes, evidence and version updates | Implementation candidate only. Partial acceptance variants, native certification, publication/catalogue pins and live installation remain explicitly separate. |
 
-No release published, catalogue pin changed, or live project source switched. Next: validate the latest authoring/UI compilation; extend acceptance coverage and finish the remaining feature gates.
+## Final executed checks
+
+Environment: Windows; Unity **6000.3.24f1**; Input System **1.20.0**; URP **17.3.0**, **Renderer2D** with no renderer features; licensed Odin **4.0.2.4**, Quantum Console **2.6.7**. Full players use Windows x64 shared platform build settings, Mono or IL2CPP, Medium stripping for IL2CPP. The core-only player is a non-development IL2CPP build without UI, Audio, Diagnostics, Scene Loading or URP.
+
+All paths below are relative to the integration repository's `.local/SettingsValidation/Evidence/`:
+
+- `God018/EditMode.xml`: **495 total, 489 passed, 0 failed, 6 skipped**. Includes all touched God/UI Editor regressions, Settings/URP tests, final replacement-race injection, separate-process writer exclusion, compatible migration, safe-start binding preservation, composite/context rebinding, required prefab provider validation and late coherent-group recovery.
+- `God018/InputFinal.xml`: **8/8 passed**, including the final equivalent reordered-modifier chord conflict test added after the full suite. This final code also passed the 76-test core-only suite and full player builds.
+- `God018/BoundaryGraphics.xml`: **76/76 passed** with Settings/God and licensed tools, without optional peers or URP. God-only and UI-only compile logs both end with exit **0**.
+- `FinalPlay/PlayMode.xml`: **39 total, 37 passed, 2 failed**, on the prior God 0.16 candidate before the God 0.17 Editor changes and 0.18 version integration. The same existing native PanelEventHandler setup failures remain in `HostRefreshPlayModeTests`; they need the desktop/native environment excluded by the user. They are not converted to passes or removed from tests.
+- `Windows-Mono2x/build.txt`, `Windows-IL2CPP/build.txt`, `BoundaryPlayer/build.txt`: **Succeeded; 0 errors, 0 warnings** each.
+- Full players: `Player/Evidence/player-tests.txt` and `reload.txt` passed Stage/Apply/save/Cancel/preset export, real applied receiver/sample behavior and a fresh-process saved reload. The source probe and final build logs identify the assertions; the result text is intentionally compact.
+- Core-only release player: `BoundaryPlayer/Player/Evidence/core.txt` and `reload.txt` passed Stage/Apply/save and a new-process reload with optional peer packages absent.
+- The library test created **1001** custom files and requested a bounded page. Its final post-GC retained-heap delta was **-724992 bytes**, a noisy retained-memory observation, not peak memory. **1000** warmed idle watcher checks allocated **0** managed bytes on the test thread; no whole-game allocation claim is made.
+
+The initial God 0.18 core-only `-nographics` run passed 75/76; the remaining Editor-window test required Unity graphics initialization. The subsequent hidden batch run with graphics passed 76/76 without desktop control.
+
+The six inherited skips consist of two Windows symbolic-link privilege cases (error 1314), three tests requiring the dedicated untitled-scene fixture and one bootstrap test requiring its dedicated scene/console setup. Earlier failed iterations remain in Evidence; the final results above supersede them for their matching code/tests. Earlier native checks predate the final changes and do not certify this implementation candidate.
+
+## Preservation and delivery boundaries
+
+No desktop automation, live scene editing, package installation or live Build Profile change was performed in this completion pass. Tests/builds use isolated copied projects and headless players with display effects excluded.
+
+Of **196** initially hashed live files, **190** still match. Six independent changes were preserved: manifest.json, packages-lock.json, Menu.asset, MainMenu.asset, SettingsDemoOrdered.asset and Diagnostics' project preference JSON. They were already changed independently; none was reverted to make the preservation check appear clean. AGENTS, the selected documentation and protected scenes remain unchanged. `ProtectedDriftFinal.json` records the exact paths.
+
+No package release was published, catalogue pin changed, or live project switched to these sources. The default merge preference does not authorize overwriting unrelated dirty package checkouts. These isolated sources, their commits and validation probes form the reviewable delivery. Licensed assets, Library caches, player preferences and binaries are not package contents.
+
+See [CatalogueCoverage.md](CatalogueCoverage.md) for every conditional feature and [AcceptanceEvidence.md](AcceptanceEvidence.md) for verification limits. The original 18-document plan remains unchanged under `Specification/`.

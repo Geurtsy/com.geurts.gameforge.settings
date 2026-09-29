@@ -7,6 +7,7 @@ using Geurts.GameForge.God.Editor;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace Geurts.GameForge.Settings.Editor
@@ -16,12 +17,21 @@ namespace Geurts.GameForge.Settings.Editor
     {
         public int callbackOrder => 0;
         /// <summary>Fails a build with actionable asset paths for invalid metadata.</summary>
+        /// <param name="report">Unity build report for the candidate player.</param>
         public void OnPreprocessBuild(BuildReport report)
         { var errors = ValidateDefinitions(); if (errors.Length > 0) throw new BuildFailedException(string.Join("\n", errors)); }
         /// <summary>Read-only validation, also used by the central editor.</summary>
+        /// <returns>The validate definitions result described above.</returns>
         public static string[] ValidateDefinitions()
         {
             var errors = new List<string>(); var ids = new Dictionary<string, string>(StringComparer.Ordinal);
+            var connectedScenes = new HashSet<SettingDefinition>();
+            foreach (var scene in EditorBuildSettings.scenes.Where(scene => scene.enabled))
+            {
+                var preview = EditorSceneManager.OpenPreviewScene(scene.path);
+                try { foreach (var root in preview.GetRootGameObjects()) CollectConnectedDefinitions(root, connectedScenes); }
+                finally { EditorSceneManager.ClosePreviewScene(preview); }
+            }
             foreach (string guid in AssetDatabase.FindAssets("t:SettingDefinition", new[] { "Assets" }))
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
@@ -34,9 +44,11 @@ namespace Geurts.GameForge.Settings.Editor
                 try
                 {
                     var catalogue = AssetDatabase.LoadAssetAtPath<SettingsCatalogue>(path);
+                    foreach (var group in catalogue.Definitions.Where(definition => definition != null && (definition.Adapter == "display.mode" || definition.Adapter == "display.resolution" || definition.Adapter == "display.windowSize" || definition.Adapter == "display.refreshRate" || definition.Adapter == "display.monitor")).GroupBy(definition => definition.Describe().Group))
+                        _ = new SettingsDisplayGroup(group);
                     if (!path.Contains("/Resources/")) errors.Add(path + ": runtime catalogues must be included in a Resources directory.");
-                    var providerReferences = catalogue.ProviderPrefab != null ? AssetDatabase.GetDependencies(AssetDatabase.GetAssetPath(catalogue.ProviderPrefab), true) : Array.Empty<string>();
-                    var sceneReferences = EditorBuildSettings.scenes.Where(scene => scene.enabled).SelectMany(scene => AssetDatabase.GetDependencies(scene.path, true)).ToArray();
+                    var connected = new HashSet<SettingDefinition>(connectedScenes);
+                    if (catalogue.ProviderPrefab != null) CollectConnectedDefinitions(catalogue.ProviderPrefab, connected);
                     using (var service = new SettingsService())
                     {
                         foreach (var owner in catalogue.Definitions.Select(definition => definition != null ? definition.Describe() : throw new InvalidOperationException("Remove null definition references.")).GroupBy(definition => definition.Owner))
@@ -47,13 +59,17 @@ namespace Geurts.GameForge.Settings.Editor
                         {
                             var descriptor = definition.Describe(); string codec = SettingsAdapters.ExpectedCodec(definition.Adapter);
                             if (codec != null && descriptor.Default.Codec != codec) errors.Add(path + ": " + descriptor.Id + " needs " + codec + " for adapter " + definition.Adapter);
+                            var builtIn = SettingsAdapters.Create(definition.Adapter);
+                            if (builtIn != null && !builtIn.Supports(descriptor.Timing)) errors.Add(path + ": " + descriptor.Id + " uses an activation timing its adapter cannot fulfill.");
+                            if (definition.Adapter == "game.appliedValue" && (descriptor.DisplayRisky || descriptor.Group.Length > 0)) errors.Add(path + ": generic applied-value receivers cannot promise linked or display-risky domain transactions.");
                             if (definition.Adapter.StartsWith("display.", StringComparison.Ordinal) && (!descriptor.DisplayRisky || descriptor.Timing != FORGE_SETTING_TIMING.AFTER_APPLY)) errors.Add(path + ": display configuration requires risky After Apply confirmation.");
                             if (string.IsNullOrWhiteSpace(definition.Adapter)) errors.Add(path + ": " + descriptor.Id + " has no behavior adapter.");
-                            if (codec == null && !definition.OptionalProvider && !providerReferences.Contains(AssetDatabase.GetAssetPath(definition)) && !sceneReferences.Contains(AssetDatabase.GetAssetPath(definition)))
+                            if (codec == null && !definition.OptionalProvider && !connected.Contains(definition))
                                 errors.Add(path + ": required external adapter for " + descriptor.Id + " has no definition reference in an included scene or the catalogue's provider prefab. Connect a SettingsProviderHost or explicitly mark the provider optional.");
                             if (descriptor.UiHint != "" && descriptor.UiHint != "slider") errors.Add(path + ": " + descriptor.Id + " uses an unknown built-in UI hint.");
                             if (descriptor.UiHint == "slider" && ((descriptor.Default.Type != FORGE_SETTING_TYPE.INTEGER && descriptor.Default.Type != FORGE_SETTING_TYPE.FLOAT) || double.IsInfinity(descriptor.Minimum) || double.IsInfinity(descriptor.Maximum) || descriptor.Minimum >= descriptor.Maximum || Math.Abs(descriptor.Minimum) > float.MaxValue || Math.Abs(descriptor.Maximum) > float.MaxValue))
                                 errors.Add(path + ": " + descriptor.Id + " needs finite representable numeric slider bounds.");
+                            if (descriptor.UiHint == "slider" && descriptor.Default.Type == FORGE_SETTING_TYPE.INTEGER && (descriptor.Minimum < int.MinValue || descriptor.Maximum > int.MaxValue)) errors.Add(path + ": integer slider bounds exceed Int32.");
                         }
                     }
                 }
@@ -61,6 +77,30 @@ namespace Geurts.GameForge.Settings.Editor
             }
             return errors.ToArray();
         }
+        private static void CollectConnectedDefinitions(GameObject root, HashSet<SettingDefinition> connected)
+        {
+            foreach (var host in root.GetComponentsInChildren<SettingsProviderHost>(true))
+            {
+                if (!host.enabled || !AuthoredActive(host.transform)) continue;
+                using (var serializedHost = new SerializedObject(host))
+                {
+                    var sources = serializedHost.FindProperty("_sources");
+                    for (int index = 0; index < sources.arraySize; index++)
+                    {
+                        var source = sources.GetArrayElementAtIndex(index).objectReferenceValue as SettingsProviderSource;
+                        if (source == null || !source.enabled || !AuthoredActive(source.transform)) continue;
+                        using (var serializedSource = new SerializedObject(source))
+                        {
+                            var property = serializedSource.GetIterator();
+                            while (property.Next(true))
+                                if (property.propertyType == SerializedPropertyType.ObjectReference && property.objectReferenceValue is SettingDefinition definition) connected.Add(definition);
+                        }
+                    }
+                }
+            }
+        }
+        private static bool AuthoredActive(Transform target)
+        { for (var current = target; current != null; current = current.parent) if (!current.gameObject.activeSelf) return false; return true; }
     }
     /// <summary>Uses the canonical themed Odin inspector without duplicating its property/Undo workflow.</summary>
     [CustomEditor(typeof(SettingDefinition)), CanEditMultipleObjects]

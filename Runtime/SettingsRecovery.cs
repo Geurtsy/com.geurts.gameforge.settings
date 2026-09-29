@@ -11,8 +11,12 @@ namespace Geurts.GameForge.Settings
     public interface ISettingsMigration
     {
         /// <summary>Reports whether this code-owned conversion applies to the detached schema-1 document.</summary>
+        /// <param name="document">Detached validated document; callers retain their original instance.</param>
+        /// <returns>The applies result described above.</returns>
         bool Applies(SettingsDocument document);
         /// <summary>Returns a converted detached document, preserving unconvertible values by throwing into recovery.</summary>
+        /// <param name="document">Detached validated document; callers retain their original instance.</param>
+        /// <returns>The convert result described above.</returns>
         SettingsDocument Convert(SettingsDocument document);
     }
     public sealed partial class SettingsService : IForgeSettingsFiles
@@ -21,8 +25,10 @@ namespace Geurts.GameForge.Settings
         private bool _recoveryPrepared;
         private SettingsMerge _externalReview;
         /// <summary>Registers an explicitly trusted pure migration before initialization; source files cannot select CLR code.</summary>
+        /// <param name="migration">Trusted code-owned conversion registered before initialization.</param>
         public void RegisterMigration(ISettingsMigration migration) { CheckMutable(); if (_document != null) throw new InvalidOperationException("Register migrations before initialization."); _migrations.Add(migration ?? throw new ArgumentNullException(nameof(migration))); }
         /// <summary>Lists only readable, same-game, validated history; invalid backups remain untouched.</summary>
+        /// <returns>The available backups result described above.</returns>
         public IReadOnlyList<string> AvailableBackups()
         {
             CheckThread(); var result = new List<string>(); if (_store == null) return result.AsReadOnly();
@@ -31,6 +37,8 @@ namespace Geurts.GameForge.Settings
             return result.AsReadOnly();
         }
         /// <summary>Stages a player-selected recovery. Original bytes are preserved only when a later successful Apply replaces them.</summary>
+        /// <param name="choice">Explicit player recovery or confirmation choice.</param>
+        /// <param name="backup">Previously validated backup path.</param>
         public void PrepareRecovery(FORGE_SETTINGS_RECOVERY choice, string backup = null)
         {
             CheckMutable(); RequireWritable();
@@ -53,12 +61,14 @@ namespace Geurts.GameForge.Settings
             Request(FORGE_SETTINGS_REQUEST.RECOVERY, "Recovery is staged. Review the values and Apply to preserve the original and save accepted recovery. Cancel leaves the original unchanged."); Notify();
         }
         /// <summary>Begins one revision-bound external review without changing pending state.</summary>
+        /// <returns>The begin external review result described above.</returns>
         public IReadOnlyList<ForgeSettingsMergeConflict> BeginExternalReview()
         {
             _externalReview = ReviewExternal();
             return Array.AsReadOnly(_externalReview.Conflicts.Select(pair => new ForgeSettingsMergeConflict(pair.Key, pair.Value.local?.Value, pair.Value.external?.Value)).ToArray());
         }
         /// <summary>Completes every overlap explicitly and stages the merged result without effects.</summary>
+        /// <param name="resolutions">Explicit choices for every overlapping external edit.</param>
         public void CompleteExternalReview(IReadOnlyDictionary<string, ForgeSettingValue> resolutions)
         {
             CheckMutable(); if (_externalReview == null) throw new InvalidOperationException("Begin a review first.");

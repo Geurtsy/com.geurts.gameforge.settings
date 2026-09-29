@@ -28,12 +28,41 @@ namespace Geurts.GameForge.Settings.Tests
         }
         private static ForgeSettingRegistration Register(string id, Group group)
             => new ForgeSettingRegistration(new ForgeSettingDescriptor(id, "game.group", id, "Coherent test value", ForgeSettingValue.Integer(1), group: "game.transaction"), new Member(group));
+        /// <summary>A noncooperative late group is quarantined and restored once before another proposal can apply.</summary>
+        [Test] public async Task LateGroupRestoresEveryMemberBeforeUnblocking()
+        {
+            var group = new Group { Completion = new TaskCompletionSource<bool>() };
+            using (var service = new SettingsService(new SettingsOptions { AdapterTimeoutSeconds = 1 }))
+            {
+                service.Register(new SettingsProvider("game.group", new[] { Register("game.group.first", group), Register("game.group.second", group) }));
+                service.Stage("game.group.first", ForgeSettingValue.Integer(2)); await service.ApplyAsync();
+                Assert.That(service.HasPending, Is.True); Assert.That(service.Snapshot().All(state => !state.Available), Is.True);
+                group.Completion.SetResult(true);
+                for (int attempt = 0; attempt < 100 && group.Restorations == 0; attempt++) await Task.Delay(10);
+                Assert.That(group.Restorations, Is.EqualTo(1)); Assert.That(group.Value, Is.EqualTo(1));
+                Assert.That(service.Snapshot().All(state => state.Committed.AsInteger() == 1), Is.True);
+            }
+        }
+
+        /// <summary>Withdrawal while a group runs cannot accept its late result or call a stopped owner to restore it.</summary>
+        [Test] public async Task LostGroupCannotCommitOrInvokeStoppedOwner()
+        {
+            var group = new Group { Completion = new TaskCompletionSource<bool>() };
+            using (var service = new SettingsService())
+            {
+                var token = service.Register(new SettingsProvider("game.group", new[] { Register("game.group.first", group), Register("game.group.second", group) }));
+                service.Stage("game.group.first", ForgeSettingValue.Integer(2)); var apply = service.ApplyAsync();
+                token.Dispose(); group.Completion.SetResult(true); await apply;
+                Assert.That(group.Restorations, Is.Zero); Assert.That(service.Snapshot().All(state => !state.Available && state.Committed.AsInteger() == 1), Is.True);
+            }
+        }
         private sealed class Group : IForgeSettingsGroup
         {
             internal int Value = 1, Applications, Restorations;
             internal bool Mismatch;
-            public Task ApplyAsync(IReadOnlyDictionary<string, ForgeSettingValue> values, CancellationToken cancellation)
-            { Applications++; Assert.That(values.Count, Is.EqualTo(2)); Value = Mismatch ? 3 : values.Values.First().AsInteger(); return Task.CompletedTask; }
+            internal TaskCompletionSource<bool> Completion;
+            public async Task ApplyAsync(IReadOnlyDictionary<string, ForgeSettingValue> values, CancellationToken cancellation)
+            { Applications++; Assert.That(values.Count, Is.EqualTo(2)); if (Completion != null) await Completion.Task; Value = Mismatch ? 3 : values.Values.First().AsInteger(); }
             public Task RestoreAsync(IReadOnlyDictionary<string, ForgeSettingValue> values, CancellationToken cancellation)
             { Restorations++; Assert.That(values.Count, Is.EqualTo(2)); Value = values.Values.First().AsInteger(); return Task.CompletedTask; }
         }

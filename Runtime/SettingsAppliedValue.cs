@@ -20,8 +20,10 @@ namespace Geurts.GameForge.Settings
         public float Number => (float)Value.AsNumber();
         public string Text => Value.Text;
         /// <summary>Assigns a definition before use. Does not capture or apply its default.</summary>
+        /// <param name="definition">Immutable metadata governing the value.</param>
         public void Configure(SettingDefinition definition) { if (_value != null) throw new InvalidOperationException("An activated receiver cannot be reconfigured."); _definition = definition; }
         /// <summary>Exposes reversible configuration storage. This component does not generate a domain effect or invoke UnityEvents.</summary>
+        /// <returns>An inert provider whose registration does not apply effects.</returns>
         public override IForgeSettingsProvider CreateProvider()
         {
             if (_definition == null) throw new InvalidOperationException("Assign a setting definition.");

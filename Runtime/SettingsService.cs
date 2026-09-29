@@ -43,6 +43,7 @@ namespace Geurts.GameForge.Settings
         }
 
         /// <summary>Atomically registers unique owner-qualified definitions without reading or applying adapters.</summary>
+        /// <param name="definitions">Explicitly selected authored definitions.</param>
         public void Declare(IEnumerable<ForgeSettingDescriptor> definitions)
         {
             CheckMutable(); var pending = definitions.ToArray();
@@ -59,6 +60,8 @@ namespace Geurts.GameForge.Settings
         }
 
         /// <summary>Atomically registers unique owner-qualified definitions without reading or applying adapters.</summary>
+        /// <param name="provider">Provider to connect without requiring the optional service.</param>
+        /// <returns>An owned token that removes only this registration when disposed.</returns>
         public IDisposable Register(IForgeSettingsProvider provider)
         {
             CheckThread();
@@ -114,11 +117,35 @@ namespace Geurts.GameForge.Settings
             });
         }
 
+        /// <summary>Refreshes same-contract authored metadata without applying effects or discarding player overrides and drafts.</summary>
+        /// <param name="definitions">Explicitly selected authored definitions.</param>
+        public void RefreshDefinitions(IEnumerable<ForgeSettingDescriptor> definitions)
+        {
+            CheckMutable(); var updates = definitions.ToArray();
+            foreach (var definition in updates)
+            {
+                if (!_entries.TryGetValue(definition.Id, out var entry)) throw new ArgumentException("Unknown definition: " + definition.Id);
+                if (entry.Definition.Owner != definition.Owner || entry.Definition.Default.Codec != definition.Default.Codec || entry.Definition.Version != definition.Version || entry.Definition.Timing != definition.Timing || entry.Definition.Group != definition.Group)
+                    throw new InvalidOperationException("Owner, type, version, timing or group changes require an explicit provider restart/migration: " + definition.Id);
+            }
+            foreach (var definition in updates)
+            {
+                var entry = _entries[definition.Id]; entry.Definition = definition;
+                if (entry.FollowsDefault && !entry.Committed.Equals(definition.Default) && entry.Pending == null) { entry.Pending = definition.Default; entry.PendingDefault = true; }
+                if (entry.PendingDefault && entry.Pending != null) entry.Pending = definition.Default;
+                entry.Message = definition.Validate(entry.Pending ?? entry.Committed) ?? "Authoring metadata refreshed. Changed defaults are staged for explicit Apply; overrides remain unchanged.";
+            }
+            Notify();
+        }
+
         /// <summary>Registers a shared validation rule; disposal removes only this rule.</summary>
+        /// <param name="rule">Pure validation rule to register.</param>
+        /// <returns>An owned token that removes only this registration when disposed.</returns>
         public IDisposable RegisterRule(ISettingsRule rule)
         { CheckMutable(); if (rule == null) throw new ArgumentNullException(nameof(rule)); _rules.Add(rule); Notify(); return new Release(() => { _rules.Remove(rule); if (!_disposed) Notify(); }); }
 
         /// <summary>Returns immutable facets. Unavailable providers retain pending and saved values.</summary>
+        /// <returns>The snapshot result described above.</returns>
         public IReadOnlyList<ForgeSettingState> Snapshot()
         {
             CheckThread();
@@ -129,8 +156,13 @@ namespace Geurts.GameForge.Settings
         }
 
         /// <summary>Stages a locally valid edit. Cross-setting conflicts remain editable until Apply.</summary>
+        /// <param name="id">Stable owner-qualified identity.</param>
+        /// <param name="value">Typed candidate value.</param>
+        /// <returns>The stage result described above.</returns>
         public string Stage(string id, ForgeSettingValue value) => StageCore(id, value, false);
         /// <summary>Stages a default-following marker even when the current number equals Default.</summary>
+        /// <param name="id">Stable owner-qualified identity.</param>
+        /// <returns>The reset result described above.</returns>
         public string Reset(string id)
         { CheckMutable(); return _entries.TryGetValue(id, out var entry) ? StageCore(id, entry.Definition.Default, true) : "Unknown setting: " + id; }
         private string StageCore(string id, ForgeSettingValue value, bool followsDefault)
@@ -146,6 +178,7 @@ namespace Geurts.GameForge.Settings
         public void Cancel()
         { CheckMutable(); foreach (var entry in _entries.Values) { entry.Pending = null; entry.Message = ""; } _recoveryPrepared = false; Notify(); }
         /// <summary>Validates the entire projected state with the same rule engine used for Apply.</summary>
+        /// <returns>An actionable reason or conflict, or null when the candidate is supported.</returns>
         public IReadOnlyList<ForgeSettingsConflict> Validate()
         { CheckThread(); return ValidateProjected(Projected(), true).AsReadOnly(); }
 
@@ -196,6 +229,8 @@ namespace Geurts.GameForge.Settings
                 try { callback(); } catch (Exception error) { ForgeLog.Warning("Settings observer failed: " + error.Message, FORGE_AUDIENCE.DEVELOPER, null, "Settings"); }
         }
         /// <summary>Owns a single compatible presenter; release cancels display confirmation conservatively.</summary>
+        /// <param name="presenter">Optional caller-owned presentation capability.</param>
+        /// <returns>An owned token that removes only this registration when disposed.</returns>
         public IDisposable AttachPresenter(IForgeSettingsPresenter presenter)
         {
             CheckThread(); if (presenter == null) throw new ArgumentNullException(nameof(presenter));
@@ -209,6 +244,7 @@ namespace Geurts.GameForge.Settings
             _requests.Add(new ForgeSettingsRequest(kind, Revision, message, ids));
         }
         /// <summary>Acknowledges only the named request. This grants no file replacement or Apply permission.</summary>
+        /// <param name="id">Stable owner-qualified identity.</param>
         public void DismissRequest(Guid id) { CheckThread(); _requests.RemoveAll(request => request.Id == id); Notify(); }
         /// <summary>Cancels owned operations and subscriptions; accepted ordinary effects remain in place.</summary>
         public void Dispose()

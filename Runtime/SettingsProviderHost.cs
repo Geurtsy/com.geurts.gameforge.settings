@@ -12,6 +12,7 @@ namespace Geurts.GameForge.Settings
     public abstract class SettingsProviderSource : MonoBehaviour
     {
         /// <summary>Builds a provider from explicitly assigned scene owners and definitions.</summary>
+        /// <returns>An inert provider whose registration does not apply effects.</returns>
         public abstract IForgeSettingsProvider CreateProvider();
     }
 
@@ -30,6 +31,7 @@ namespace Geurts.GameForge.Settings
         [ShowInInspector, ReadOnly] public string Status { get; private set; } = "Waiting for Play Mode.";
 
         /// <summary>Assigns sources before enabling. The caller owns persistence of this scene configuration.</summary>
+        /// <param name="sources">Explicit scene provider sources.</param>
         public void Configure(params SettingsProviderSource[] sources)
         { if (_service != null) throw new InvalidOperationException("Disable the provider host before reconfiguring."); _sources = (SettingsProviderSource[])sources.Clone(); }
         private void OnEnable() { if (Application.isPlaying) Reconnect(); }
@@ -77,11 +79,13 @@ namespace Geurts.GameForge.Settings
         private void Release()
         {
             _service = null;
-            for (int index = _registrations.Count - 1; index >= 0; index--) _registrations[index].Dispose();
+            for (int index = _registrations.Count - 1; index >= 0; index--) ReleaseOne(_registrations[index]);
             _registrations.Clear();
-            for (int index = _owned.Count - 1; index >= 0; index--) _owned[index].Dispose();
+            for (int index = _owned.Count - 1; index >= 0; index--) ReleaseOne(_owned[index]);
             _owned.Clear();
         }
+        private void ReleaseOne(IDisposable resource)
+        { try { resource.Dispose(); } catch (Exception error) { ForgeLog.Warning("Settings owner teardown failed: " + error.Message, FORGE_AUDIENCE.DEVELOPER, this, "Settings"); } }
         private void OnDisable() { if (_registry != null) _registry.Changed -= Reconnect; _registry = null; Release(); Status = "Provider stopped."; }
     }
 }

@@ -30,6 +30,7 @@ namespace Geurts.GameForge.Settings
         [BoxGroup("Storage"), Tooltip("Keep Editor Play data separate from distributed player settings.")]
         public bool IsolateEditorData = true;
         /// <summary>Returns a defensive copy for one service lifetime.</summary>
+        /// <returns>The copy result described above.</returns>
         public SettingsOptions Copy() => (SettingsOptions)MemberwiseClone();
         /// <summary>Rejects invalid internal policies instead of silently changing them.</summary>
         public void Validate()
