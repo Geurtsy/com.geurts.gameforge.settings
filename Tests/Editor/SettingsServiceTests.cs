@@ -1,0 +1,320 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using Geurts.GameForge.God;
+using NUnit.Framework;
+
+namespace Geurts.GameForge.Settings.Tests
+{
+    /// <summary>Behavioral tests against real state transitions and an isolated Windows filesystem.</summary>
+    public sealed class SettingsServiceTests
+    {
+        private string _root;
+        private SettingsService _service;
+        private int _first, _second, _calls;
+        private SettingsFileStore _store;
+
+        /// <summary>Creates isolated local test data without touching player preferences.</summary>
+        [SetUp]
+        public void SetUp()
+        {
+            _root = Path.Combine(Path.GetTempPath(), "GeurtsSettingsTests", Guid.NewGuid().ToString("N"));
+            _service = new SettingsService(); _store = new SettingsFileStore(_root); _service.ConfigureStorage(_store);
+            _first = 1; _second = 2; _calls = 0;
+        }
+        /// <summary>Releases handles before removing the exact generated test directory.</summary>
+        [TearDown]
+        public void TearDown() { _service.Dispose(); if (Directory.Exists(_root)) Directory.Delete(_root, true); }
+
+        private ForgeSettingRegistration First(string group = "", string[] dependencies = null, bool fail = false, FORGE_SETTING_TIMING timing = FORGE_SETTING_TIMING.AFTER_APPLY) => new ForgeSettingRegistration(
+            new ForgeSettingDescriptor("game.first", "game.tests", "First", "First test effect", ForgeSettingValue.Integer(1), minimum: 0, maximum: 100, group: group, dependencies: dependencies, timing: timing),
+            new SettingsValueAdapter(() => ForgeSettingValue.Integer(_first), value => { _calls++; if (fail && value.AsInteger() != 1) throw new InvalidOperationException("Injected first failure"); _first = value.AsInteger(); }, timings: new[] { FORGE_SETTING_TIMING.AFTER_APPLY, FORGE_SETTING_TIMING.NEXT_RUN }));
+        private ForgeSettingRegistration Second(string group = "", string[] dependencies = null, bool fail = false) => new ForgeSettingRegistration(
+            new ForgeSettingDescriptor("game.second", "game.tests", "Second", "Second test effect", ForgeSettingValue.Integer(2), minimum: 0, maximum: 100, group: group, dependencies: dependencies),
+            new SettingsValueAdapter(() => ForgeSettingValue.Integer(_second), value => { _calls++; if (fail && value.AsInteger() != 2) throw new InvalidOperationException("Injected second failure"); _second = value.AsInteger(); }));
+        private IDisposable Register(params ForgeSettingRegistration[] settings) => _service.Register(new SettingsProvider("game.tests", settings));
+        private ForgeSettingState State(string id) => _service.Snapshot().Single(state => state.Definition.Id == id);
+
+        /// <summary>A repaired external write is offered only after equal byte fingerprints span the quiet interval.</summary>
+        [Test] public async Task ExternalPartialWriteWaitsForStableValidBytes()
+        {
+            _service.Dispose(); double clock = 0;
+            _service = new SettingsService(clock: () => clock); _store = new SettingsFileStore(_root); _service.ConfigureStorage(_store);
+            Register(First()); await _service.InitializeAsync();
+            string path = Path.Combine(_root, "CurrentSettings.xml"); File.WriteAllText(path, "<partial>");
+            _service.CheckExternalChanges(); clock = 1; _service.CheckExternalChanges(); Assert.That(_service.Requests, Is.Empty);
+            var document = new SettingsDocument { GameId = "geurts.game" }; document.Values["game.first"] = Stored(9);
+            File.WriteAllBytes(path, new SettingsXmlCodec().Encode(document)); clock = 2; _service.CheckExternalChanges(); Assert.That(_service.Requests, Is.Empty);
+            clock = 3; _service.CheckExternalChanges(); Assert.That(_service.Requests.Single().Kind, Is.EqualTo(FORGE_SETTINGS_REQUEST.EXTERNAL_CHANGE));
+            Assert.That(_first, Is.EqualTo(1)); Assert.That(_service.HasPending, Is.False);
+        }
+
+        /// <summary>After a reverted display trial, a successful explicit retry no longer presents the old failure.</summary>
+        [Test] public async Task SuccessfulDisplayRetryClearsPreviousFailureNotice()
+        {
+            Register(Risky()); var choice = FORGE_SETTINGS_CHOICE.REVERT;
+            _service.AttachPresenter(new Presenter(() => choice)); _service.Stage("game.risky", ForgeSettingValue.Integer(5));
+            await _service.ApplyAsync(); Assert.That(_service.Requests.Any(request => request.Kind == FORGE_SETTINGS_REQUEST.ERROR), Is.True);
+            choice = FORGE_SETTINGS_CHOICE.KEEP; await _service.ApplyAsync();
+            Assert.That(_first, Is.EqualTo(5)); Assert.That(_service.Requests, Is.Empty); Assert.That(_service.HasPending, Is.False);
+        }
+
+        /// <summary>A blank import name uses the file's validated name while retaining new identity and duplicate-name protection.</summary>
+        [Test] public void ImportUsesValidatedFileNameWhenNoReplacementIsEntered()
+        {
+            Register(First()); var document = new SettingsDocument { GameId = "geurts.game", IsPreset = true, Name = "Imported" };
+            document.Values["game.first"] = Stored(5); byte[] bytes = new SettingsXmlCodec().Encode(document);
+            var imported = _service.ImportPreset(bytes, ""); Assert.That(imported.Name, Is.EqualTo("Imported")); Assert.That(imported.Id, Is.Not.EqualTo(document.Id));
+            Assert.Throws<ArgumentException>(() => _service.ImportPreset(bytes, "")); Assert.That(_calls, Is.Zero);
+        }
+
+        /// <summary>External edits after selecting a preset cannot silently replace, delete or stage different bytes.</summary>
+        [Test] public void PresetSelectionFingerprintGuardsEveryExistingFileAction()
+        {
+            Register(First()); var created = _service.CreatePreset("Guarded", "Original", new[] { "game.first" });
+            var selected = _service.ListPresets("Guarded", 0, 10).Single();
+            string path = Path.Combine(_root, "Presets", created.Id.ToString("D") + ".xml");
+            var codec = new SettingsXmlCodec(); var document = codec.Decode(File.ReadAllBytes(path), "geurts.game", true); document.Description = "External change";
+            byte[] external = codec.Encode(document); File.WriteAllBytes(path, external);
+            Assert.Throws<InvalidOperationException>(() => _service.StagePreset(created.Id, selected.Fingerprint));
+            Assert.Throws<InvalidOperationException>(() => _service.RenamePreset(created.Id, "Renamed", "", selected.Fingerprint));
+            Assert.Throws<InvalidOperationException>(() => _service.DeletePreset(created.Id, true, selected.Fingerprint));
+            Assert.Throws<InvalidOperationException>(() => _service.DuplicatePreset(created.Id, "Duplicate", selected.Fingerprint));
+            Assert.Throws<InvalidOperationException>(() => _service.ExportPreset(created.Id, selected.Fingerprint));
+            Assert.That(File.ReadAllBytes(path), Is.EqualTo(external)); Assert.That(_service.HasPending, Is.False); Assert.That(_calls, Is.Zero);
+        }
+
+        /// <summary>An owner connecting after the file load retains its accepted saved value; registration itself remains inert.</summary>
+        [Test] public async Task LateProviderRestoresSavedDesiredAtOwnedActivation()
+        {
+            var document = new SettingsDocument { GameId = "geurts.game" };
+            document.Values["game.first"] = new SettingsStoredValue("game.tests", 1, ForgeSettingValue.Integer(7));
+            File.WriteAllBytes(Path.Combine(_root, "CurrentSettings.xml"), new SettingsXmlCodec().Encode(document));
+            await _service.InitializeAsync(); Register(First()); Assert.That(_calls, Is.Zero);
+            Assert.That(State("game.first").Committed.AsInteger(), Is.EqualTo(7)); Assert.That(State("game.first").Deferred, Is.True);
+            await _service.ActivateAsync(FORGE_SETTING_TIMING.AFTER_APPLY); Assert.That(_first, Is.EqualTo(7));
+        }
+
+        private ForgeSettingRegistration Risky() => new ForgeSettingRegistration(new ForgeSettingDescriptor("game.risky", "game.tests", "Risky display test", "Fake display owner for consent semantics only", ForgeSettingValue.Integer(1), displayRisky: true), new SettingsValueAdapter(() => ForgeSettingValue.Integer(_first), value => { _first = value.AsInteger(); _calls++; }));
+
+        /// <summary>A risky proposal is rejected before effects when a compatible presenter is absent.</summary>
+        [Test] public async Task RiskyApplyWithoutPresenterHasNoEffect()
+        { Register(Risky()); _service.Stage("game.risky", ForgeSettingValue.Integer(5)); await _service.ApplyAsync(); Assert.That(_calls, Is.Zero); Assert.That(_service.HasPending, Is.True); }
+
+        /// <summary>Revert restores actual state and leaves the unconfirmed proposal out of current XML.</summary>
+        [Test] public async Task RiskyRevertRestoresAndNeverSavesCandidate()
+        {
+            Register(Risky()); _service.AttachPresenter(new Presenter(() => FORGE_SETTINGS_CHOICE.REVERT));
+            _service.Stage("game.risky", ForgeSettingValue.Integer(5)); await _service.ApplyAsync();
+            Assert.That(_first, Is.EqualTo(1)); Assert.That(State("game.risky").Committed.AsInteger(), Is.EqualTo(1)); Assert.That(_service.HasPending, Is.True);
+            Assert.That(File.Exists(Path.Combine(_root, "CurrentSettings.xml")), Is.False);
+        }
+
+        /// <summary>The candidate becomes durable only after an explicit Keep and successful readback.</summary>
+        [Test] public async Task RiskyKeepPersistsOnlyAfterAnswer()
+        {
+            Register(Risky()); _service.AttachPresenter(new Presenter(() => { Assert.That(File.Exists(Path.Combine(_root, "CurrentSettings.xml")), Is.False); Assert.That(_first, Is.EqualTo(5)); return FORGE_SETTINGS_CHOICE.KEEP; }));
+            _service.Stage("game.risky", ForgeSettingValue.Integer(5)); var result = await _service.ApplyAsync();
+            Assert.That(result.Saved, Is.True); Assert.That(State("game.risky").IsSaved, Is.True); Assert.That(_service.HasPending, Is.False);
+        }
+
+        /// <summary>A stopped provider cannot turn a pending Keep into consent; the captured owner restores the previous effective state.</summary>
+        [Test] public async Task ProviderWithdrawalDuringConsentRestoresCapturedOwner()
+        {
+            var provider = Register(Risky()); _service.AttachPresenter(new Presenter(() => { provider.Dispose(); return FORGE_SETTINGS_CHOICE.KEEP; }));
+            _service.Stage("game.risky", ForgeSettingValue.Integer(5)); await _service.ApplyAsync();
+            Assert.That(_first, Is.EqualTo(1)); Assert.That(State("game.risky").Committed.AsInteger(), Is.EqualTo(1)); Assert.That(File.Exists(Path.Combine(_root, "CurrentSettings.xml")), Is.False);
+        }
+
+        private sealed class Presenter : IForgeSettingsPresenter
+        {
+            private readonly Func<FORGE_SETTINGS_CHOICE> _answer;
+            internal Presenter(Func<FORGE_SETTINGS_CHOICE> answer) { _answer = answer; }
+            public bool Ready => true;
+            public Task<FORGE_SETTINGS_CHOICE> PresentAsync(ForgeSettingsRequest request, CancellationToken cancellation) => Task.FromResult(_answer());
+        }
+
+        /// <summary>An owner that ignores cancellation cannot keep Apply busy forever or commit a late candidate.</summary>
+        [Test] public async Task NonCooperativeAdapterIsBoundedAndLateEffectRestored()
+        {
+            _service.Dispose(); _service = new SettingsService(new SettingsOptions { AdapterTimeoutSeconds = 1 });
+            var adapter = new DelayedAdapter(); var definition = new ForgeSettingDescriptor("game.late", "game.tests", "Late owner", "Tests a delayed owner", ForgeSettingValue.Integer(1));
+            Register(new ForgeSettingRegistration(definition, adapter)); _service.Stage(definition.Id, ForgeSettingValue.Integer(5));
+            var watch = System.Diagnostics.Stopwatch.StartNew(); var result = await _service.ApplyAsync();
+            Assert.That(watch.Elapsed.TotalSeconds, Is.LessThan(4)); Assert.That(_service.IsBusy, Is.False); Assert.That(State(definition.Id).Available, Is.False);
+            Assert.That(State(definition.Id).Committed.AsInteger(), Is.EqualTo(1)); Assert.That(State(definition.Id).Pending.AsInteger(), Is.EqualTo(5));
+            adapter.Finish(); for (int index = 0; index < 20 && !State(definition.Id).Available; index++) await Task.Delay(10);
+            Assert.That(adapter.Current, Is.EqualTo(1)); Assert.That(State(definition.Id).Available, Is.True);
+        }
+
+        private sealed class DelayedAdapter : IForgeSettingAdapter
+        {
+            private readonly TaskCompletionSource<bool> _completion = new TaskCompletionSource<bool>();
+            internal int Current = 1;
+            public bool CanRestore => true;
+            public string UnavailableReason(ForgeSettingDescriptor definition) => null;
+            public string Preflight(ForgeSettingDescriptor definition, ForgeSettingValue value, IReadOnlyDictionary<string, ForgeSettingValue> projected) => null;
+            public bool Supports(FORGE_SETTING_TIMING timing) => true;
+            public ForgeSettingValue Read() => ForgeSettingValue.Integer(Current);
+            public async Task ApplyAsync(ForgeSettingValue value, CancellationToken cancellation) { await _completion.Task; Current = value.AsInteger(); }
+            public Task RestoreAsync(ForgeSettingValue captured, CancellationToken cancellation) { Current = captured.AsInteger(); return Task.CompletedTask; }
+            internal void Finish() => _completion.TrySetResult(true);
+        }
+
+        /// <summary>Explicit recovery remains staged until Apply, preserves damaged bytes, and then saves accepted defaults.</summary>
+        [Test] public async Task RecoveryRequiresApplyAndPreservesOriginal()
+        {
+            Register(First()); byte[] original = Encoding.UTF8.GetBytes("damaged XML"); string path = Path.Combine(_root, "CurrentSettings.xml"); File.WriteAllBytes(path, original);
+            await _service.InitializeAsync(); _service.PrepareRecovery(FORGE_SETTINGS_RECOVERY.RESET);
+            Assert.That(File.ReadAllBytes(path), Is.EqualTo(original)); Assert.That(_service.HasPending, Is.True);
+            Assert.That((await _service.ApplyAsync()).Saved, Is.True);
+            Assert.That(new SettingsXmlCodec().Decode(File.ReadAllBytes(path), "geurts.game").Values, Is.Empty);
+            Assert.That(Directory.GetFiles(Path.Combine(_root, "Recovery")).Any(file => File.ReadAllBytes(file).SequenceEqual(original)), Is.True);
+            Assert.That(_service.Requests.Any(request => request.Kind == FORGE_SETTINGS_REQUEST.RECOVERY), Is.False);
+        }
+
+        /// <summary>Cancel disarms a recovery proposal and Retry Save cannot replace its damaged source.</summary>
+        [Test] public async Task CancelRecoveryKeepsDamagedSource()
+        {
+            Register(First()); string path = Path.Combine(_root, "CurrentSettings.xml"); File.WriteAllText(path, "damaged");
+            await _service.InitializeAsync(); _service.PrepareRecovery(FORGE_SETTINGS_RECOVERY.RESET); _service.Cancel();
+            Assert.That(await _service.RetrySaveAsync(), Is.False); Assert.That(File.ReadAllText(path), Is.EqualTo("damaged"));
+        }
+
+        /// <summary>A reviewed backup is only a pending proposal until its effects and durable write both succeed.</summary>
+        [Test] public async Task BackupRecoveryRestoresSelectedRevision()
+        {
+            Register(First()); _service.Stage("game.first", ForgeSettingValue.Integer(4)); await _service.ApplyAsync();
+            _service.Stage("game.first", ForgeSettingValue.Integer(8)); await _service.ApplyAsync();
+            _service.PrepareRecovery(FORGE_SETTINGS_RECOVERY.BACKUP, _service.AvailableBackups().Single());
+            Assert.That(_first, Is.EqualTo(8)); Assert.That(State("game.first").Pending.AsInteger(), Is.EqualTo(4));
+            Assert.That((await _service.ApplyAsync()).Saved, Is.True); Assert.That(_first, Is.EqualTo(4));
+        }
+
+        /// <summary>A newer external write invalidates a reviewed merge before any draft is replaced.</summary>
+        [Test] public async Task ExternalReviewRejectsStaleDisk()
+        {
+            Register(First()); _service.Stage("game.first", ForgeSettingValue.Integer(4)); await _service.ApplyAsync();
+            string path = Path.Combine(_root, "CurrentSettings.xml"); string original = File.ReadAllText(path);
+            File.WriteAllText(path, original.Replace("<Value>4</Value>", "<Value>6</Value>")); _service.BeginExternalReview();
+            File.WriteAllText(path, original.Replace("<Value>4</Value>", "<Value>7</Value>"));
+            Assert.Throws<InvalidOperationException>(() => _service.CompleteExternalReview(new Dictionary<string, ForgeSettingValue>()));
+            Assert.That(_service.HasPending, Is.False); Assert.That(_first, Is.EqualTo(4));
+        }
+
+        /// <summary>Overlapping local and file edits require a choice; accepting file values only stages them.</summary>
+        [Test] public async Task ExternalMergeRequiresChoiceAndStagesOnly()
+        {
+            Register(First()); _service.Stage("game.first", ForgeSettingValue.Integer(4)); await _service.ApplyAsync();
+            _service.Stage("game.first", ForgeSettingValue.Integer(5)); string path = Path.Combine(_root, "CurrentSettings.xml");
+            File.WriteAllText(path, File.ReadAllText(path).Replace("<Value>4</Value>", "<Value>6</Value>"));
+            var conflicts = _service.BeginExternalReview(); Assert.That(conflicts.Count, Is.EqualTo(1));
+            Assert.Throws<InvalidOperationException>(() => _service.CompleteExternalReview(new Dictionary<string, ForgeSettingValue>()));
+            _service.CompleteExternalReview(new Dictionary<string, ForgeSettingValue> { ["game.first"] = conflicts[0].External });
+            Assert.That(_first, Is.EqualTo(4)); Assert.That(State("game.first").Pending.AsInteger(), Is.EqualTo(6));
+            Assert.That((await _service.ApplyAsync()).Saved, Is.True); Assert.That(_first, Is.EqualTo(6));
+        }
+
+        /// <summary>Engine float values use a stable binary32 representation across storage and readback.</summary>
+        [Test] public void FloatReadbackHasCanonicalPrecision()
+        { Assert.That(ForgeSettingValue.Float(0.1), Is.EqualTo(ForgeSettingValue.Float(0.1f))); }
+
+        /// <summary>Registration, staging and cancellation do not apply effects or write options.</summary>
+        [Test] public void A008_A011_RegistrationStageAndCancelHaveNoEffects()
+        { Register(First()); Assert.That(_calls, Is.Zero); _service.Stage("game.first", ForgeSettingValue.Integer(5)); Assert.That(_first, Is.EqualTo(1)); _service.Cancel(); Assert.That(_calls, Is.Zero); Assert.That(_service.HasPending, Is.False); Assert.That(File.Exists(Path.Combine(_root, "CurrentSettings.xml")), Is.False); }
+
+        /// <summary>Apply performs one effect and persists it; an empty repeat never replays it.</summary>
+        [Test] public async Task A011_A024_ApplySavesExactlyOnce()
+        { Register(First()); await _service.InitializeAsync(); _service.Stage("game.first", ForgeSettingValue.Integer(5)); var result = await _service.ApplyAsync(); Assert.That(result.Saved, Is.True); Assert.That(_first, Is.EqualTo(5)); Assert.That(State("game.first").IsSaved, Is.True); await _service.ApplyAsync(); Assert.That(_calls, Is.EqualTo(1)); }
+
+        /// <summary>An explicit override equal to Default is distinct from a committed reset.</summary>
+        [Test] public async Task A012_DefaultProvenanceSurvivesEqualNumbers()
+        { Register(First()); _service.Stage("game.first", ForgeSettingValue.Integer(1)); await _service.ApplyAsync(); Assert.That(State("game.first").FollowsDefault, Is.False); _service.Reset("game.first"); Assert.That(_service.HasPending, Is.True); await _service.ApplyAsync(); Assert.That(State("game.first").FollowsDefault, Is.True); var document = new SettingsXmlCodec().Decode(File.ReadAllBytes(Path.Combine(_root, "CurrentSettings.xml")), "geurts.game"); Assert.That(document.Values, Is.Empty); }
+
+        /// <summary>Invalid local values are rejected without losing a previous valid draft.</summary>
+        [Test] public void A019_LocalValidationRetainsValidDraft()
+        { Register(First()); Assert.That(_service.Stage("game.first", ForgeSettingValue.Integer(5)), Is.Null); Assert.That(_service.Stage("game.first", ForgeSettingValue.Integer(200)), Is.Not.Null); Assert.That(State("game.first").Pending.AsInteger(), Is.EqualTo(5)); Assert.Throws<ArgumentOutOfRangeException>(() => ForgeSettingValue.Float(double.NaN)); }
+
+        /// <summary>The whole candidate is validated before any setter is called.</summary>
+        [Test] public async Task A022_ConflictsBlockAllEffects()
+        { Register(First(), Second()); _service.RegisterRule(new SettingsRule(SETTINGS_RULE_KIND.LESS_THAN_OR_EQUAL, "game.first", "game.second", "First cannot exceed Second")); _service.Stage("game.first", ForgeSettingValue.Integer(10)); var result = await _service.ApplyAsync(); Assert.That(result.Conflicts.Count, Is.EqualTo(1)); Assert.That(result.Conflicts[0].Settings.Count, Is.EqualTo(2)); Assert.That(_calls, Is.Zero); }
+
+        /// <summary>Independent failures retain their proposals while successful values remain durable.</summary>
+        [Test] public async Task A023_A024_IndependentSuccessSurvivesFailure()
+        { Register(First(), Second(fail: true)); _service.Stage("game.first", ForgeSettingValue.Integer(5)); _service.Stage("game.second", ForgeSettingValue.Integer(6)); await _service.ApplyAsync(); Assert.That(_first, Is.EqualTo(5)); Assert.That(_second, Is.EqualTo(2)); Assert.That(State("game.first").IsSaved, Is.True); Assert.That(State("game.second").Pending.AsInteger(), Is.EqualTo(6)); _service.Cancel(); Assert.That(_first, Is.EqualTo(5)); }
+
+        /// <summary>A failed prerequisite prevents a dependent effect even if its setter would succeed.</summary>
+        [Test] public async Task A025_FailedDependencySkipsDependent()
+        { Register(First(fail: true), Second(dependencies: new[] { "game.first" })); _service.Stage("game.first", ForgeSettingValue.Integer(5)); _service.Stage("game.second", ForgeSettingValue.Integer(6)); await _service.ApplyAsync(); Assert.That(_second, Is.EqualTo(2)); Assert.That(State("game.second").Message, Does.Contain("prerequisite")); }
+
+        /// <summary>A failure after one linked member restores that member and commits neither proposal.</summary>
+        [Test] public async Task A026_LinkedGroupRestoresEarlierEffects()
+        { Register(First("pair"), Second("pair", fail: true)); _service.Stage("game.first", ForgeSettingValue.Integer(5)); _service.Stage("game.second", ForgeSettingValue.Integer(6)); await _service.ApplyAsync(); Assert.That(_first, Is.EqualTo(1)); Assert.That(State("game.first").Pending, Is.Not.Null); Assert.That(State("game.first").Committed.AsInteger(), Is.EqualTo(1)); }
+
+        /// <summary>Desired and effective values remain separate until an explicit new-run boundary.</summary>
+        [Test] public async Task A033_A084_DeferredValuesNeedExplicitBoundary()
+        { Register(First(timing: FORGE_SETTING_TIMING.NEXT_RUN)); _service.Stage("game.first", ForgeSettingValue.Integer(5)); await _service.ApplyAsync(); Assert.That(_first, Is.EqualTo(1)); Assert.That(State("game.first").IsSaved, Is.True); _service.Cancel(); await _service.ActivateAsync(FORGE_SETTING_TIMING.NEXT_SCENE); Assert.That(_first, Is.EqualTo(1)); await _service.ActivateAsync(FORGE_SETTING_TIMING.NEXT_RUN); Assert.That(_first, Is.EqualTo(5)); }
+
+        /// <summary>Withdrawing a provider retains its draft but prevents any adapter execution.</summary>
+        [Test] public async Task A007_ProviderWithdrawalPreservesInertValues()
+        { var token = Register(First()); _service.Stage("game.first", ForgeSettingValue.Integer(5)); token.Dispose(); Assert.That(State("game.first").Available, Is.False); await _service.ApplyAsync(); Assert.That(_calls, Is.Zero); Assert.That(State("game.first").Pending, Is.Not.Null); }
+
+        /// <summary>Registration rejects ambiguity atomically.</summary>
+        [Test] public void A009_DuplicateOwnerAndIdentityAreRejected()
+        { Register(First()); Assert.Throws<ArgumentException>(() => Register(Second())); Assert.That(_service.Snapshot().Count, Is.EqualTo(1)); }
+
+        /// <summary>No file on first launch is a default state without a corruption alert.</summary>
+        [Test] public async Task A034_FirstLaunchDoesNotCreatePreferenceXml()
+        { Register(First()); await _service.InitializeAsync(); Assert.That(_service.Requests, Is.Empty); Assert.That(File.Exists(Path.Combine(_root, "CurrentSettings.xml")), Is.False); }
+
+        /// <summary>Known external changes cannot be overwritten; active and durable facets diverge truthfully.</summary>
+        [Test] public async Task A099_ExternalDriftBlocksSave()
+        { Register(First()); _service.Stage("game.first", ForgeSettingValue.Integer(5)); await _service.ApplyAsync(); string path = Path.Combine(_root, "CurrentSettings.xml"); byte[] external = Encoding.UTF8.GetBytes(File.ReadAllText(path).Replace("<Value>5</Value>", "<Value>9</Value>")); File.WriteAllBytes(path, external); _service.Stage("game.first", ForgeSettingValue.Integer(7)); var result = await _service.ApplyAsync(); Assert.That(_first, Is.EqualTo(7)); Assert.That(result.Saved, Is.False); Assert.That(State("game.first").IsSaved, Is.False); Assert.That(File.ReadAllBytes(path), Is.EqualTo(external)); }
+
+        /// <summary>A second store cannot compete for writes.</summary>
+        [Test] public void A098_SecondWriterIsReadOnly()
+        { using (var second = new SettingsFileStore(_root)) Assert.That(second.ReadOnly, Is.True); }
+
+        /// <summary>Repeated writes retain only three validated normal backups.</summary>
+        [Test] public async Task A041_BackupRotationRetainsThree()
+        { Register(First()); for (int value = 3; value < 10; value++) { _service.Stage("game.first", ForgeSettingValue.Integer(value)); Assert.That((await _service.ApplyAsync()).Saved, Is.True); } Assert.That(Directory.GetFiles(Path.Combine(_root, "Backups")).Length, Is.EqualTo(3)); }
+
+        /// <summary>Damaged configuration stays byte-identical and blocks later overwrite.</summary>
+        [Test] public async Task A042_CorruptionNeverSilentlyReplacesOriginal()
+        { byte[] damaged = Encoding.UTF8.GetBytes("<broken>"); File.WriteAllBytes(Path.Combine(_root, "CurrentSettings.xml"), damaged); Register(First()); await _service.InitializeAsync(); _service.Stage("game.first", ForgeSettingValue.Integer(5)); Assert.That((await _service.ApplyAsync()).Saved, Is.False); Assert.That(File.ReadAllBytes(Path.Combine(_root, "CurrentSettings.xml")), Is.EqualTo(damaged)); Assert.That(_service.TemporaryDefaults, Is.True); }
+
+        /// <summary>Preset capture is pending by default and has no runtime effect.</summary>
+        [Test] public async Task A045_A048_PartialPresetStagesWithoutEffects()
+        { Register(First(), Second()); _service.Stage("game.first", ForgeSettingValue.Integer(5)); var preset = _service.CreatePreset("Evening", "Partial", new[] { "game.first" }); _service.Cancel(); _service.Stage("game.second", ForgeSettingValue.Integer(8)); _service.StagePreset(preset.Id); Assert.That(State("game.first").Pending.AsInteger(), Is.EqualTo(5)); Assert.That(State("game.second").Pending.AsInteger(), Is.EqualTo(8)); Assert.That(_calls, Is.Zero); Assert.Throws<InvalidOperationException>(() => _service.DeletePreset(Guid.Empty, true)); await _service.ApplyAsync(); }
+
+        /// <summary>Rename retains identity and duplicate receives a new one; deletion does not apply or cancel edits.</summary>
+        [Test] public void A050_A052_PresetIdentityAndDeleteScope()
+        { Register(First()); var preset = _service.CreatePreset("One", "", new[] { "game.first" }); _service.RenamePreset(preset.Id, "Two", "Description"); var copy = _service.DuplicatePreset(preset.Id, "Three"); Assert.That(copy.Id, Is.Not.EqualTo(preset.Id)); _service.DeletePreset(copy.Id, false); Assert.That(_service.ListPresets("", 0, 10).Count, Is.EqualTo(3)); _service.DeletePreset(copy.Id, true); Assert.That(_service.ListPresets("", 0, 10).Count, Is.EqualTo(2)); Assert.Throws<ArgumentException>(() => _service.CreatePreset("two", "", new[] { "game.first" })); }
+
+        /// <summary>Secure XML rejects entity expansion before reading external resources.</summary>
+        [Test] public void A095_DtdIsRejected()
+        { Assert.Throws<System.Xml.XmlException>(() => new SettingsXmlCodec().Decode(Encoding.UTF8.GetBytes("<!DOCTYPE a [<!ENTITY x SYSTEM 'file:///not-read'>]><a>&x;</a>"), "geurts.game")); }
+
+        /// <summary>Unknown nodes and Unicode values survive a legitimate encode.</summary>
+        [Test] public void A035_A101_UnknownDataAndCommentsRoundTrip()
+        { var codec = new SettingsXmlCodec(); var document = new SettingsDocument { GameId = "geurts.game" }; document.Values.Add("absent.owner.value", new SettingsStoredValue("absent.owner", 1, ForgeSettingValue.String("é & <value>"))); byte[] bytes = codec.Encode(document); string text = Encoding.UTF8.GetString(bytes).Replace("</GeurtsSettings>", "<!--keep--><Extensions><Future value=\"inert\" /></Extensions></GeurtsSettings>"); var read = codec.Decode(Encoding.UTF8.GetBytes(text), "geurts.game"); string result = Encoding.UTF8.GetString(codec.Encode(read)); Assert.That(result, Does.Contain("<!--keep-->")); Assert.That(result, Does.Contain("Future")); Assert.That(read.Values.Single().Value.Value.Text, Is.EqualTo("é & <value>")); }
+
+        /// <summary>Newer schemas, duplicate IDs and traversal remain rejected.</summary>
+        [Test] public void A096_A097_A101_UnsafeDocumentsAreRejected()
+        { var codec = new SettingsXmlCodec(); var document = new SettingsDocument { GameId = "geurts.game" }; byte[] bytes = codec.Encode(document); Assert.Throws<InvalidDataException>(() => codec.Decode(Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(bytes).Replace("schemaVersion=\"1\"", "schemaVersion=\"2\"")), "geurts.game")); Assert.Throws<IOException>(() => _store.Read("../outside.xml")); Assert.Throws<InvalidDataException>(() => new SettingsXmlCodec(1024).Decode(new byte[1025], "geurts.game")); }
+
+        /// <summary>Three-way merging preserves independent local and external changes.</summary>
+        [Test] public void A109_A110_ThreeWayMergeDoesNotReplaceWholeState()
+        { var baseline = new SettingsDocument { GameId = "geurts.game" }; baseline.Values["game.first"] = Stored(1); baseline.Values["game.second"] = Stored(2); var local = baseline.Copy(); local.Values["game.first"] = Stored(5); var external = baseline.Copy(); external.Values["game.second"] = Stored(8); var merge = new SettingsMerge(baseline, local, external, "hash", 0); Assert.That(merge.Conflicts, Is.Empty); var result = merge.Resolve(null); Assert.That(result.Values["game.first"].Value.AsInteger(), Is.EqualTo(5)); Assert.That(result.Values["game.second"].Value.AsInteger(), Is.EqualTo(8)); }
+
+        /// <summary>External removal conflicts with a local change and needs an explicit reset resolution.</summary>
+        [Test] public void A111_DeletionIsAnExplicitResetConflict()
+        { var baseline = new SettingsDocument { GameId = "geurts.game" }; baseline.Values["game.first"] = Stored(1); var local = baseline.Copy(); local.Values["game.first"] = Stored(5); var external = baseline.Copy(); external.Values.Clear(); var merge = new SettingsMerge(baseline, local, external, "hash", 0); Assert.That(merge.Conflicts.Count, Is.EqualTo(1)); Assert.Throws<InvalidOperationException>(() => merge.Resolve(null)); Assert.That(merge.Resolve(new Dictionary<string, SettingsStoredValue> { ["game.first"] = null }).Values, Is.Empty); }
+        private static SettingsStoredValue Stored(int value) => new SettingsStoredValue("game.tests", 1, ForgeSettingValue.Integer(value));
+    }
+}

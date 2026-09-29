@@ -1,0 +1,91 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Geurts.GameForge.God;
+
+namespace Geurts.GameForge.Settings
+{
+    public sealed partial class SettingsService
+    {
+        private async Task<string> ExecuteCoherentGroup(Entry[] unit, Dictionary<Entry, ForgeSettingValue> values, CancellationToken cancellation)
+        {
+            var owners = unit.ToDictionary(entry => entry, entry => entry.Adapter);
+            var captured = unit.ToDictionary(entry => entry, SafeRead);
+            var group = ((IForgeSettingGroupMember)unit[0].Adapter).Coordinator;
+            if (captured.Any(pair => pair.Value == null) || unit.Any(entry => !entry.Adapter.CanRestore)) return "The coherent group has no verified restoration snapshot.";
+            try
+            {
+                if (unit.Any(entry => !values[entry].Equals(captured[entry])))
+                    await BoundGroupOperation(unit, owners, group, values, captured, false, cancellation);
+                foreach (var entry in unit)
+                { entry.Effective = owners[entry].Read(); if (!values[entry].Equals(entry.Effective)) throw new InvalidOperationException("Group readback differs for " + entry.Definition.Label); }
+                return null;
+            }
+            catch (Exception error)
+            {
+                string recovery = await RestoreCoherentGroup(unit, captured, owners);
+                return error.Message + (recovery == null ? " Previous group restored." : " Group recovery incomplete: " + recovery);
+            }
+        }
+        private async Task<string> RestoreCoherentGroup(Entry[] unit, Dictionary<Entry, ForgeSettingValue> captured, Dictionary<Entry, IForgeSettingAdapter> owners)
+        {
+            owners = owners ?? unit.ToDictionary(entry => entry, entry => entry.Adapter);
+            try
+            {
+                if (unit.Any(entry => entry.OperationUncertain)) throw new InvalidOperationException("An unfinished group operation prevents safe restoration.");
+                var group = (owners[unit[0]] as IForgeSettingGroupMember)?.Coordinator ?? throw new InvalidOperationException("Group owner unavailable.");
+                await BoundGroupOperation(unit, owners, group, captured, captured, true, CancellationToken.None);
+                foreach (var entry in unit) { entry.Effective = owners[entry].Read(); if (!captured[entry].Equals(entry.Effective)) throw new InvalidOperationException("Group restoration readback differs."); }
+                return null;
+            }
+            catch (Exception error) { return error.Message; }
+        }
+        private async Task BoundGroupOperation(Entry[] unit, Dictionary<Entry, IForgeSettingAdapter> owners, IForgeSettingsGroup group,
+            Dictionary<Entry, ForgeSettingValue> values, Dictionary<Entry, ForgeSettingValue> captured, bool restoring, CancellationToken cancellation)
+        {
+            using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellation))
+            {
+                var proposal = values.ToDictionary(pair => pair.Key.Definition.Id, pair => pair.Value, StringComparer.Ordinal);
+                Task operation = restoring ? group.RestoreAsync(proposal, timeout.Token) : group.ApplyAsync(proposal, timeout.Token);
+                if (await Task.WhenAny(operation, Task.Delay(TimeSpan.FromSeconds(_options.AdapterTimeoutSeconds), cancellation)) != operation)
+                {
+                    timeout.Cancel(); foreach (var entry in unit) { entry.OperationUncertain = true; entry.Effective = null; }
+                    ObserveLateGroup(unit, owners, group, operation, captured, restoring);
+                    throw new TimeoutException("Group operation exceeded its deadline; every member remains blocked until restoration is verified.");
+                }
+                await operation; cancellation.ThrowIfCancellationRequested();
+            }
+        }
+        private async void ObserveLateGroup(Entry[] unit, Dictionary<Entry, IForgeSettingAdapter> owners, IForgeSettingsGroup group, Task operation,
+            Dictionary<Entry, ForgeSettingValue> captured, bool restoring)
+        {
+            try
+            {
+                try { await operation; } catch { }
+                if (!restoring)
+                {
+                    using (var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(_options.AdapterTimeoutSeconds)))
+                    {
+                        var restore = group.RestoreAsync(captured.ToDictionary(pair => pair.Key.Definition.Id, pair => pair.Value), timeout.Token);
+                        if (await Task.WhenAny(restore, Task.Delay(TimeSpan.FromSeconds(_options.AdapterTimeoutSeconds))) != restore)
+                        { ObserveLateGroup(unit, owners, group, restore, captured, true); return; }
+                        await restore;
+                    }
+                }
+                if (_disposed) return;
+                bool restored = unit.All(entry => captured[entry].Equals(owners[entry].Read()));
+                foreach (var entry in unit)
+                {
+                    if (entry.Adapter != owners[entry]) continue;
+                    entry.OperationUncertain = !restored; entry.Effective = SafeRead(entry);
+                    entry.Message = restored ? "Late group operation ended and previous values were restored. Proposal remains pending." : "Late group restoration differs; safe start may be required.";
+                }
+                Notify();
+            }
+            catch (Exception error) { if (!_disposed) { foreach (var entry in unit) entry.Message = "Late group recovery failed: " + error.Message; Notify(); } }
+        }
+    }
+}

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0 - Unpublished development
+
+- Add staged transactional settings, owner adapters, linked restoration, rule validation and explicit deferred boundaries.
+- Add bounded schema-1 XML, guarded writes, backups, writer lease, partial presets, recovery, registered migrations and three-way external review.
+- Add authored definitions/catalogues/rules and shared-theme Editor discovery with explicit asset creation.
+- Add actual engine/display adapters, opt-in Input System runtime-clone rebinding and conditional URP provider support.
+- Require God 0.16.0 neutral contracts; optional UI integration is owned by UI Foundations 0.8.0.
+- Add behavioral regression tests and retain the supplied implementation plan with separate remaining release gates.
+
 ## 0.1.0 — 2026-09-29
 
 - Establish the standalone Settings System starter package.

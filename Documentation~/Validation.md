@@ -1,24 +1,24 @@
 # Validation
 
-## Baseline
+## Current development evidence - 0.2.0
 
-The source was authored against God 0.14.2, Unity 6000.3.24f1, Odin Inspector 4.0.2.4 and Quantum Console 2.6.7 installed in the integration project. Licensed dependencies remain external. No Unity or player validation is implied by this source baseline.
+The isolated fixture uses Unity 6000.3.24f1, God 0.16.0 development source, UI Foundations 0.8.0 development source, Input System 1.20.0, URP 17.3.0 with the 2D Renderer, Odin 4.0.2.4 and Quantum Console 2.6.7. Licensed assets remain in private ignored validation directories.
+
+- Full Edit Mode regression run `RenderingRetry`: 442 total, 436 passed, zero failed, six skipped. This includes God/UI regressions, Settings transactions, recovery, hostile XML, input clone ownership, display consent models, scene camera ownership and deep-cloned volume tests.
+- Earlier real Windows x64 development build: Mono2x, shared platform Build Profile, zero build errors and warnings. It passed Apply/save/Cancel/export and a second-process restore. This build predates the final source changes; rebuild evidence must be recorded separately.
+- Native Windows checks: readable generated screen and preset library; correct dirty-exit behaviour; real display-size trial, 15-second timeout restoration, explicit Keep and persistence exclusion before consent. Native file picker opens without the original marshalling crash. The successful Keep exposed a stale prior-error notice, now fixed and covered by an automated regression.
+- Current Play Mode, optional-dependency matrices, rebuilt Windows native checks and release gates are tracked in the linked ledger. Do not infer their completion from the Edit Mode total.
+- The earlier player reports graphics resource warnings at teardown. The pre-existing UI Editor `InstanceIDToObject` deprecation warning also remains. Zero build warnings does not mean every runtime or import log is warning-free.
+
+Evidence is under the integration repository's ignored `.local/SettingsValidation/Evidence`, with the full result XML and player logs. See [progress and evidence](ImplementationPlan/11_ProgressAndEvidence.md) and [catalogue coverage](ImplementationPlan/CatalogueCoverage.md). This is development evidence, not a published release certification.
 
 ## Repeatable checks
 
-Install this repository as a package in a disposable Unity 6000.3 project with God and the licensed dependencies. Add com.geurts.gameforge.settings to the consuming manifest's testables array. Run the Geurts.GameForge.Settings.Tests.SettingsStarterTests Edit Mode fixture.
+Use a disposable project and independent settings directory. Install these exact development packages together or their eventual immutable releases. Include Settings, God and optionally UI in `testables`; import licensed tools locally. Use the integration repository's `Tools/RunUnityValidation.ps1` for EditMode and PlayMode. The Settings test namespaces are `Geurts.GameForge.Settings.Tests`; the UI contract fixture is `Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests`.
 
-Expected results:
+Run the full touched God/UI regressions after changing contracts. Test God alone and God+Settings without UI/Audio/Diagnostics/URP in an independent project. Build the actual selected Windows backend, then test native dialogs and real display transitions without `-nographics`. An Editor simulated display is not monitor evidence. IL2CPP, multi-monitor/HDR, real gamepad and actual Audio integration require separate recorded runs.
 
-- Package identity/version match God registration, the only required Geurts dependency is God 0.14.2, and the brick/menu/preservation declarations are discoverable.
-- Registration waits for God, starts after God is registered, stops when God is removed and starts again. Registration creates no settings files or scene objects.
-- The primary menu shows Starter package and explicitly says the planned functionality is not implemented. Opening it preserves scene arrangement, dirty state, scene objects and this brick's saved settings bytes.
-
-Inspect the real menu at normal and narrow docked sizes, in light/dark host skins and normal/high display scaling where available. Verify scrolling, long labels, keyboard focus, hover/pressed states, both real actions and reopening while disabled. Preserve representative screenshots; report unavailable environments. There are no busy, success, destructive or configuration states in this informational window.
-
-## Evidence
-
-Source/static review is recorded by the implementation session. Unity compilation, Editor test results, native rendered layout and player/IL2CPP validation must be reported separately by the release validation session. Tests that pass in the Editor do not certify a player backend.
+Before publication, complete the supplied milestone and acceptance gates, validate all required authored definitions and owner bindings, import the sample, verify actual rendered effects and native Editor layout, account for every catalogue row, and recheck protected live assets. Do not publish unresolved active-owner controls as unsupported hardware. Never use the user's real settings files for corruption or deletion tests.
 
 ## Release checks - 0.1.0 (2026-09-29)
 
