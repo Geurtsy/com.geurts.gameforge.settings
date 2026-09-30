@@ -11,7 +11,7 @@ namespace Geurts.GameForge.Settings
         /// <summary>The stable Unity Package Manager identity.</summary>
         public const string PackageId = "com.geurts.gameforge.settings";
         /// <summary>The version shared by the package manifest and God registration.</summary>
-        public const string PackageVersion = "0.2.0";
+        public const string PackageVersion = "0.2.1";
         private SettingsService _service;
         private SettingsRuntimeHost _host;
         /// <summary>The full name displayed in Game Forge God.</summary>
@@ -62,9 +62,13 @@ namespace Geurts.GameForge.Settings
         /// <summary>Cancels the coordinator and releases its runtime host safely, including repeated shutdown.</summary>
         public void Stop()
         {
-            _service?.Dispose(); _service = null;
-            if (_host != null) UnityEngine.Object.Destroy(_host.gameObject);
+            if (_host != null)
+            {
+                _host.Shutdown();
+                UnityEngine.Object.Destroy(_host.gameObject);
+            }
             _host = null;
+            _service?.Dispose(); _service = null;
         }
     }
 }

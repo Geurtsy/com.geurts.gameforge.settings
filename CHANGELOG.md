@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 - 2026-09-30
+
+- Reconcile the complete Settings implementation with the published God 0.20.0 neutral contracts and Git-only release workflow.
+- Cancel runtime work and withdraw owned providers synchronously before disposing the Settings coordinator, including repeated shutdown.
+- Keep the live consumer on its previous Git release while validating exact Git candidates separately.
+
 ## 0.2.0 - Unpublished development
 
 - Add staged transactional settings, owner adapters, linked restoration, rule validation and explicit deferred boundaries.

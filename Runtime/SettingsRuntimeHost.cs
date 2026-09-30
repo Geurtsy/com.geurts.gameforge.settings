@@ -90,14 +90,18 @@ namespace Geurts.GameForge.Settings
             catch (OperationCanceledException) when (_lifetime.IsCancellationRequested) { }
             catch (Exception error) { if (!_lifetime.IsCancellationRequested) ForgeLog.Warning("Settings provider activation failed: " + error.Message, FORGE_AUDIENCE.DEVELOPER, this, "Settings"); }
         }
-        private void OnDestroy()
+        /// <summary>Cancels runtime work and withdraws owned providers immediately, before the coordinator is disposed.</summary>
+        public void Shutdown()
         {
             _lifetime.Cancel(); _initialized = false;
             _fileChanges?.Dispose(); _fileChanges = null;
             foreach (var provider in _providers) try { provider.Dispose(); } catch (Exception error) { ForgeLog.Warning(error.Message, FORGE_AUDIENCE.DEVELOPER, null, "Settings"); }
             _providers.Clear();
-            foreach (var instance in _providerObjects) if (instance != null) Destroy(instance);
+            foreach (var instance in _providerObjects)
+                if (instance != null) { instance.SetActive(false); Destroy(instance); }
             _providerObjects.Clear();
+            _service = null;
         }
+        private void OnDestroy() { Shutdown(); }
     }
 }

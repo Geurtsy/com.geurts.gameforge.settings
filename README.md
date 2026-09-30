@@ -1,6 +1,6 @@
 # Geurts Game Forge Settings System
 
-**Version:** 0.2.0 development · **Package:** com.geurts.gameforge.settings · **Unity:** 6.3 LTS (6000.3)
+**Version:** 0.2.1 development · **Package:** com.geurts.gameforge.settings · **Unity:** 6.3 LTS (6000.3)
 
 ## Development status
 
@@ -10,9 +10,9 @@ This implementation provides authored definitions, optional effect providers, sh
 
 ## Install and update
 
-This development source requires the accompanying **God 0.18.0** neutral contracts and **Unity Input System 1.20.0**. Import licensed **Odin Inspector** and **Quantum Console** separately through their supported distributions. No vendor assets are redistributed. God is the only required Geurts brick. UI, Audio and Diagnostics remain optional; the URP integration assembly is conditional on URP 17 or later.
+This development source requires the accompanying **God 0.20.0** neutral contracts and **Unity Input System 1.20.0**. Import licensed **Odin Inspector** and **Quantum Console** separately through their supported distributions. No vendor assets are redistributed. God is the only required Geurts brick. UI, Audio and Diagnostics remain optional; the URP integration assembly is conditional on URP 17 or later.
 
-After this release is published and catalogued, open **Tools > Geurts Game Forge > Game Forge God**, refresh the catalogue and install this brick. To update an installed copy, check for updates and use God's explicit Update action. A catalogue refresh alone does not update installed packages. For a development checkout, use Unity Package Manager's **Install package from disk** and select this repository's root package.json. Private repository access requires an authenticated Git client.
+After this release is published and catalogued, open **Tools > Geurts Game Forge > Game Forge God**, refresh the catalogue and install this brick. To update an installed copy, check for updates and use God's explicit Update action. A catalogue refresh alone does not update installed packages. Install only the verified immutable Git source. Source checkouts are authoring workspaces; push a candidate to Git and pin that commit in an isolated validation project while the consumer keeps its previous published version. Private repository access requires an authenticated Git client.
 
 Open **Tools > Geurts Game Forge > Settings System** or its entry in God's **Installed Brick Menus**. Opening discovers existing definitions without creating assets or capturing live defaults. Prepare a draft, choose its explicit default and real adapter, then create its asset under `Assets/_Project/Settings`. Add selected definitions and rules to a `SettingsCatalogue` in a project-owned `Resources` folder for runtime adoption. Do not place incomplete drafts in the adopted catalogue.
 

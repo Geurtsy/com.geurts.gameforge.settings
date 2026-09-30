@@ -13,6 +13,28 @@ namespace Geurts.GameForge.Settings.Tests
     /// <summary>Verifies real Inspector-wired configuration receivers across staging and provider replacement.</summary>
     public sealed class SettingsAuthoringTests
     {
+        /// <summary>Stop withdraws runtime providers synchronously, so deferred Unity destruction cannot continue using a disposed service.</summary>
+        [Test] public void RuntimeShutdownWithdrawsProvidersBeforeServiceDisposal()
+        {
+            var target = new GameObject("Settings shutdown fixture");
+            var definition = ScriptableObject.CreateInstance<SettingDefinition>();
+            var catalogue = ScriptableObject.CreateInstance<SettingsCatalogue>();
+            var service = new SettingsService();
+            try
+            {
+                definition.Configure("game.lifecycle.background", "game.lifecycle", "Background", "Shutdown fixture", ForgeSettingValue.Boolean(true), "performance.runInBackground");
+                catalogue.Configure(definition);
+                var host = target.AddComponent<SettingsRuntimeHost>();
+                host.Initialize(service, new SettingsOptions(), new[] { catalogue });
+                Assert.That(service.Snapshot().Single().Available, Is.True);
+                host.Shutdown();
+                Assert.That(service.Snapshot().Single().Available, Is.False);
+                service.Dispose();
+                Assert.DoesNotThrow(host.Shutdown);
+            }
+            finally { Object.DestroyImmediate(target); service.Dispose(); Object.DestroyImmediate(catalogue); Object.DestroyImmediate(definition); }
+        }
+
         /// <summary>A catalogue reference alone cannot satisfy a required adapter; an explicitly connected prefab source can.</summary>
         [Test] public void RequiredAdapterNeedsConnectedHostSource()
         {
