@@ -44,7 +44,7 @@ namespace Geurts.GameForge.Settings.Tests
         {
             string storePath = Path.Combine(Path.GetTempPath(), "GeurtsStarterTests", Guid.NewGuid().ToString("N"));
             string[] beforeScenes = SceneState();
-            int[] beforeObjects = SceneObjects();
+            ulong[] beforeObjects = SceneObjects();
             var brick = new SettingsBrick();
             brick.Stop();
             brick.Stop();
@@ -70,7 +70,7 @@ namespace Geurts.GameForge.Settings.Tests
         {
             SettingsWindow existing = Resources.FindObjectsOfTypeAll<SettingsWindow>().FirstOrDefault();
             string[] beforeScenes = SceneState();
-            int[] beforeObjects = SceneObjects();
+            ulong[] beforeObjects = SceneObjects();
             string settingsPath = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "ProjectSettings", "GeurtsGameForge", SettingsBrick.PackageId + ".json"));
             byte[] beforeSettings = File.Exists(settingsPath) ? File.ReadAllBytes(settingsPath) : null;
             SettingsWindow window = null;
