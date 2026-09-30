@@ -84,7 +84,7 @@ namespace Geurts.GameForge.Settings.Tests
                 Assert.That(root.styleSheets.count, Is.GreaterThan(0));
                 Assert.That(root.Q<ScrollView>("settings-content"), Is.Not.Null);
                 Assert.That(root.Q<Label>("authoring-status").text, Does.Contain("read-only"));
-                Assert.That(root.Query<Button>().ToList().Any(button => button.text == "Prepare definition"), Is.True);
+                Assert.That(root.Query<Button>().ToList().Any(button => button.text == "Add setting"), Is.True);
                 Assert.That(SceneState(), Is.EqualTo(beforeScenes));
                 Assert.That(SceneObjects(), Is.EqualTo(beforeObjects));
                 Assert.That(File.Exists(settingsPath) ? File.ReadAllBytes(settingsPath) : null, Is.EqualTo(beforeSettings));

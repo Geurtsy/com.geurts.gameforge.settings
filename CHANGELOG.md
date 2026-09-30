@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 - 2026-10-01
+
+- Replace the crowded primary toolbar with three concise setup steps, relevant actions, current-state completion ticks and clear disabled explanations.
+- Add simple frame-rate and background-running drafts, plain-language fields and explicit creation in the correct authoring folders. Preserve existing assets and retain the complete Odin inspector and advanced tools in collapsed sections.
+- Recheck runtime-list references instead of saving checklist completion. Keep gameplay testing explicitly unverified and preserve inert draft/registration behavior.
+- Document the short beginner workflow and verify saving, runtime inclusion, stale-completion removal and starter isolation in background Unity tests. Native layout/input checks remain unverified under the user's PC-control waiver.
+
 ## 0.3.0
 
 - Target Unity 6000.6.3f1, declare the Terrain module used by the scene provider, and use EntityId for isolated Editor test object inventories.

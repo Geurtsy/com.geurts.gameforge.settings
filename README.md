@@ -1,6 +1,6 @@
 # Geurts Game Forge Settings System
 
-**Version:** 0.3.0 preview · **Package:** com.geurts.gameforge.settings · **Unity:** 6000.6.3f1
+**Version:** 0.4.0 preview · **Package:** com.geurts.gameforge.settings · **Unity:** 6000.6.3f1
 
 ## Implemented scope
 
@@ -14,7 +14,9 @@ This release requires the accompanying **God 0.22.0** neutral contracts and **Un
 
 Open **Tools > Geurts Game Forge > Game Forge God**, refresh the catalogue and install this brick. To update an installed copy, check for updates and use God's explicit Update action. A catalogue refresh alone does not update installed packages. Install only the verified immutable Git source. Source checkouts are authoring workspaces; push a candidate to Git and pin that commit in an isolated validation project while the consumer keeps its previous published version. Private repository access requires an authenticated Git client.
 
-Open **Tools > Geurts Game Forge > Settings System** or its entry in God's **Installed Brick Menus**. Opening discovers existing definitions without creating assets or capturing live defaults. Prepare a draft, choose its explicit default and real adapter, then create its asset under `Assets/_Project/Settings`. Add selected definitions and rules to a `SettingsCatalogue` in a project-owned `Resources` folder for runtime adoption. Do not place incomplete drafts in the adopted catalogue.
+Open **Tools > Geurts Game Forge > Settings System** or its entry in God's **Installed Brick Menus**. Follow the three steps: **Add setting → Save setting**, **Create runtime list**, then **Check setup and test in Play Mode**. Two built-in starters provide a simple first setting. Advanced configuration and tools stay available in collapsed sections. See the [short beginner guide](Documentation~/Authoring.md#quick-start).
+
+Opening and preparing drafts are read-only. Saving and creating a runtime list are explicit actions that create new assets in the correct authoring folders; existing assets remain intact. Completion ticks are rechecked from the selected asset and its runtime-list reference. Configuration validation does not claim that gameplay testing passed.
 
 ## Source and extension points
 
