@@ -1,15 +1,27 @@
-# Authoring and integration — 0.2.0
+# Authoring and integration — 0.4.0
+
+## Quick start
+
+Open **Tools → Geurts Game Forge → Settings System**.
+
+1. **Create a setting.** Select **Add setting**, choose **Frame rate limit** or **Run while unfocused**, edit its name and starting value, then select **Save setting**. Give new settings unique saved keys using lowercase words joined by underscores.
+2. **Include it in your game.** Select the saved setting and choose **Create runtime list**. It is saved in the correct Resources folder. To include more settings, edit that list under **Advanced tools** rather than creating overlapping lists.
+3. **Test it.** Select **Check setup**. In Play Mode, open your Settings menu, change a value and press **Apply**. Confirm the effect. Make another edit and press **Cancel** to check that it is discarded.
+
+Need a player menu? If UI Foundations is installed, add **UiSettingsConnection** to the object with your **UserInterfaceHost**, then connect your Settings button to its **Open Settings** action. Custom game settings also need their own effect provider. The two starters already use built-in effects.
+
+Green ticks reflect the selected asset and its current runtime-list reference. **Check setup** validates configuration; it does not certify gameplay testing. Opening the window and preparing/changing a draft create no assets or effects. **Save setting** and **Create runtime list** create new assets with Undo support, preserving existing assets and creating only missing authoring parents. The complete Odin configuration remains under **Advanced definition**.
 
 Player values live in XML. Definitions, categories, groups and catalogues are project-owned assets. Runtime interaction never saves source assets.
 
 ## Create a gameplay setting with existing code
 
-1. Open Tools > Geurts Game Forge > Settings System. Prepare a definition and choose an owner-qualified ID such as `game.enemy.aggression`, owner `game.enemy`, Float, Default `1`, range `0`–`3`, adapter `game.appliedValue`. Choose `slider` as the UI hint if wanted. Create it under `Assets/_Project/Settings/SettingsSystem`.
+1. Open Tools > Geurts Game Forge > Settings System. Select Add setting and expand Advanced definition. For a custom setting, use a unique saved key such as `enemy_aggression`, owner `game.enemy`, Float, Default `1`, range `0`–`3`, adapter `game.appliedValue`. Choose `slider` as the UI hint if wanted. Save setting creates a new asset under `Assets/_Project/Settings`.
 2. Create a catalogue in an explicit Resources folder and reference the definition. Add existing rules, a reusable category and a linked group only when its real owner supports coherent restoration. Generic gameplay receivers deliberately reject linked and display-risky promises.
 3. On a dedicated game-owned object, add `SettingsAppliedValue`, assign the definition, and add `SettingsProviderHost` with that receiver in Sources. The host combines same-owner sources. A catalogue may explicitly reference a dedicated provider prefab, or a scene may own its host. Opening an Editor window never creates either.
 4. Existing gameplay behavior reads `IsActivated` and the typed `Number`, `Integer`, `Boolean`, `Text` or `Value` property. The imported Enemy Aggression sample demonstrates this exact receiver pattern. A new gameplay algorithm still belongs to the game; configuration storage does not generate AI.
 5. Add `UiSettingsConnection` beside an existing UI Foundations host. Use a `UiActionListener` to connect a selected menu action to `OpenSettings`. For manual placement, select control kind **Setting** in an existing Screen asset and assign the definition to Setting Reference, or supply its stable ID. Connect manual Apply/Cancel actions to `ApplyChanges`/`CancelChanges` on the same connection. Do not add a second direct gameplay listener to a Settings row.
-6. Validate all. In Play, stage a value, verify the receiver is unchanged, Apply, verify the receiver, then stage another value and Cancel. Reset stages a Default-following marker. Reload using the same isolated data directory to verify persistence.
+6. Check all settings under Advanced tools. In Play, stage a value, verify the receiver is unchanged, Apply, verify the receiver, then stage another value and Cancel. Reset stages a Default-following marker. Reload using the same isolated data directory to verify persistence.
 
 The initial receiver stays unactivated until Settings initializes. Late receivers obtain accepted values through the next explicit provider activation tick. Reconnecting a provider preserves the accepted desired value. The model reports active and desired values independently.
 
@@ -19,7 +31,7 @@ Connect an explicit Quit action to `UiSettingsConnection.RequestQuit` to reuse A
 
 The primary window searches IDs, labels, categories and search terms. It prepares duplicates with fresh IDs, renames labels without changing identity, moves categories with Undo, exposes category/rule/group/catalogue inspectors, previews Default and generated-menu metadata, inspects asset references, and reports live state. Remove is refused while asset references remain and otherwise requires explicit confirmation. String IDs and custom code references need owner review.
 
-Baseline adoption is a two-step operation: **Preview current engine value as Default**, then **Adopt reviewed value as Default**. It uses Undo and a targeted asset save. External owners supply their own explicit baseline capture; registration never captures defaults.
+Baseline adoption is a two-step operation under **More setting actions**: **Review engine value as starting value**, then **Adopt reviewed value as Default**. It uses Undo and a targeted asset save. External owners supply their own explicit baseline capture; registration never captures defaults.
 
 During Play, importing a changed definition refreshes compatible presentation/default metadata. A changed followed Default stages a proposal for explicit Apply. An explicit player override stays an override, including when it equals the old Default. Owner/type/version/group/timing changes require a provider restart or migration. Refresh never applies an effect or saves player data automatically.
 
