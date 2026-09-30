@@ -62,6 +62,7 @@ namespace Geurts.GameForge.Settings.Editor
         }
         private void PrepareDraft()
         {
+            _status.style.color = ForgeEditorTheme.Text;
             ClearDetails(); ReleaseDraft(); _selectedDefinition = null; _list.ClearSelection();
             _draft = CreateInstance<SettingDefinition>(); _draft.name = "SettingDefinition"; _draft.hideFlags = HideFlags.DontSave;
             _starterDraft = true; ConfigureStarter(false); Inspect(_draft); RefreshGuide();
@@ -225,6 +226,7 @@ namespace Geurts.GameForge.Settings.Editor
         }
         private void CreateDraft()
         {
+            _status.style.color = ForgeEditorTheme.Text;
             try
             {
                 var descriptor = _draft.Describe();
@@ -235,15 +237,25 @@ namespace Geurts.GameForge.Settings.Editor
                 AssetDatabase.CreateAsset(created, path); Undo.RegisterCreatedObjectUndo(created, "Create Settings definition"); AssetDatabase.SaveAssetIfDirty(created);
                 _selectedDefinition = created; RefreshDefinitions(); Inspect(created); _status.text = "Saved " + created.Label + ". Next: include it in your game (step 2).";
             }
-            catch (Exception error) { _status.text = "Failed: " + error.Message; }
+            catch (Exception error) { _status.text = "Failed: " + error.Message; _status.style.color = ForgeEditorTheme.Error; }
         }
         private void ValidateAll()
         {
-            var issues = SettingsBuildValidation.ValidateDefinitions();
-            _status.text = issues.Length == 0 ? "Definition metadata is valid. Runtime, UI and target-player gates remain separate." : string.Join("\n", issues);
+            try
+            {
+                var issues = SettingsBuildValidation.ValidateDefinitions();
+                _status.text = issues.Length == 0 ? "Configuration checks passed. Next: test Apply and Cancel in your game." : "Needs attention:\n" + string.Join("\n", issues);
+                _status.style.color = issues.Length == 0 ? ForgeEditorTheme.Text : ForgeEditorTheme.Warning;
+            }
+            catch (Exception error)
+            {
+                _status.text = "Check failed: " + error.Message + "\nFix the reported project configuration, then select Check setup again.";
+                _status.style.color = ForgeEditorTheme.Error;
+            }
         }
         private void CreateCatalogue()
         {
+            _status.style.color = ForgeEditorTheme.Text;
             try
             {
                 var selected = _selectedDefinition;
@@ -256,7 +268,7 @@ namespace Geurts.GameForge.Settings.Editor
                 catch { if (!AssetDatabase.Contains(catalogue)) DestroyImmediate(catalogue); throw; }
                 RefreshGuide(); _status.text = "Created runtime list. Next: check setup and test the setting (step 3).";
             }
-            catch (Exception error) { _status.text = "Failed: " + error.Message; }
+            catch (Exception error) { _status.text = "Failed: " + error.Message; _status.style.color = ForgeEditorTheme.Error; }
         }
         private static string[] Usages(SettingDefinition definition)
         {

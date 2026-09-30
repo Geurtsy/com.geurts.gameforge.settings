@@ -3,6 +3,7 @@ using System;
 using System.Linq;
 using System.Reflection;
 using Geurts.GameForge.Settings.Editor;
+using Geurts.GameForge.God.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -85,6 +86,26 @@ namespace Geurts.GameForge.Settings.Tests
                 Assert.That(AssetDatabase.GetAllAssetPaths(), Is.EquivalentTo(before));
             }
             finally { Object.DestroyImmediate(window); }
+        }
+        /// <summary>A project preflight exception is visible and retryable instead of escaping the beginner action.</summary>
+        [Test]
+        public void MissingBuildSceneReportsFailureAndNextActionClearsSeverity()
+        {
+            var scenes = EditorBuildSettings.scenes;
+            var window = ScriptableObject.CreateInstance<SettingsWindow>();
+            try
+            {
+                window.Show(); window.CreateGUI();
+                EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene("Assets/beginner_missing_" + Guid.NewGuid().ToString("N") + ".unity", true) };
+                Invoke(window, "CheckSetup");
+                var status = window.rootVisualElement.Q<Label>("authoring-status");
+                Assert.That(status.text, Does.StartWith("Check failed:"));
+                Assert.That(status.text, Does.Contain("Check setup again"));
+                Assert.That(status.style.color.value, Is.EqualTo(ForgeEditorTheme.Error));
+                Invoke(window, "PrepareDraft");
+                Assert.That(status.style.color.value, Is.EqualTo(ForgeEditorTheme.Text));
+            }
+            finally { EditorBuildSettings.scenes = scenes; Object.DestroyImmediate(window); }
         }
         private static Button StepButton(SettingsWindow window, string name) => window.rootVisualElement.Q(name).Q<Button>();
         private static string StepText(SettingsWindow window, string name) => string.Join(" ", window.rootVisualElement.Q(name).Query<Label>().ToList().Select(label => label.text));
