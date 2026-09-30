@@ -42,13 +42,25 @@ public sealed class SettingsPlayerProbe : MonoBehaviour
             { Require(Math.Abs(_aggression - 2) < 0.001f, "Cross-process saved value"); File.WriteAllText(Path.Combine(_evidence, "reload.txt"), "PASS: aggression restored to 2 in a new Windows process."); Application.Quit(0); return; }
             if (Environment.GetCommandLineArgs().Contains("--self-test"))
             {
-                _service.Stage("game.demo.aggression", ForgeSettingValue.Float(2)); Require(_aggression == 1, "Stage must be inert");
+                var document = gameObject.AddComponent<UIDocument>(); document.panelSettings = Panel;
+                _manual = new UiSettingsBinding(_service, "game.demo.aggression");
+                document.rootVisualElement.Add(_manual.Root);
+                using (var second = new UiSettingsBinding(_service, "game.demo.aggression"))
+                {
+                    document.rootVisualElement.Add(second.Root);
+                    await Awaitable.NextFrameAsync();
+                    var value = _manual.Root.Q<DoubleField>("value");
+                    Require(value != null && value.value == 1, "Player UI binding hydrates the authored value");
+                    value.value = 2;
+                    Require(second.Root.Q<DoubleField>("value").value == 2, "Player UI bindings share pending edits");
+                    Require(_aggression == 1, "UI Stage must be inert");
+                }
                 var result = await _service.ApplyAsync(); Require(result.Saved && _aggression == 2, "Apply and save");
                 _service.Stage("game.demo.aggression", ForgeSettingValue.Float(3)); _service.Cancel(); Require(_aggression == 2, "Cancel retains accepted value");
                 for (int frame = 0; frame < 15; frame++) await Awaitable.NextFrameAsync(); Require(Demo.position.x > 0, "Authored sample consumes the real applied receiver");
                 var preset = _service.CreatePreset("Validation partial", "One setting only", new[] { "game.demo.aggression" });
                 Require(_service.ExportPreset(preset.Id).Length > 0, "Validated preset export");
-                File.WriteAllText(Path.Combine(_evidence, "player-tests.txt"), "PASS: Windows Player Stage / Apply / save / Cancel / preset export. Unity " + Application.unityVersion + ". Display " + display.Read().Text);
+                File.WriteAllText(Path.Combine(_evidence, "player-tests.txt"), "PASS: Windows Player shared UI bindings / Stage / Apply / save / Cancel / preset export. Unity " + Application.unityVersion + ". Display " + display.Read().Text);
                 Application.Quit(0); return;
             }
             var document = gameObject.AddComponent<UIDocument>(); document.panelSettings = Panel;

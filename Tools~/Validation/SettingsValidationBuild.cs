@@ -13,8 +13,8 @@ using UnityEngine.UIElements;
 
 public static class SettingsValidationBuild
 {
-    /// <summary>Builds the isolated IL2CPP probe with Medium stripping.</summary>
-    public static void BuildIl2Cpp() { ValidateFixture(); PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.IL2CPP); PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.Standalone, ManagedStrippingLevel.Medium); Build(); }
+    /// <summary>Builds the isolated IL2CPP probe with High stripping, including optional UI bindings.</summary>
+    public static void BuildIl2Cpp() { ValidateFixture(); PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.IL2CPP); PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.Standalone, ManagedStrippingLevel.High); Build(); }
     /// <summary>Builds the isolated Mono probe.</summary>
     public static void BuildMono() { ValidateFixture(); PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x); Build(); }
     /// <summary>Builds only the explicitly marked disposable fixture and records its result.</summary>
