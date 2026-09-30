@@ -30,7 +30,10 @@ namespace Geurts.GameForge.Settings.Tests
                     service.Register(provider); Assert.That(volume.sharedProfile, Is.SameAs(profile)); Assert.That(service.Snapshot().Single().Available, Is.True);
                     service.Stage(definition.Id, ForgeSettingValue.Float(2)); await service.ApplyAsync();
                     Assert.That(service.HasPending, Is.False); Assert.That(volume.sharedProfile, Is.Not.SameAs(profile));
-                    Assert.That(volume.sharedProfile.TryGet<Bloom>(out var clone), Is.True); Assert.That(clone, Is.Not.SameAs(bloom)); Assert.That(clone.intensity.value, Is.EqualTo(2));
+                    Assert.That(volume.sharedProfile, Is.Not.Null, "The provider must keep an assigned private profile after applying the setting.");
+                    Assert.That(volume.sharedProfile.TryGet<Bloom>(out var clone), Is.True,
+                        "Private profile components: " + string.Join(", ", volume.sharedProfile.components.Select(component => component == null ? "null" : component.GetType().FullName)));
+                    Assert.That(clone, Is.Not.SameAs(bloom)); Assert.That(clone.intensity.value, Is.EqualTo(2));
                     Assert.That(bloom.intensity.value, Is.EqualTo(1)); Assert.That(service.Snapshot().Single().Effective.AsNumber(), Is.EqualTo(2));
                 }
                 Assert.That(volume.sharedProfile, Is.SameAs(profile));
