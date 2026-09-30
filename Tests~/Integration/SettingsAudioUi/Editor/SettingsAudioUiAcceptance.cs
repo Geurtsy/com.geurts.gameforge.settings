@@ -78,7 +78,7 @@ namespace Geurts.ReleaseIntegration
             AssertGain(1);
 
             var window = ScriptableObject.CreateInstance<ReleaseAcceptanceWindow>();
-            window.Show(); // Batch-mode panel for real UI Toolkit events; no desktop input or interactive window control.
+            // Unshown production element trees exercise bindings; native display is a separate acceptance gate.
             try
             {
                 using (var first = new UiSettingsBinding(_settings, Music))
@@ -105,7 +105,7 @@ namespace Geurts.ReleaseIntegration
                     Assert.That(Fingerprints(audioFolder), Is.EqualTo(audioFilesBefore), "Only Settings owns persistence while connected.");
                 }
             }
-            finally { window.Close(); }
+            finally { UnityEngine.Object.DestroyImmediate(window); }
 
             byte[] acceptedFile = File.ReadAllBytes(settingsFile);
             _registry.Unregister(SettingsBrick.PackageId);
