@@ -104,11 +104,11 @@ namespace Geurts.GameForge.Settings.Tests
             }).ToArray();
         }
 
-        private static int[] SceneObjects()
+        private static ulong[] SceneObjects()
         {
             return Resources.FindObjectsOfTypeAll<GameObject>()
                 .Where(item => item.scene.IsValid())
-                .Select(item => item.GetInstanceID()).OrderBy(id => id).ToArray();
+                .Select(item => EntityId.ToULong(item.GetEntityId())).OrderBy(id => id).ToArray();
         }
 
         // This isolated dependency stub prevents tests from starting God's real project integrations.

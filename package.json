@@ -1,9 +1,10 @@
 {
   "name": "com.geurts.gameforge.settings",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "displayName": "Geurts Game Forge Settings System",
   "description": "Transactional local game settings with authored definitions, optional providers, staged edits and bounded XML persistence. Requires separately licensed Odin Inspector and Quantum Console.",
-  "unity": "6000.3",
+  "unity": "6000.6",
+  "unityRelease": "3f1",
   "author": {
     "name": "Geurts Game Forge",
     "url": "https://github.com/Geurtsy"

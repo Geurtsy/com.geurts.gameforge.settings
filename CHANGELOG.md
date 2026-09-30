@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+- Target Unity 6000.6.3f1 and use EntityId for isolated Editor test object inventories.
+
 ## 0.2.1 - 2026-09-30
 
 - Reconcile the complete Settings implementation with the published God 0.20.0 neutral contracts and Git-only release workflow.

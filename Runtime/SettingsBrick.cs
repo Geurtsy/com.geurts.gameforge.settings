@@ -11,7 +11,7 @@ namespace Geurts.GameForge.Settings
         /// <summary>The stable Unity Package Manager identity.</summary>
         public const string PackageId = "com.geurts.gameforge.settings";
         /// <summary>The version shared by the package manifest and God registration.</summary>
-        public const string PackageVersion = "0.2.1";
+        public const string PackageVersion = "0.3.0";
         private SettingsService _service;
         private SettingsRuntimeHost _host;
         /// <summary>The full name displayed in Game Forge God.</summary>
