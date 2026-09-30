@@ -40,6 +40,32 @@ namespace Geurts.GameForge.Settings.Tests
         private IDisposable Register(params ForgeSettingRegistration[] settings) => _service.Register(new SettingsProvider("game.tests", settings));
         private ForgeSettingState State(string id) => _service.Snapshot().Single(state => state.Definition.Id == id);
 
+        /// <summary>Preset capture distinguishes pending, accepted deferred and actual applied values, and rejects unknown applied state.</summary>
+        [Test] public async Task A049_PresetCaptureSeparatesDeferredPendingAndAppliedValues()
+        {
+            var provider = Register(First(timing: FORGE_SETTING_TIMING.NEXT_RUN), Second());
+            await _service.InitializeAsync();
+            _service.Stage("game.first", ForgeSettingValue.Integer(5)); _service.Stage("game.second", ForgeSettingValue.Integer(6));
+            await _service.ApplyAsync();
+            _service.Stage("game.first", ForgeSettingValue.Integer(7)); _service.Stage("game.second", ForgeSettingValue.Integer(8));
+            int calls = _calls;
+            var pending = _service.CreatePreset("Pending values", "", new[] { "game.first", "game.second" });
+            var applied = _service.CreatePreset("Applied values", "", new[] { "game.first", "game.second" }, FORGE_PRESET_SOURCE.APPLIED_SETTINGS);
+            var codec = new SettingsXmlCodec();
+            var pendingData = codec.Decode(_service.ExportPreset(pending.Id), "geurts.game", true);
+            var appliedData = codec.Decode(_service.ExportPreset(applied.Id), "geurts.game", true);
+            Assert.That(pendingData.Values["game.first"].Value.AsInteger(), Is.EqualTo(7));
+            Assert.That(pendingData.Values["game.second"].Value.AsInteger(), Is.EqualTo(8));
+            Assert.That(appliedData.Values["game.first"].Value.AsInteger(), Is.EqualTo(1));
+            Assert.That(appliedData.Values["game.second"].Value.AsInteger(), Is.EqualTo(6));
+            Assert.That(State("game.first").Committed.AsInteger(), Is.EqualTo(5));
+            Assert.That(_calls, Is.EqualTo(calls));
+            provider.Dispose();
+            Assert.Throws<InvalidOperationException>(() => _service.CreatePreset("Unknown values", "", new[] { "game.first" }, FORGE_PRESET_SOURCE.APPLIED_SETTINGS));
+            Assert.That(_service.ListPresets("", 0, 10).Count, Is.EqualTo(3));
+        }
+
+
         /// <summary>A registered compatible definition migration preserves the original bytes before activating the renamed value.</summary>
         [Test] public async Task CompatibleMigrationPreservesOriginalAndRenamesIdentity()
         {
