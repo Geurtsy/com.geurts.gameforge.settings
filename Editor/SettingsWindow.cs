@@ -111,7 +111,7 @@ namespace Geurts.GameForge.Settings.Editor
             }
             else
             {
-                _details.Add(new Button(() => { _serializedDefinition.ApplyModifiedProperties(); EditorUtility.SetDirty(definition); AssetDatabase.SaveAssetIfDirty(definition); RefreshDefinitions(); _status.text = "Saved setting details."; }) { text = "Save changes" });
+                _details.Add(new Button(() => { _serializedDefinition.ApplyModifiedProperties(); EditorUtility.SetDirty(definition); AssetDatabase.SaveAssetIfDirty(definition); RefreshDefinitions(); _status.text = "Saved setting details."; _status.style.color = ForgeEditorTheme.Text; }) { text = "Save changes" });
                 var tools = new Foldout { text = "More setting actions", value = false }; _details.Add(tools);
                 tools.Add(new Button(() => DuplicateDraft(definition)) { text = "Duplicate setting" });
                 tools.Add(new Button(() => { EditorGUIUtility.PingObject(definition); Selection.activeObject = definition; }) { text = "Select source asset" });
@@ -134,9 +134,7 @@ namespace Geurts.GameForge.Settings.Editor
             _guide.Clear();
             bool saved = _selectedDefinition != null && AssetDatabase.Contains(_selectedDefinition);
             bool valid = false; if (saved) { try { _selectedDefinition.Describe(); valid = true; } catch { } }
-            bool included = saved && AssetDatabase.FindAssets("t:SettingsCatalogue", new[] { "Assets" }).Select(AssetDatabase.GUIDToAssetPath)
-                .Where(path => path.Contains("/Resources/", StringComparison.Ordinal)).Select(AssetDatabase.LoadAssetAtPath<SettingsCatalogue>)
-                .Any(catalogue => catalogue != null && catalogue.Definitions.Contains(_selectedDefinition));
+            bool included = saved && IsIncluded(_selectedDefinition);
             AddStep("1. Create a setting", valid ? "✓ Saved setting selected" : saved ? "Needs attention" : "Not started", "Choose Add setting. Pick a starting setting, edit the name and value, then save.", "Add setting", PrepareDraft, true, "create_step");
             if (saved && !valid) _guide.Add(Text("Fix the selected setting's fields before continuing.", "forge-secondary"));
             AddStep("2. Include it in your game", included ? "✓ Included in a runtime list" : "Not included", "Select a saved setting below, then create its runtime list. It is saved in the correct Resources folder for you.", "Create runtime list", CreateCatalogue, valid && !included, "include_step");
@@ -154,6 +152,9 @@ namespace Geurts.GameForge.Settings.Editor
             if (state.StartsWith("✓", StringComparison.Ordinal)) { step.style.borderLeftColor = ForgeEditorTheme.Green; step.style.borderLeftWidth = 3; }
         }
         private void CheckSetup() { ValidateAll(); RefreshGuide(); }
+        private static bool IsIncluded(SettingDefinition definition) => AssetDatabase.FindAssets("t:SettingsCatalogue", new[] { "Assets" }).Select(AssetDatabase.GUIDToAssetPath)
+            .Where(path => path.Contains("/Resources/", StringComparison.Ordinal)).Select(AssetDatabase.LoadAssetAtPath<SettingsCatalogue>)
+            .Any(catalogue => catalogue != null && catalogue.Definitions.Contains(definition));
         private static string SearchMetadata(SettingDefinition definition)
         { try { var metadata = definition.Describe(); return metadata.Label + " " + metadata.CategoryLabel + " " + metadata.SearchTerms; } catch { return "Invalid definition"; } }
         private void ClearDetails()
@@ -230,7 +231,7 @@ namespace Geurts.GameForge.Settings.Editor
             try
             {
                 var descriptor = _draft.Describe();
-                if (AssetDatabase.FindAssets("t:SettingDefinition", new[] { "Assets" }).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<SettingDefinition>).Any(asset => asset.Id == descriptor.Id)) throw new InvalidOperationException("This stable ID already exists. Choose another before creating.");
+                if (AssetDatabase.FindAssets("t:SettingDefinition", new[] { "Assets" }).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<SettingDefinition>).Any(asset => asset.Id == descriptor.Id)) throw new InvalidOperationException("This saved key already exists. Select that setting below, or change the key under Advanced definition.");
                 EnsureAuthoringFolder("Assets/_Project/Settings");
                 string path = AssetDatabase.GenerateUniqueAssetPath("Assets/_Project/Settings/SettingDefinition.asset");
                 var created = _draft; _draft = null; created.hideFlags = HideFlags.None;
@@ -259,8 +260,9 @@ namespace Geurts.GameForge.Settings.Editor
             try
             {
                 var selected = _selectedDefinition;
-                if (selected == null) throw new InvalidOperationException("Select a saved definition first. Add further definitions and rules through the catalogue's inspector.");
+                if (selected == null || !AssetDatabase.Contains(selected)) throw new InvalidOperationException("Select a saved setting below first.");
                 selected.Describe();
+                if (IsIncluded(selected)) { RefreshGuide(); _status.text = "Already included. Edit the existing runtime list under Advanced tools."; return; }
                 EnsureAuthoringFolder("Assets/_Project/Settings/Resources");
                 string path = AssetDatabase.GenerateUniqueAssetPath("Assets/_Project/Settings/Resources/GeurtsSettingsCatalogue.asset");
                 var catalogue = CreateInstance<SettingsCatalogue>(); catalogue.Configure(selected);

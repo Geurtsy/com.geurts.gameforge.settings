@@ -53,6 +53,8 @@ namespace Geurts.GameForge.Settings.Tests
                 Assert.That(StepButton(window, "test_step").enabledSelf, Is.True);
                 Assert.That(StepText(window, "test_step"), Does.Contain("Not checked"));
                 Assert.That(Application.targetFrameRate, Is.EqualTo(frameRate));
+                var includedPaths = AssetDatabase.GetAllAssetPaths(); Invoke(window, "CreateCatalogue");
+                Assert.That(AssetDatabase.GetAllAssetPaths(), Is.EquivalentTo(includedPaths), "A stale click must not create a second adoption list.");
                 AssetDatabase.DeleteAsset(cataloguePath); cataloguePath = null;
                 Invoke(window, "RefreshDefinitions");
                 Assert.That(StepText(window, "include_step"), Does.Contain("Not included"));
