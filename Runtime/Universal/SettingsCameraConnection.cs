@@ -1,0 +1,60 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using Geurts.GameForge.God;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace Geurts.GameForge.Settings.Universal
+{
+    /// <summary>Explicit URP camera anti-aliasing owner. No camera or pipeline asset is searched for or rewritten.</summary>
+    public sealed class SettingsCameraConnection : SettingsProviderSource
+    {
+        [SerializeField, Tooltip("Explicit scene camera using URP post-processing.")]
+        private UniversalAdditionalCameraData _camera;
+        [SerializeField, Tooltip("Camera definitions sharing one owner, with universal.camera.* adapter keys.")]
+        private SettingDefinition[] _definitions = Array.Empty<SettingDefinition>();
+        /// <summary>Builds inert owned adapters that restore only assignments they still own.</summary>
+        /// <returns>An inert provider whose registration does not apply effects.</returns>
+        public override IForgeSettingsProvider CreateProvider() => new Provider(_camera, _definitions);
+        private sealed class Provider : IForgeSettingsProvider, IDisposable
+        {
+            private readonly UniversalAdditionalCameraData _camera;
+            private readonly List<Action> _restore = new List<Action>();
+            private bool _disposed;
+            public string Owner { get; }
+            public IReadOnlyList<ForgeSettingRegistration> Settings { get; }
+            internal Provider(UniversalAdditionalCameraData camera, SettingDefinition[] definitions)
+            {
+                _camera = camera; if (definitions.Length == 0 || !definitions[0]) throw new ArgumentException("Assign camera definitions.");
+                Owner = definitions[0].Describe().Owner; var registrations = new List<ForgeSettingRegistration>();
+                foreach (var definition in definitions)
+                {
+                    var metadata = definition.Describe(); if (metadata.Owner != Owner) throw new ArgumentException("Camera definitions must share an owner.");
+                    IForgeSettingAdapter adapter;
+                    switch (definition.Adapter)
+                    {
+                        case "universal.camera.antiAliasing": adapter = Choice(() => _camera.antialiasing, value => _camera.antialiasing = value, value => value == AntialiasingMode.TemporalAntiAliasing && !TemporalAvailable() ? "Temporal AA requires a 3D base camera, no stacking, no MSAA and motion vectors." : null); break;
+                        case "universal.camera.antiAliasingQuality": adapter = Choice(() => _camera.antialiasingQuality, value => _camera.antialiasingQuality = value); break;
+                        case "universal.camera.temporalQuality": adapter = Choice(() => _camera.taaSettings.quality, value => _camera.taaSettings.quality = value, _ => TemporalAvailable() ? null : "Temporal AA is unavailable for this camera."); break;
+                        case "universal.camera.temporalSharpness": adapter = Owned(() => ForgeSettingValue.Float(_camera.taaSettings.contrastAdaptiveSharpening), value => _camera.taaSettings.contrastAdaptiveSharpening = (float)value.AsNumber(), value => value.Type != FORGE_SETTING_TYPE.FLOAT || value.AsNumber() < 0 || value.AsNumber() > 1 ? "Sharpness must be between zero and one." : !TemporalAvailable() ? "Temporal AA is unavailable for this camera." : null); break;
+                        default: throw new ArgumentException("Unsupported camera adapter: " + definition.Adapter);
+                    }
+                    registrations.Add(new ForgeSettingRegistration(metadata, adapter));
+                }
+                Settings = registrations.AsReadOnly();
+            }
+            private bool TemporalAvailable() => _camera.scriptableRenderer is UniversalRenderer && _camera.renderType == CameraRenderType.Base && _camera.cameraStack.Count == 0 && (!_camera.GetComponent<Camera>().allowMSAA || (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset pipeline && pipeline.msaaSampleCount == 1));
+            private IForgeSettingAdapter Choice<T>(Func<T> read, Action<T> write, Func<T, string> extra = null) where T : struct
+                => Owned(() => ForgeSettingValue.String(read().ToString(), true), value => write((T)Enum.Parse(typeof(T), value.Text)), value => value.Type != FORGE_SETTING_TYPE.CHOICE || !Enum.IsDefined(typeof(T), value.Text) ? "Choose an available camera mode." : extra?.Invoke((T)Enum.Parse(typeof(T), value.Text)));
+            private IForgeSettingAdapter Owned(Func<ForgeSettingValue> read, Action<ForgeSettingValue> write, Func<ForgeSettingValue, string> validate)
+            {
+                ForgeSettingValue original = null, last = null;
+                _restore.Add(() => { if (_camera && original != null && last.Equals(read())) write(original); });
+                return new SettingsValueAdapter(read, value => { if (original == null) original = read(); write(value); last = read(); }, availability: () => _disposed || !_camera ? "The explicit camera owner is unavailable." : !_camera.renderPostProcessing ? "Enable authored camera post-processing first." : null, validate: (definition, value, projected) => validate(value));
+            }
+            public void Dispose() { if (_disposed) return; foreach (var restore in _restore) restore(); _restore.Clear(); _disposed = true; }
+        }
+    }
+}

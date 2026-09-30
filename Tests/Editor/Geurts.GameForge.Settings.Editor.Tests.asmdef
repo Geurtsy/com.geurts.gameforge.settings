@@ -3,6 +3,7 @@
   "rootNamespace": "Geurts.GameForge.Settings.Tests",
   "references": [
     "Geurts.GameForge.Settings",
+    "Unity.InputSystem",
     "Geurts.GameForge.Settings.Editor",
     "Geurts.GameForge.God",
     "Geurts.GameForge.God.Editor"

@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.2.1 - 2026-09-30
+
+- Reconcile the complete Settings implementation with the published God 0.20.0 neutral contracts and Git-only release workflow.
+- Cancel runtime work and withdraw owned providers synchronously before disposing the Settings coordinator, including repeated shutdown.
+- Verify distinct applied and pending preset capture, including deferred values and withdrawn providers.
+- Include opt-in real Settings/Audio/UI integration checks and Windows player probes; Audio 0.3.0 supplies the optional FMOD VCA adapters.
+- Keep the live consumer on its previous Git release while validating exact Git candidates separately.
+
+## 0.2.0 - Unpublished development
+
+- Add staged transactional settings, owner adapters, linked restoration, rule validation and explicit deferred boundaries.
+- Add bounded schema-1 XML, guarded writes, backups, writer lease, partial presets, recovery, registered migrations and three-way external review.
+- Add authored definitions/catalogues/rules and shared-theme Editor discovery with explicit asset creation.
+- Add actual engine/display adapters, opt-in Input System runtime-clone rebinding and conditional URP provider support.
+- Require God 0.18.0 neutral contracts; optional UI integration is owned by UI Foundations 0.8.0.
+- Add behavioral regression tests and retain the supplied implementation plan with separate remaining release gates.
+- Add Inspector-wired game receivers, scene/URP/input owner connections, reusable categories/groups, compatible authoring refresh and required-provider build gates.
+- Add coherent independent display fields, HDR readback, conservative recovery, shared background leases and whole-group timeout quarantine.
+- Harden Windows paths, exact preset recovery/deletion, final replacement races, separate-process writer leases and bounded library/watcher behavior.
+- Validate isolated Mono and IL2CPP players; record the user-waived desktop checks and concrete Audio-owner integration gate separately.
+
 ## 0.1.0 — 2026-09-29
 
 - Establish the standalone Settings System starter package.

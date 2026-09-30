@@ -1,30 +1,48 @@
 # Geurts Game Forge Settings System
 
-**Version:** 0.1.0 · **Package:** com.geurts.gameforge.settings · **Unity:** 6.3 LTS (6000.3)
+**Version:** 0.2.1 preview · **Package:** com.geurts.gameforge.settings · **Unity:** 6.3 LTS (6000.3)
 
-## Starter package
+## Implemented scope
 
-This brick will provide shared configuration and settings, with reusable settings definitions and clear places for games to read and apply their own options. Future work will build on God's retained per-brick settings and keep integrations with other bricks optional.
+This implementation provides authored definitions, optional effect providers, shared pending/committed/effective/persisted state, explicit Apply/Cancel, rule validation, independent partial success, linked restoration, deferred activation, bounded XML storage, custom presets, recovery and external merge. UI Foundations 0.8.1 adds opt-in controls and dialogs through neutral God contracts.
 
-This release provides an informational Editor menu, a standalone UPM package and God lifecycle registration. **The planned functionality is not implemented yet.** A Running lifecycle status in God means registration is active; it does not indicate that a gameplay service exists. There are no gameplay APIs, authored settings, automatic scene changes, console commands or background tasks in this release.
+**This release provides the implemented Settings System.** The generic framework, authoring workflow, optional UI integration and conditional adapters are implemented. Consult [progress and evidence](Documentation~/ImplementationPlan/11_ProgressAndEvidence.md), [all 178 catalogue dispositions](Documentation~/ImplementationPlan/CatalogueCoverage.md) and [all 116 acceptance mappings](Documentation~/ImplementationPlan/AcceptanceEvidence.md) for the exact tested scope. All checks stay in the background. Native display, physical-input and audible acceptance remain unverified. Audio 0.3.0 supplies optional native mixer adapters; game-specific algorithms remain with their owners.
 
 ## Install and update
 
-Install **Geurts Game Forge God 0.14.2 or later** first from its published source. Import licensed **Odin Inspector** and **Quantum Console** separately through their supported distributions. This package references their actual installed assemblies and does not redistribute their assets. God is the only required Geurts brick; all peer-brick integrations remain optional.
+This release requires the accompanying **God 0.20.0** neutral contracts and **Unity Input System 1.20.0**. Import licensed **Odin Inspector** and **Quantum Console** separately through their supported distributions. No vendor assets are redistributed. God is the only required Geurts brick. UI, Audio and Diagnostics remain optional; the URP integration assembly is conditional on URP 17 or later.
 
-After this release is published and catalogued, open **Tools > Geurts Game Forge > Game Forge God**, refresh the catalogue and install this brick. To update an installed copy, check for updates and use God's explicit Update action. A catalogue refresh alone does not update installed packages. For a development checkout, use Unity Package Manager's **Install package from disk** and select this repository's root package.json. Private repository access requires an authenticated Git client.
+Open **Tools > Geurts Game Forge > Game Forge God**, refresh the catalogue and install this brick. To update an installed copy, check for updates and use God's explicit Update action. A catalogue refresh alone does not update installed packages. Install only the verified immutable Git source. Source checkouts are authoring workspaces; push a candidate to Git and pin that commit in an isolated validation project while the consumer keeps its previous published version. Private repository access requires an authenticated Git client.
 
-Open **Tools > Geurts Game Forge > Settings System** or its entry in God's **Installed Brick Menus**. The menu is available while the installed brick is disabled. **Open Game Forge God** opens existing package management; **Open repository** opens this package's GitHub page. Opening the menu never installs anything or edits scenes, settings or game data.
+Open **Tools > Geurts Game Forge > Settings System** or its entry in God's **Installed Brick Menus**. Opening discovers existing definitions without creating assets or capturing live defaults. Prepare a draft, choose its explicit default and real adapter, then create its asset under `Assets/_Project/Settings`. Add selected definitions and rules to a `SettingsCatalogue` in a project-owned `Resources` folder for runtime adoption. Do not place incomplete drafts in the adopted catalogue.
 
 ## Source and extension points
 
-- Runtime/SettingsBrick.cs declares the identity, version and empty God lifecycle. Future runtime services belong here, with resources acquired during Start and released during Stop.
+- Runtime/SettingsBrick.cs publishes neutral service, provider registry, preset, recovery and capture capabilities. In Play, it owns the runtime host and isolated storage lifecycle. Resources catalogues select engine definitions; optional providers can connect before or after startup without a catalogue.
 - Editor/SettingsWindow.cs is the primary UI Toolkit menu, registered with BrickEditorMenu and styled by God's shared ForgeEditorTheme.
-- Tests/Editor/SettingsStarterTests.cs verifies package metadata, discovery/preservation, dependency waiting, restart safety and read-only menu behavior.
+- Tests/Editor verifies transactions, failure retention, recovery, guarded storage, merges, input runtime clones, cancellation and package/lifecycle boundaries.
 - Runtime/link.xml preserves the discovered brick type for stripped builds.
 
-Read the consuming project's active Geurts documentation entry and manifest before extending this package. Use God's per-brick settings and optional capability contracts when real features are designed; do not add mandatory peer-brick dependencies or treat these planned features as supported APIs.
+Read the consuming project's exact active Geurts documentation entry and manifest before extending this package. Developer policies remain in God's per-brick store. Player option XML lives under `Application.persistentDataPath/GeurtsGameForge/GameSettings`; Editor Play defaults to the project's `Library/GeurtsGameForge/SettingsPlayData`. Settings does not take over UI Appearance, Diagnostics preferences or game design documentation.
+
+## Integration
+
+`SettingsProvider` pairs immutable `ForgeSettingDescriptor` values with real `IForgeSettingAdapter` implementations. Register through God-owned `IForgeSettingsProviderRegistry`; the returned token withdraws only that owner. `ForgeSettingsProviderConnection` handles either God capability startup order. Registration and UI hydration do not execute adapters. Invoke initialization and explicit scene/new-run boundaries from the owning lifecycle; do not infer a new run from an arbitrary scene event.
+
+`SettingsValueAdapter` connects readable game-owned properties to Apply. The imported **Enemy Aggression demonstration** moves only its separate demonstration object. It neither selects nor changes the game's NPC rules. A new property using this adapter needs no Settings-core change.
+
+With UI Foundations 0.8.1, explicitly add `UiSettingsConnection` to the existing `UserInterfaceHost` and bind a chosen menu action to `OpenSettings`. The generated screen uses the host's existing Appearance service and navigation. For manual Inspector authoring, select a **Setting** control and assign its definition reference or stable ID; connect Apply/Cancel to `ApplyChanges`/`CancelChanges`. Wire `RequestQuit` when the game wants quitting to resolve pending Settings edits. Programmatic views can insert and own `UiSettingsBinding.Root`. Required custom structured renderers are explicit `UiSettingsRenderer` assets in Resources. Native visual and physical input acceptance remains unverified.
+
+`SettingsInputConnection` and `SettingsProviderHost` provide Inspector wiring for an explicit PlayerInput, source action asset and gameplay maps. The underlying `SettingsInputProvider` creates a private clone, which the connection adopts only on accepted activation/application. Rebinding captures on another working clone, stages stable action/binding identities, validates complete modifier chords and declared simultaneous contexts, and uses God's shared input-suspension leases. It does not replace an existing EventSystem or select a pause policy. Real gamepad capture/navigation remains unverified.
+
+`SettingsUniversalProvider` is an optional URP owner for explicitly selected definitions with supported `universal.*` adapter keys. It checks the active pipeline and renderer, creates its pipeline clone only on Apply, and restores only its own assignment on disposal. No authored pipeline or renderer data is edited. This is configuration readback, not proof of every rendered effect or camera override.
+
+Current XML and custom presets use schema 1 with UTF-8, invariant scalar values, bounded parsing and no executable type names. Default is protected. Selecting a preset or recovery source stages a proposal; Apply performs effects and saves accepted results. External overlap choices are revision-bound. A writer lease prevents concurrent game writers, and known external byte changes block replacement. Original recovery bytes are retained outside normal backup rotation.
+
+Adapters must finish cancellation before returning and provide truthful readback/restoration. A noncooperative operation is bounded and quarantined; the core never commits its late candidate. A late completion attempts restoration before unblocking. Provider shutdown or an unrecoverable owner can still require a restart, which remains visible in status.
 
 ## Validation
 
 See [Validation](Documentation~/Validation.md) for the repeatable checks and the distinction between static review, Unity tests and rendered UI evidence. Independently publish each new version with matching package.json, runtime version and changelog, then pin its published immutable commit in the authoritative catalogue.
+
+Use [Authoring](Documentation~/Authoring.md) for the Editor-only setup workflow and [Storage and API](Documentation~/StorageAndApi.md) for schema, state and recovery contracts. The copied input specification remains unchanged; implementation evidence lives beside it.

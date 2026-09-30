@@ -1,0 +1,107 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using Geurts.GameForge.God;
+using UnityEngine;
+
+namespace Geurts.GameForge.Settings
+{
+    /// <summary>Owned runtime initialization and low-frequency file checks; no authored asset writes.</summary>
+    public sealed class SettingsRuntimeHost : MonoBehaviour
+    {
+        private SettingsService _service;
+        private SettingsOptions _options;
+        private readonly List<IDisposable> _providers = new List<IDisposable>();
+        private readonly List<GameObject> _providerObjects = new List<GameObject>();
+        private bool _initialized;
+        private SettingsFileChanges _fileChanges;
+        private bool _watcherWarning;
+        private double _nextCheck;
+        private readonly CancellationTokenSource _lifetime = new CancellationTokenSource();
+        /// <summary>Supplies an existing coordinator and explicitly authored catalogues; executes no effect here.</summary>
+        /// <param name="service">Optional shared Settings service.</param>
+        /// <param name="options">Validated lifecycle and storage policy.</param>
+        /// <param name="catalogues">Explicit runtime catalogues selected by the caller.</param>
+        public void Initialize(SettingsService service, SettingsOptions options, SettingsCatalogue[] catalogues)
+        {
+            _service = service; _options = options;
+            service.Declare(catalogues.SelectMany(catalogue => catalogue.Definitions).Distinct().Select(definition => definition.Describe()));
+            foreach (var rule in catalogues.SelectMany(catalogue => catalogue.Rules).Distinct()) _providers.Add(service.RegisterRule(rule.Compile()));
+            foreach (var owner in catalogues.SelectMany(catalogue => catalogue.Definitions).Distinct().Select(definition => (definition, descriptor: definition.Describe())).GroupBy(item => item.descriptor.Owner))
+            {
+                var registrations = new List<ForgeSettingRegistration>();
+                var displayFields = owner.Where(item => item.definition.Adapter == "display.mode" || item.definition.Adapter == "display.resolution" || item.definition.Adapter == "display.windowSize" || item.definition.Adapter == "display.refreshRate" || item.definition.Adapter == "display.monitor").ToArray();
+                foreach (var group in displayFields.GroupBy(item => item.descriptor.Group)) registrations.AddRange(new SettingsDisplayGroup(group.Select(item => item.definition), _options.DisplayTransitionSeconds).Settings);
+                foreach (var item in owner.Except(displayFields))
+                {
+                    var adapter = item.definition.Adapter == "display.configuration" ? new SettingsDisplayAdapter(_options.DisplayTransitionSeconds) : SettingsAdapters.Create(item.definition.Adapter);
+                    if (adapter == null) { ForgeLog.Warning("Settings adapter requires its owner provider: " + item.definition.Adapter, FORGE_AUDIENCE.DEVELOPER, item.definition, "Settings"); continue; }
+                    registrations.Add(new ForgeSettingRegistration(item.descriptor, adapter));
+                }
+                if (registrations.Count > 0) _providers.Add(service.Register(new SettingsProvider(owner.Key, registrations)));
+            }
+            foreach (var prefab in catalogues.Select(catalogue => catalogue.ProviderPrefab).Where(prefab => prefab != null).Distinct())
+            { var instance = Instantiate(prefab, transform); instance.name = prefab.name + " (Settings runtime)"; _providerObjects.Add(instance); }
+        }
+        private async void Start()
+        {
+            if (_service == null) return;
+            try
+            {
+                string root = Path.Combine(Application.persistentDataPath, "GeurtsGameForge", "GameSettings");
+#if UNITY_EDITOR
+                if (_options.IsolateEditorData) root = Path.Combine(Path.GetDirectoryName(Application.dataPath), "Library", "GeurtsGameForge", "SettingsPlayData");
+#endif
+                bool storageReady = false;
+                try { _service.ConfigureStorage(new SettingsFileStore(root, _options.MaximumFileBytes, _options.BackupCount)); storageReady = true; }
+                catch (Exception error) { _service.ReportStorageUnavailable(error.Message); }
+                bool safe = Environment.GetCommandLineArgs().Contains("--geurts-settings-safe-start");
+                if (safe)
+                {
+                    _service.UseTemporaryDefaults();
+                    if (Application.platform == RuntimePlatform.WindowsPlayer)
+                        await new SettingsDisplayAdapter(_options.DisplayTransitionSeconds).ApplyAsync(SettingsDisplayAdapter.Encode(Math.Min(1280, Display.main.systemWidth), Math.Min(720, Display.main.systemHeight), FullScreenMode.Windowed), _lifetime.Token);
+                }
+                await _service.InitializeAsync(_lifetime.Token); _lifetime.Token.ThrowIfCancellationRequested();
+                if (storageReady) _fileChanges = new SettingsFileChanges(root, _options.FileQuietSeconds, _options.FilePollSeconds);
+                _initialized = true; _nextCheck = Time.realtimeSinceStartupAsDouble + 0.5;
+            }
+            catch (OperationCanceledException) when (_lifetime.IsCancellationRequested) { }
+            catch (Exception error) { if (!_lifetime.IsCancellationRequested) ForgeLog.Error("Settings initialization failed: " + error.Message, FORGE_AUDIENCE.DEVELOPER, this, "Settings"); }
+        }
+        private void CheckExternal()
+        {
+            if (!_initialized || _service.IsBusy || _fileChanges == null) return;
+            if (_fileChanges.Degraded && !_watcherWarning) { _watcherWarning = true; ForgeLog.Warning("Settings file watcher is unavailable; using configured polling. Manual reload remains available.", FORGE_AUDIENCE.DEVELOPER, null, "Settings"); }
+            if (_fileChanges.ShouldCheck() || _service.HasPendingExternalCheck) _service.CheckExternalChanges();
+        }
+        private async void Update()
+        {
+            if (!_initialized || Time.realtimeSinceStartupAsDouble < _nextCheck) return;
+            _nextCheck = Time.realtimeSinceStartupAsDouble + 0.25;
+            try
+            {
+                if (!_service.IsBusy && _service.HasNewProviders) await _service.ActivateNewProvidersAsync(_lifetime.Token);
+                if (!_lifetime.IsCancellationRequested) CheckExternal();
+            }
+            catch (OperationCanceledException) when (_lifetime.IsCancellationRequested) { }
+            catch (Exception error) { if (!_lifetime.IsCancellationRequested) ForgeLog.Warning("Settings provider activation failed: " + error.Message, FORGE_AUDIENCE.DEVELOPER, this, "Settings"); }
+        }
+        /// <summary>Cancels runtime work and withdraws owned providers immediately, before the coordinator is disposed.</summary>
+        public void Shutdown()
+        {
+            _lifetime.Cancel(); _initialized = false;
+            _fileChanges?.Dispose(); _fileChanges = null;
+            foreach (var provider in _providers) try { provider.Dispose(); } catch (Exception error) { ForgeLog.Warning(error.Message, FORGE_AUDIENCE.DEVELOPER, null, "Settings"); }
+            _providers.Clear();
+            foreach (var instance in _providerObjects)
+                if (instance != null) { instance.SetActive(false); Destroy(instance); }
+            _providerObjects.Clear();
+            _service = null;
+        }
+        private void OnDestroy() { Shutdown(); }
+    }
+}

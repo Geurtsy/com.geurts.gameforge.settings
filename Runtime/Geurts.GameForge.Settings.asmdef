@@ -3,6 +3,7 @@
   "rootNamespace": "Geurts.GameForge.Settings",
   "references": [
     "Geurts.GameForge.God",
+    "Unity.InputSystem",
     "QFSW.QC"
   ],
   "autoReferenced": true,
