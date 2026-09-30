@@ -4,7 +4,7 @@
 
 Open **Tools → Geurts Game Forge → Settings System**.
 
-1. **Create a setting.** Select **Add setting**, choose **Frame rate limit** or **Run while unfocused**, edit its name and starting value, then select **Save setting**. Give new settings unique saved keys using lowercase words joined by underscores.
+1. **Create a setting.** Select **Add setting**, choose **Frame rate limit** or **Run while unfocused**, edit its name and starting value, then select **Save setting**. Each starter already has a saved key. For further copies, use **Advanced definition** to choose a unique key.
 2. **Include it in your game.** Select the saved setting and choose **Create runtime list**. It is saved in the correct Resources folder. To include more settings, edit that list under **Advanced tools** rather than creating overlapping lists.
 3. **Test it.** Select **Check setup**. In Play Mode, open your Settings menu, change a value and press **Apply**. Confirm the effect. Make another edit and press **Cancel** to check that it is discarded.
 
@@ -16,7 +16,7 @@ Player values live in XML. Definitions, categories, groups and catalogues are pr
 
 ## Create a gameplay setting with existing code
 
-1. Open Tools > Geurts Game Forge > Settings System. Select Add setting and expand Advanced definition. For a custom setting, use a unique saved key such as `enemy_aggression`, owner `game.enemy`, Float, Default `1`, range `0`–`3`, adapter `game.appliedValue`. Choose `slider` as the UI hint if wanted. Save setting creates a new asset under `Assets/_Project/Settings`.
+1. Open Tools > Geurts Game Forge > Settings System. Select Add setting and expand Advanced definition. For a custom setting, use a unique saved key such as `game.enemy.enemy_aggression`, owner `game.enemy`, Float, Default `1`, range `0`–`3`, adapter `game.appliedValue`. The current God contract requires an owner-qualified key; retain that protocol prefix and use lowercase underscore-separated words for its authored suffix. Choose `slider` as the UI hint if wanted. Save setting creates a new asset under `Assets/_Project/Settings`.
 2. Create a catalogue in an explicit Resources folder and reference the definition. Add existing rules, a reusable category and a linked group only when its real owner supports coherent restoration. Generic gameplay receivers deliberately reject linked and display-risky promises.
 3. On a dedicated game-owned object, add `SettingsAppliedValue`, assign the definition, and add `SettingsProviderHost` with that receiver in Sources. The host combines same-owner sources. A catalogue may explicitly reference a dedicated provider prefab, or a scene may own its host. Opening an Editor window never creates either.
 4. Existing gameplay behavior reads `IsActivated` and the typed `Number`, `Integer`, `Boolean`, `Text` or `Value` property. The imported Enemy Aggression sample demonstrates this exact receiver pattern. A new gameplay algorithm still belongs to the game; configuration storage does not generate AI.

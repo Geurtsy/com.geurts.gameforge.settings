@@ -69,8 +69,8 @@ namespace Geurts.GameForge.Settings.Editor
         }
         private void ConfigureStarter(bool background)
         {
-            if (background) _draft.Configure("run_while_unfocused", SettingsBrick.PackageId, "Run while unfocused", "Keep the game running when another window is active.", ForgeSettingValue.Boolean(true), "performance.runInBackground");
-            else _draft.Configure("frame_rate_limit", SettingsBrick.PackageId, "Frame rate limit", "Maximum frame rate. -1 means unlimited; vertical sync takes priority.", ForgeSettingValue.Integer(-1), "performance.foregroundFrameRateLimit", -1, 1000);
+            if (background) _draft.Configure(SettingsBrick.PackageId + ".run_while_unfocused", SettingsBrick.PackageId, "Run while unfocused", "Keep the game running when another window is active.", ForgeSettingValue.Boolean(true), "performance.runInBackground");
+            else _draft.Configure(SettingsBrick.PackageId + ".frame_rate_limit", SettingsBrick.PackageId, "Frame rate limit", "Maximum frame rate. -1 means unlimited; vertical sync takes priority.", ForgeSettingValue.Integer(-1), "performance.foregroundFrameRateLimit", -1, 1000);
         }
         private void Inspect(SettingDefinition definition)
         {
@@ -83,18 +83,25 @@ namespace Geurts.GameForge.Settings.Editor
                 _details.Add(template); _details.Add(Text("Changing the starting setting replaces this unsaved draft's fields.", "forge-secondary"));
             }
             _details.Add(Text(definition == _draft ? "Setting details" : definition.Label, "forge-eyebrow"));
-            AddField("_label", "Name players see"); AddField("_description", "What it changes"); AddField("_defaultValue", "Starting value");
+            AddField("_label", "Name players see"); AddField("_description", "What it changes");
             try
             {
-                var type = definition.Describe().Default.Type;
+                var descriptor = definition.Describe(); var type = descriptor.Default.Type;
+                if (type == FORGE_SETTING_TYPE.BOOLEAN)
+                {
+                    var serialized = _serializedDefinition;
+                    var toggle = new Toggle("Start enabled") { value = descriptor.Default.AsBoolean(), name = "starting_toggle" };
+                    toggle.RegisterValueChangedCallback(change => { if (!ReferenceEquals(serialized, _serializedDefinition)) return; serialized.Update(); serialized.FindProperty("_defaultValue").stringValue = change.newValue ? "true" : "false"; serialized.ApplyModifiedProperties(); });
+                    _details.Add(toggle);
+                }
+                else AddField("_defaultValue", "Starting value");
                 if (type == FORGE_SETTING_TYPE.INTEGER || type == FORGE_SETTING_TYPE.FLOAT) { AddField("_minimum", "Lowest value"); AddField("_maximum", "Highest value"); }
             }
-            catch (Exception error) { _details.Add(Text("Needs attention: " + error.Message)); }
-            AddField("_id", "Saved key (unique)");
-            _details.Add(Text("Keep this key once players use the setting. New keys use lowercase words joined by underscores.", "forge-secondary"));
+            catch (Exception error) { AddField("_defaultValue", "Starting value"); _details.Add(Text("Needs attention: " + error.Message)); }
             _details.Bind(_serializedDefinition);
             _inspector = UnityEditor.Editor.CreateEditor(definition);
             var configuration = new Foldout { text = "Advanced definition", value = false, name = "advanced_definition" }; _details.Add(configuration);
+            configuration.Add(Text("Keep the saved key once players use this setting. Keys retain the required owner prefix; use lowercase words joined by underscores after the final dot.", "forge-secondary"));
             configuration.Add(new IMGUIContainer(() => { if (_inspector != null) _inspector.OnInspectorGUI(); }));
             if (definition == _draft)
             {
@@ -115,7 +122,7 @@ namespace Geurts.GameForge.Settings.Editor
         private void DuplicateDraft(SettingDefinition definition)
         {
             ClearDetails(); ReleaseDraft(); _starterDraft = false; _draft = Instantiate(definition); _draft.hideFlags = HideFlags.DontSave;
-            using (var serialized = new SerializedObject(_draft)) { serialized.FindProperty("_id").stringValue = "setting_copy_" + Guid.NewGuid().ToString("N"); serialized.ApplyModifiedPropertiesWithoutUndo(); }
+            using (var serialized = new SerializedObject(_draft)) { serialized.FindProperty("_id").stringValue = _draft.Describe().Owner + ".setting_copy_" + Guid.NewGuid().ToString("N"); serialized.ApplyModifiedPropertiesWithoutUndo(); }
             _draft.ConfigurePresentation(definition.Label + " Copy", definition.CategoryAsset); _selectedDefinition = null;
             _list.ClearSelection(); Inspect(_draft); RefreshGuide();
         }

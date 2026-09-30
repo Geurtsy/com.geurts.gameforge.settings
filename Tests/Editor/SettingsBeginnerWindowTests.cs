@@ -27,7 +27,7 @@ namespace Geurts.GameForge.Settings.Tests
             SettingDefinition definition = null; string cataloguePath = null;
             try
             {
-                window.CreateGUI();
+                window.Show(); window.CreateGUI();
                 Assert.That(window.rootVisualElement.Q<Foldout>("advanced_tools").value, Is.False);
                 Assert.That(StepButton(window, "include_step").enabledSelf, Is.False);
                 Assert.That(StepButton(window, "test_step").enabledSelf, Is.False);
@@ -35,12 +35,13 @@ namespace Geurts.GameForge.Settings.Tests
                 definition = Field<SettingDefinition>(window, "_draft");
                 Assert.That(AssetDatabase.Contains(definition), Is.False);
                 Assert.That(AssetDatabase.GetAllAssetPaths(), Is.EquivalentTo(before));
-                Assert.That(definition.Id, Is.EqualTo("frame_rate_limit"));
+                Assert.That(definition.Id, Is.EqualTo(SettingsBrick.PackageId + ".frame_rate_limit"));
                 Assert.That(window.rootVisualElement.Q<Foldout>("advanced_definition").value, Is.False);
                 // A unique key avoids interfering with pre-existing validation assets.
                 using (var serialized = new SerializedObject(definition))
-                { serialized.FindProperty("_id").stringValue = "beginner_test_" + Guid.NewGuid().ToString("N"); serialized.ApplyModifiedPropertiesWithoutUndo(); }
+                { serialized.FindProperty("_id").stringValue = "game.beginner_test_" + Guid.NewGuid().ToString("N"); serialized.ApplyModifiedPropertiesWithoutUndo(); }
                 Invoke(window, "CreateDraft");
+                Assert.That(window.rootVisualElement.Q<Label>("authoring-status").text, Does.StartWith("Saved"));
                 Assert.That(AssetDatabase.GetAssetPath(definition), Does.StartWith("Assets/_Project/Settings/"));
                 Assert.That(StepText(window, "create_step"), Does.Contain("✓ Saved"));
                 Assert.That(StepButton(window, "include_step").enabledSelf, Is.True);
@@ -74,10 +75,10 @@ namespace Geurts.GameForge.Settings.Tests
             var window = ScriptableObject.CreateInstance<SettingsWindow>();
             try
             {
-                window.CreateGUI(); Invoke(window, "PrepareDraft");
+                window.Show(); window.CreateGUI(); Invoke(window, "PrepareDraft");
                 window.rootVisualElement.Q<DropdownField>("starter_choice").value = "Run while unfocused";
                 var draft = Field<SettingDefinition>(window, "_draft");
-                Assert.That(draft.Id, Is.EqualTo("run_while_unfocused"));
+                Assert.That(draft.Id, Is.EqualTo(SettingsBrick.PackageId + ".run_while_unfocused"));
                 Assert.That(draft.Adapter, Is.EqualTo("performance.runInBackground"));
                 Assert.That(AssetDatabase.Contains(draft), Is.False);
                 Assert.That(Application.runInBackground, Is.EqualTo(background));
