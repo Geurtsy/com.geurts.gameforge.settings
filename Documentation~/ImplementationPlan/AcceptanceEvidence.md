@@ -1,11 +1,11 @@
-# Acceptance evidence — 0.2.0
+# Acceptance evidence - 0.2.1
 
 This ledger maps all 116 specified scenarios to actual evidence and limits. A scenario is not automatically passed because its implementation exists. The user waived checks requiring desktop/device control; that waiver does not certify visuals, display transitions, physical input or audible FMOD output. Automated evidence may cover only the stated part of a mixed scenario. Full-suite totals and exact paths are in [Progress and Evidence](11_ProgressAndEvidence.md).
 
 | Scenario | Evidence status | Evidence or limitation |
 |---|---|---|
 | A001 — God-only dependency | AUTOMATED / SOURCE EVIDENCE | God-only and UI-only compile logs; God018/BoundaryGraphics Settings-only suite. Full player builds are separately recorded. |
-| A002 — Repeated start and stop | AUTOMATED / SOURCE EVIDENCE | LifecycleWaitsForGodAndLeavesProjectContentUnchanged; existing God lifecycle regressions. |
+| A002 - Repeated start and stop | AUTOMATED / SOURCE EVIDENCE | LifecycleWaitsForGodAndLeavesProjectContentUnchanged and RuntimeShutdownWithdrawsProvidersBeforeServiceDisposal; owned providers withdraw synchronously before service disposal. |
 | A003 — Domain reload disabled | IMPLEMENTED; PARTIAL EVIDENCE | Explicit teardown/reconnection implemented; repeated domain-reload-disabled Editor sessions not separately automated. |
 | A004 — Missing prerequisites | IMPLEMENTED; PARTIAL EVIDENCE | Real God/Odin/Quantum Console asmdef prerequisites retained. Negative missing-license/package fixtures not executed. |
 | A005 — Brick identity preservation | AUTOMATED / SOURCE EVIDENCE | PackageContractMatchesManifestAndPreservation; Windows IL2CPP Medium stripping build/player. |
@@ -52,7 +52,7 @@ This ledger maps all 116 specified scenarios to actual evidence and limits. A sc
 | A046 — No artificial preset count | AUTOMATED / SOURCE EVIDENCE | LargeLibraryIsPagedWithoutACountLimit: 1001 files and a bounded 50-item page. |
 | A047 — Partial selection snapshot | AUTOMATED / SOURCE EVIDENCE | Preset masks store explicit identity sets; partial preset test. UI category state is synchronized. |
 | A048 — Preset load stages only | AUTOMATED / SOURCE EVIDENCE | A045_A048_PartialPresetStagesWithoutEffects. |
-| A049 — Applied versus pending source | IMPLEMENTED; PARTIAL EVIDENCE | Separate APPLIED_SETTINGS and PENDING_CONFIGURATION capture branches; unknown/risky-trial exclusions are explicit. Full mixed-state matrix not separately executed. |
+| A049 - Applied versus pending source | AUTOMATED; PARTIAL MATRIX | A049_PresetCaptureSeparatesDeferredPendingAndAppliedValues verifies immediate, deferred, pending and withdrawn/unknown states with no early effects. Risky-trial exclusions and failed states have separate coordinator coverage; the entire combined UI matrix remains unverified. |
 | A050 — Preset names and identity | AUTOMATED / SOURCE EVIDENCE | A050_A052_PresetIdentityAndDeleteScope; ImportUsesValidatedFileNameWhenNoReplacementIsEntered. |
 | A051 — Import and export | AUTOMATED / SOURCE EVIDENCE | ImportUsesValidatedFileNameWhenNoReplacementIsEntered; PresetSelectionFingerprintGuardsEveryExistingFileAction; NativeFileDialogStructureHasCorrectWindowsSize. Actual OS dialog interaction waived. |
 | A052 — Delete scope | AUTOMATED / SOURCE EVIDENCE | A050_A052_PresetIdentityAndDeleteScope; DeletedPresetBytesRemainRecoverable. |
@@ -76,7 +76,7 @@ This ledger maps all 116 specified scenarios to actual evidence and limits. A sc
 | A070 — Workspace boundaries | AUTOMATED / SOURCE EVIDENCE | Protected-file comparison: 190 of 196 original hashes match; six independent live edits retained. No whole-workspace unchanged claim. |
 | A071 — Navigation without changing simulation | AUTOMATED / SOURCE EVIDENCE | Settings never changes Time.timeScale; player navigation visual interaction waived. |
 | A072 — Shared input suspension | AUTOMATED / SOURCE EVIDENCE | ApplyDoesNotReleaseAnotherInputOwner; existing God suspension tests. Physical console/gameplay overlap waived. |
-| A073 — View disposal | AUTOMATED / SOURCE EVIDENCE | Shared binding/provider membership/disposal tests and existing UI regressions; two native panel setup failures are separately recorded. |
+| A073 - View disposal | AUTOMATED / SOURCE EVIDENCE | Shared binding/provider membership/disposal tests; DisposingSettingsBeneathAnotherPopupPreservesTheOtherOwner verifies hidden view removal and reconnection. Full native-panel PlayMode suite passes after isolating the fixture EventSystem owner; physical input remains unverified. |
 | A074 — Keyboard and mouse navigation | DESKTOP CHECK WAIVED | Requires native desktop, display or physical input control and was excluded at the user's request. |
 | A075 — Gamepad support evidence | DESKTOP CHECK WAIVED | Requires native desktop, display or physical input control and was excluded at the user's request. |
 | A076 — Rebinding is pending | AUTOMATED / SOURCE EVIDENCE | StageThenApplyChangesRuntimeCloneOnly; pending capture implementation. Physical capture waived. |
@@ -85,7 +85,7 @@ This ledger maps all 116 specified scenarios to actual evidence and limits. A sc
 | A079 — Contexts, composites and chords | AUTOMATED / SOURCE EVIDENCE | ModifierConflictUsesWholeChord; SuspendedCoactiveMapsStillRejectDuplicates; DuplicateBindingBlocksApply. |
 | A080 — Recovery menu controls | DESKTOP CHECK WAIVED | Requires native desktop, display or physical input control and was excluded at the user's request. |
 | A081 — Actual adapter readback | AUTOMATED / SOURCE EVIDENCE | Real camera, URP clone and Volume readback tests; Windows applied receiver sample. Other hardware effects waived, not certified. |
-| A082 — Availability and defaults | AUTOMATED / SOURCE EVIDENCE | A007_ProviderWithdrawalPreservesInertValues; TwoDimensionalRendererReportsShadowUnavailable; OpenScreenTracksProviderMembershipWithoutReopening. |
+| A082 - Availability and defaults | AUTOMATED / SOURCE EVIDENCE | A007_ProviderWithdrawalPreservesInertValues; TwoDimensionalRendererReportsShadowUnavailable; OpenScreenTracksProviderMembershipWithoutReopening also verifies category addition/removal with no staged hydration. |
 | A083 — Supported activation timing | AUTOMATED / SOURCE EVIDENCE | Runtime timing/group validation and build preflight; explicit unsupported boundaries are rejected. |
 | A084 — Explicit scene/run events | AUTOMATED / SOURCE EVIDENCE | A033_A084_DeferredValuesNeedExplicitBoundary; SettingsActivationConnection exposes successful lifecycle hooks. |
 | A085 — Timeout and late callback | AUTOMATED / SOURCE EVIDENCE | NonCooperativeAdapterIsBoundedAndLateEffectRestored; LateGroupRestoresEveryMemberBeforeUnblocking. |
@@ -117,8 +117,8 @@ This ledger maps all 116 specified scenarios to actual evidence and limits. A sc
 | A111 — Reset/deletion merge semantics | AUTOMATED / SOURCE EVIDENCE | A111_DeletionIsAnExplicitResetConflict; preset selection fingerprints reject deletion/change races. |
 | A112 — Postponed external review | AUTOMATED / SOURCE EVIDENCE | ExternalReviewRejectsStaleDisk; A099_ExternalDriftBlocksSave. |
 | A113 — Sound optional contract | AUTOMATED / SOURCE EVIDENCE | Settings-only and UI-only compile matrix; FakeSoundProviderOnlyReceivesAcceptedValues. Audio source remains separate. |
-| A114 — Real audio effect | EXTERNAL OWNER GATE | Audio owner lacks a verified transactional FMOD readback/restore and single-writer bridge. Fake Sound tests cannot pass real audio acceptance. See SoundIntegration.md. |
-| A115 — Audio coverage honesty | AUTOMATED / SOURCE EVIDENCE | SoundIntegration.md records actual Audio 0.2.0 API gap; no fake FMOD claim. |
+| A114 - Real audio effect | NATIVE BACKEND IMPLEMENTED; PARTIAL ACCEPTANCE | Audio 0.3.0 supplies actual FMOD VCA base-gain read/apply/restore and a single Settings persistence authority. Native backend and combined fixture evidence is recorded in current Validation/SoundIntegration; audible output, devices and physical UI acceptance remain unverified. |
+| A115 - Audio coverage honesty | SOURCE / BACKEND EVIDENCE | SoundIntegration.md lists the six real Audio 0.3.0 VCA adapters and distinguishes base gain from snapshot-modulated output. Voice, devices and other unsupported owner features remain explicit gaps. |
 | A116 — Quantum Console policy | AUTOMATED / SOURCE EVIDENCE | Read-only bounded Quantum Console developer commands and optional ForgeLog path compile in the licensed fixture; interactive console execution waived. |
 
 ## Release interpretation

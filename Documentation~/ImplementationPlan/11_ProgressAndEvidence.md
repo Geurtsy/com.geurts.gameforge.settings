@@ -1,5 +1,15 @@
 # Settings implementation progress and evidence
 
+## Git release completion - 0.2.1, 30 September 2026
+
+The earlier local-only workflow below is historical evidence, not the release procedure. Settings 0.2.1 and UI Foundations 0.8.1 require the already-published God 0.20.0 neutral contracts. Their owning GitHub repositories contain the preserved implementation and the completion changes. Candidate commits are pushed before isolated validation; publication requires the validated newer version on remote main and an immutable catalogue Git reference. Keep the consumer on its prior published version until that update is available through God. Never use a local commit, embedded package, `file:` reference or on-disk package as a completed delivery or Unity package source.
+
+This release reads the required installed documentation 0.29.0 entry and manifest, then Technical 0.12.15, Brick Contract 1.9.0/Catalogue 0.29.0, Editor Theme 1.2.0, Diagnostics 0.3.10, Automation 0.10.0 and Folder Structure 0.13.4 from the same copy. The source and validation checkouts are isolated; the live consuming project is not edited or upgraded.
+
+Completion changes cover synchronous runtime shutdown before service disposal, current provider categories in open Settings views, removal of owned Settings views beneath unrelated popups, explicit applied-versus-pending preset coverage, and genuine late-created EventSystem test isolation. Audio 0.3.0 supplies the optional native VCA adapters described in [SoundIntegration](../SoundIntegration.md). All checks remain in the background. See [current validation](../Validation.md) for results and the physical input, display, audible and rendered acceptance limits.
+
+## Historical 0.2.0 implementation record
+
 **Versions:** Settings 0.2.0, God 0.18.0, UI Foundations 0.8.0 — unpublished implementation candidate.
 **User constraint:** finish the plan while excluding checks requiring control of the user's PC. No new native desktop/device tests were performed after that instruction.
 **Release interpretation:** generic implementation and conditional catalogue dispositions are delivered; native certification and real Audio-owner integration are not claimed. [AcceptanceEvidence.md](AcceptanceEvidence.md) distinguishes executed tests, partial evidence, waived checks and external owner gates.

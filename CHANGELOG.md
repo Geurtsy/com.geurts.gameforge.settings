@@ -4,6 +4,8 @@
 
 - Reconcile the complete Settings implementation with the published God 0.20.0 neutral contracts and Git-only release workflow.
 - Cancel runtime work and withdraw owned providers synchronously before disposing the Settings coordinator, including repeated shutdown.
+- Verify distinct applied and pending preset capture, including deferred values and withdrawn providers.
+- Include opt-in real Settings/Audio/UI integration checks and Windows player probes; Audio 0.3.0 supplies the optional FMOD VCA adapters.
 - Keep the live consumer on its previous Git release while validating exact Git candidates separately.
 
 ## 0.2.0 - Unpublished development
