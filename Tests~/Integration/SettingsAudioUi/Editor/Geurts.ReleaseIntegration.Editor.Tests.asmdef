@@ -1,8 +1,19 @@
 {
   "name": "Geurts.ReleaseIntegration.Editor.Tests",
   "rootNamespace": "Geurts.ReleaseIntegration",
-  "references": ["Geurts.GameForge.God", "Geurts.GameForge.Settings", "Geurts.GameForge.Audio", "Geurts.GameForge.UserInterface", "FMODUnity"],
-  "includePlatforms": ["Editor"],
-  "optionalUnityReferences": ["TestAssemblies"],
+  "references": [
+    "Geurts.GameForge.God",
+    "Geurts.GameForge.Settings",
+    "Geurts.GameForge.Audio",
+    "Geurts.GameForge.UserInterface",
+    "FMODUnity",
+    "Geurts.GameForge.Audio.FMOD"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
   "autoReferenced": false
 }

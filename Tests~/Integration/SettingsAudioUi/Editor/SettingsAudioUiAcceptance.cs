@@ -51,7 +51,7 @@ namespace Geurts.ReleaseIntegration
         {
             try
             {
-                if (_audio != null) SetField(_audio, "_mixReady", false);
+                if (_audio != null) SetField(_audio, "_backend", null);
                 _registry?.Dispose(); _registry = null; _settings = null; _audio = null;
                 if (_system.isValid()) Check(_system.release());
             }
@@ -168,10 +168,10 @@ namespace Geurts.ReleaseIntegration
 
         private void AttachNativeBackend()
         {
-            _mixers = (FMOD.Studio.VCA[])typeof(AudioService).GetField("_mixers", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(_audio);
+            var backend = new FmodAudioBackend(); SetField(_audio, "_backend", backend);
+            _mixers = (FMOD.Studio.VCA[])typeof(FmodAudioBackend).GetField("_mixers", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(backend);
             string[] names = { "Master", "Music", "SoundEffects", "Ambience", "Interface", "Dialogue" };
             for (int i = 0; i < names.Length; i++) { Check(_system.getVCA("vca:/Geurts" + names[i], out _mixers[i])); Check(_mixers[i].setVolume(.25f)); }
-            SetField(_audio, "_mixReady", true);
             typeof(AudioService).GetMethod("SetState", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(_audio, new object[] { FORGE_AUDIO_STATE.READY });
         }
 

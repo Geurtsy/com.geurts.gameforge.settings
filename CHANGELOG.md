@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 - 2026-10-01
+
+- Update the excluded real-native Audio/UI acceptance harness for Audio 0.6.0 and the optional Audio FMOD assembly. Preserve Settings 0.4.0 production behavior and neutral God contracts.
+
 ## 0.4.0 - 2026-10-01
 
 - Replace the crowded primary toolbar with three concise setup steps, relevant actions, current-state completion ticks and clear disabled explanations.
