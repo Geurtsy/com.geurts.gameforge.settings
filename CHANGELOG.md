@@ -2,7 +2,7 @@
 
 ## 0.3.0
 
-- Target Unity 6000.6.3f1 and use EntityId for isolated Editor test object inventories.
+- Target Unity 6000.6.3f1, declare the Terrain module used by the scene provider, and use EntityId for isolated Editor test object inventories.
 
 ## 0.2.1 - 2026-09-30
 
