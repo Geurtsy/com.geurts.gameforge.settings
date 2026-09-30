@@ -42,12 +42,12 @@ public sealed class SettingsPlayerProbe : MonoBehaviour
             { Require(Math.Abs(_aggression - 2) < 0.001f, "Cross-process saved value"); File.WriteAllText(Path.Combine(_evidence, "reload.txt"), "PASS: aggression restored to 2 in a new Windows process."); Application.Quit(0); return; }
             if (Environment.GetCommandLineArgs().Contains("--self-test"))
             {
-                var document = gameObject.AddComponent<UIDocument>(); document.panelSettings = Panel;
+                var probeDocument = gameObject.AddComponent<UIDocument>(); probeDocument.panelSettings = Panel;
                 _manual = new UiSettingsBinding(_service, "game.demo.aggression");
-                document.rootVisualElement.Add(_manual.Root);
+                probeDocument.rootVisualElement.Add(_manual.Root);
                 using (var second = new UiSettingsBinding(_service, "game.demo.aggression"))
                 {
-                    document.rootVisualElement.Add(second.Root);
+                    probeDocument.rootVisualElement.Add(second.Root);
                     await Awaitable.NextFrameAsync();
                     var value = _manual.Root.Q<DoubleField>("value");
                     Require(value != null && value.value == 1, "Player UI binding hydrates the authored value");
