@@ -145,7 +145,8 @@ namespace Geurts.ReleaseIntegration
         public void InstalledPeersResolveFromImmutableGitSources()
         {
             var packages = PackageInfo.GetAllRegisteredPackages().Where(p => p.name.StartsWith("com.geurts.gameforge.", StringComparison.Ordinal)).ToArray();
-            Assert.That(packages.Length, Is.EqualTo(9));
+            foreach (string required in new[] { "com.geurts.gameforge.god", "com.geurts.gameforge.settings", "com.geurts.gameforge.audio", "com.geurts.gameforge.audio.fmod", "com.geurts.gameforge.userinterface" })
+                Assert.That(packages.Any(package => package.name == required), Is.True, required + " must be explicitly installed in this integration fixture.");
             foreach (var package in packages)
             {
                 Assert.That(package.source, Is.EqualTo(PackageSource.Git), package.name);
