@@ -74,9 +74,15 @@ namespace Geurts.GameForge.Settings.Tests
                 Assert.That(first.Session, Is.Not.Null); Assert.That(second.Session, Is.Not.SameAs(first.Session));
                 first.PopOut(); var window = Resources.FindObjectsOfTypeAll<SettingsPreviewWindow>().Except(existing).Single(); window.CreateGUI();
                 second.PopOut(); var other = Resources.FindObjectsOfTypeAll<SettingsPreviewWindow>().Except(existing).Single(item => item != window); other.CreateGUI();
-                var session = first.Session; Assert.That(session.Stage(definition.Id, ForgeSettingValue.Float(15)), Is.Null); await session.ApplyAsync();
-                Assert.That(inline.Q<ListView>().itemsSource.Cast<ForgeSettingState>().Single().Effective.AsNumber(), Is.EqualTo(15));
-                Assert.That(window.rootVisualElement.Q<ListView>().itemsSource.Cast<ForgeSettingState>().Single().Effective.AsNumber(), Is.EqualTo(15));
+                // Realize one row through each production ListView binding delegate. Its itemsSource holds
+                // structural snapshots; the actual controls independently observe the shared service.
+                var inlineList = inline.Q<ListView>(); var inlineRow = inlineList.makeItem(); inlineList.bindItem(inlineRow, 0);
+                var windowList = window.rootVisualElement.Q<ListView>(); var windowRow = windowList.makeItem(); windowList.bindItem(windowRow, 0);
+                var session = first.Session; inlineRow.Q<DoubleField>("value").value = 15;
+                Assert.That(session.HasPending, Is.True); Assert.That(windowRow.Q<DoubleField>("value").value, Is.EqualTo(15)); await session.ApplyAsync();
+                Assert.That(session.Snapshot().Single().Effective.AsNumber(), Is.EqualTo(15));
+                Assert.That(inlineRow.Q<DoubleField>("value").value, Is.EqualTo(15)); Assert.That(windowRow.Q<DoubleField>("value").value, Is.EqualTo(15));
+                inlineList.unbindItem(inlineRow, 0); windowList.unbindItem(windowRow, 0);
                 window.rootVisualElement.Q<DropdownField>().value = "Narrow · 360"; Assert.That(first.Session, Is.SameAs(session));
                 window.Close(); Assert.That(first.Session, Is.SameAs(session)); first.PopOut();
                 var reopened = Resources.FindObjectsOfTypeAll<SettingsPreviewWindow>().Except(existing).Single(item => item != other); reopened.CreateGUI();
