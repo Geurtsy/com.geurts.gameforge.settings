@@ -159,7 +159,7 @@ namespace Geurts.GameForge.Settings.Tests
         {
             var source = SavedSource(); var original = new GameObject("prefab_stage_provider"); SceneManager.MoveGameObjectToScene(original, _scene); original.AddComponent<SettingsSetupTestConsumer>();
             string path = _folder + "/stage_provider.prefab"; PrefabUtility.SaveAsPrefabAsset(original, path); UnityEngine.Object.DestroyImmediate(original);
-            var stage = PrefabStageUtility.OpenPrefab(path);
+            string sourcePath = AssetDatabase.GetAssetPath(source); var stage = PrefabStageUtility.OpenPrefab(path); source = AssetDatabase.LoadAssetAtPath<SettingsSetupTestConfiguration>(sourcePath);
             try
             {
                 _draft.Scope = stage.prefabContentsRoot; _draft.Target = source; _draft.Consumers = new[] { new SettingsConsumerBinding(stage.prefabContentsRoot.GetComponent<SettingsSetupTestConsumer>(), "Configuration") }; _draft.ConsumersReadLive = true;

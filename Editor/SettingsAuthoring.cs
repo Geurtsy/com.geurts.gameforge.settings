@@ -197,8 +197,9 @@ namespace Geurts.GameForge.Settings.Editor
             Undo.IncrementCurrentGroup(); int group = Undo.GetCurrentGroup(); Undo.SetCurrentGroupName("Create and Connect Setting");
             var assets = new List<(string path, string guid)>(); var folders = new List<string>();
             var before = new Dictionary<string, byte[]>(); var saved = new Dictionary<string, string>();
+            var unsaved = new Dictionary<string, (UnityEngine.Object asset, string json)>();
             foreach (var asset in new UnityEngine.Object[] { Existing(draft), draft.Catalogue }.Where(value => value != null))
-            { string path = AssetDatabase.GetAssetPath(asset); if (File.Exists(path)) before[path] = File.ReadAllBytes(path); }
+            { string path = AssetDatabase.GetAssetPath(asset); if (File.Exists(path)) before[path] = File.ReadAllBytes(path); if (EditorUtility.IsDirty(asset)) unsaved[path] = (asset, EditorJsonUtility.ToJson(asset)); }
             try
             {
                 var definition = Existing(draft);
@@ -273,6 +274,7 @@ namespace Geurts.GameForge.Settings.Editor
                     {
                         if (!File.Exists(pair.Key) || SettingsFileStore.Hash(File.ReadAllBytes(pair.Key)) != pair.Value) throw new IOException("The asset changed outside this operation: " + pair.Key);
                         File.WriteAllBytes(pair.Key, before[pair.Key]); AssetDatabase.ImportAsset(pair.Key, ImportAssetOptions.ForceUpdate);
+                        if (unsaved.TryGetValue(pair.Key, out var original)) { EditorJsonUtility.FromJsonOverwrite(original.json, original.asset); EditorUtility.SetDirty(original.asset); }
                     }
                     catch (Exception cleanup) { result.Issues.Add(new ForgeAuthoringIssue("cleanup_failed", cleanup.Message, "Review this existing asset before retrying.")); }
                 }

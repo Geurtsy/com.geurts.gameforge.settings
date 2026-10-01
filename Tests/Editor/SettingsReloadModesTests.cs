@@ -13,11 +13,11 @@ namespace Geurts.GameForge.Settings.Tests
 {
     public sealed class SettingsReloadModesTests
     {
-        [UnityTest] public IEnumerator NormalReload() { foreach (var step in Run(EnterPlayModeOptions.None)) yield return step; }
-        [UnityTest] public IEnumerator DomainReloadDisabled() { foreach (var step in Run(EnterPlayModeOptions.DisableDomainReload)) yield return step; }
-        [UnityTest] public IEnumerator SceneReloadDisabled() { foreach (var step in Run(EnterPlayModeOptions.DisableSceneReload)) yield return step; }
-        [UnityTest] public IEnumerator BothReloadsDisabled() { foreach (var step in Run(EnterPlayModeOptions.DisableDomainReload | EnterPlayModeOptions.DisableSceneReload)) yield return step; }
-        private IEnumerable Run(EnterPlayModeOptions options)
+        [UnityTest] public IEnumerator NormalReload() => Run(EnterPlayModeOptions.None);
+        [UnityTest] public IEnumerator DomainReloadDisabled() => Run(EnterPlayModeOptions.DisableDomainReload);
+        [UnityTest] public IEnumerator SceneReloadDisabled() => Run(EnterPlayModeOptions.DisableSceneReload);
+        [UnityTest] public IEnumerator BothReloadsDisabled() => Run(EnterPlayModeOptions.DisableDomainReload | EnterPlayModeOptions.DisableSceneReload);
+        private IEnumerator Run(EnterPlayModeOptions options)
         {
             bool priorEnabled = EditorSettings.enterPlayModeOptionsEnabled; var priorOptions = EditorSettings.enterPlayModeOptions;
             var previousScenes = EditorSceneManager.GetSceneManagerSetup();
@@ -34,6 +34,7 @@ namespace Geurts.GameForge.Settings.Tests
                 var catalogue = Asset<SettingsCatalogue>("Resources/catalogue.asset"); catalogue.Configure(definition);
                 foreach (var asset in new UnityEngine.Object[] { source, definition, catalogue }) { EditorUtility.SetDirty(asset); AssetDatabase.SaveAssetIfDirty(asset); }
                 var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                source = AssetDatabase.LoadAssetAtPath<SettingsSetupTestConfiguration>(root + "/source.asset"); definition = AssetDatabase.LoadAssetAtPath<SettingDefinition>(root + "/value.asset");
                 var bootstrap = new GameObject("reload_bootstrap").AddComponent<ForgeBootstrap>();
                 using (var serialized = new SerializedObject(bootstrap)) { serialized.FindProperty("_loadOnStart").boolValue = false; serialized.ApplyModifiedPropertiesWithoutUndo(); }
                 var scope = new GameObject("reload_scope"); var consumer = scope.AddComponent<SettingsSetupTestConsumer>(); consumer.Configuration = source;
@@ -63,6 +64,19 @@ namespace Geurts.GameForge.Settings.Tests
             {
                 EditorSettings.enterPlayModeOptions = priorOptions; EditorSettings.enterPlayModeOptionsEnabled = priorEnabled;
                 if (!EditorApplication.isPlaying) { EditorSceneManager.RestoreSceneManagerSetup(previousScenes); if (AssetDatabase.IsValidFolder(root)) AssetDatabase.DeleteAsset(root); }
+            }
+        }
+        [UnityTearDown] public IEnumerator CleanupAfterFailure()
+        {
+            if (EditorApplication.isPlaying) yield return new ExitPlayMode();
+            for (int mode = 0; mode < 4; mode++)
+            {
+                string root = "Assets/_Project/Testing/Fixtures/settings_reload_" + mode;
+                if (AssetDatabase.IsValidFolder(root))
+                {
+                    if (SceneManager.GetActiveScene().path.StartsWith(root, StringComparison.Ordinal)) EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                    AssetDatabase.DeleteAsset(root);
+                }
             }
         }
     }
