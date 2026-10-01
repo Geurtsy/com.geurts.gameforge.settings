@@ -110,14 +110,15 @@ namespace Geurts.GameForge.Settings
             ValidateConfiguration();
             if (_target is Component component)
             {
-                if (!component.gameObject.scene.IsValid() || !component.gameObject.scene.isLoaded) throw new InvalidOperationException("The selected component is an asset or unloaded. Wire the actual scene/spawned instance.");
+                // Unity has not marked a scene loaded during its objects' Awake callbacks. Its valid explicit scope is sufficient here.
+                if (!component.gameObject.scene.IsValid() || component.gameObject.scene != gameObject.scene) throw new InvalidOperationException("The selected component is an asset or belongs to another scope. Wire the actual scene/spawned instance.");
                 _runtimeTarget = component;
             }
             else
             {
                 foreach (var consumer in _consumers)
                 {
-                    if (!consumer.Consumer.gameObject.scene.isLoaded) throw new InvalidOperationException("The selected consumer is not loaded.");
+                    if (!consumer.Consumer.gameObject.scene.IsValid() || consumer.Consumer.gameObject.scene != gameObject.scene) throw new InvalidOperationException("The selected consumer belongs to another runtime scope.");
                     var path = SettingsFieldPath.Resolve(consumer.Consumer.GetType(), consumer.Path, true);
                     if (!ReferenceEquals(path.ReadObject(consumer.Consumer), _target)) throw new InvalidOperationException("The consumer no longer reads the selected source. Review this connection.");
                     Lease(consumer.Consumer, consumer.Path);

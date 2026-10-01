@@ -23,15 +23,19 @@ public sealed class SettingsUxProbe : MonoBehaviour
         {
             if (!BrickHost.Current.TryGet<IForgeSettingsService>(out var service)) throw new InvalidOperationException("Settings service unavailable.");
             float deadline = Time.realtimeSinceStartup + 20;
-            while (service.Snapshot().Any(state => state.Effective == null) || service.Snapshot().Count < 2)
-            { if (Time.realtimeSinceStartup > deadline) throw new TimeoutException("Settings startup did not activate the connected fields."); await Task.Yield(); }
+            while (service.Snapshot().Any(state => state.Effective == null) || service.Snapshot().Count < 5)
+            { if (Time.realtimeSinceStartup > deadline) throw new TimeoutException("Settings startup did not activate the connected fields: " + string.Join("; ", service.Snapshot().Select(state => state.Definition.Id + ": " + state.Message)) + " / " + AssetConnection.Status + " / " + ComponentConnection.Status); await Task.Yield(); }
             Check(Consumer.RedirectedBeforeAwake, "consumer reference redirected before Awake");
             Check(Consumer.Configuration == AssetConnection.RuntimeTarget && Consumer.Configuration != Consumer.Authored, "game consumes owned runtime ScriptableObject");
             Check(Consumer.Authored.Speed == 4, "authored source remains unchanged after startup");
             Check(service.Stage("game.asset.speed", ForgeSettingValue.Float(12.5)) == null, "stage float");
             Check(service.Stage("game.component.count", ForgeSettingValue.Integer(19)) == null, "stage nested integer");
+            Check(service.Stage("game.asset.mode", ForgeSettingValue.String("Fast", true)) == null, "stage enum identity");
+            Check(service.Stage("game.asset.enabled", ForgeSettingValue.Boolean(false)) == null, "stage Boolean");
+            Check(service.Stage("game.asset.text", ForgeSettingValue.String("player text")) == null, "stage bounded string");
             await service.ApplyAsync();
             Check(Consumer.Speed == 12.5f && Consumer.Count == 19, "real consumer and nested struct reflect Apply");
+            Check(Consumer.Configuration.ModeName == "Fast" && !Consumer.Configuration.Enabled && Consumer.Configuration.Text == "player text", "enum, Boolean and string reflect Apply in the consumed copy");
             Check(Consumer.Authored.Speed == 4, "source remains unchanged after Apply");
             service.Stage("game.asset.speed", ForgeSettingValue.Float(20)); service.Cancel();
             Check(Consumer.Speed == 12.5f, "Cancel has no target effect");
