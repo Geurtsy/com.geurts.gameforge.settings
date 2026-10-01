@@ -46,7 +46,7 @@ namespace Geurts.GameForge.Settings.Tests
                     double deadline = Time.realtimeSinceStartupAsDouble + 12; IForgeSettingsService service = null;
                     while (Time.realtimeSinceStartupAsDouble < deadline)
                     { BrickHost.Current?.TryGet(out service); if (Activated(service, id)) break; yield return null; }
-                    Assert.That(Activated(service, id), Is.True, currentConnection.Status);
+                    Assert.That(Activated(service, id), Is.True, "id=" + id + "; pass=" + pass + "; " + currentConnection.Status + "; " + currentScope.GetComponent<SettingsProviderHost>().Status + "; states=" + (service == null ? "service absent" : string.Join(";", service.Snapshot().Select(state => state.Definition.Id + ": available=" + state.Available + ", effective=" + state.Effective))));
                     var authored = AssetDatabase.LoadAssetAtPath<SettingsSetupTestConfiguration>(root + "/source.asset");
                     Assert.That(currentConsumer.Configuration, Is.SameAs(currentConnection.RuntimeTarget)); Assert.That(currentConsumer.Configuration, Is.Not.SameAs(authored)); Assert.That(authored.Speed, Is.EqualTo(4));
                     var clone = currentConnection.RuntimeTarget; currentConnection.enabled = false; yield return null;
