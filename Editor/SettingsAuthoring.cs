@@ -73,8 +73,11 @@ namespace Geurts.GameForge.Settings.Editor
                             {
                                 if (consumer?.Consumer == null) { Issue("consumer_missing", "A selected consumer is missing.", "Select it again."); continue; }
                                 var reference = SettingsFieldPath.Resolve(consumer.Consumer.GetType(), consumer.Path, true);
-                                if (!reference.ValueType.IsInstanceOfType(draft.Target) || !ReferenceEquals(reference.ReadObject(consumer.Consumer), draft.Target))
-                                    Issue("consumer_source_mismatch", "The selected consumer does not reference this source.", "Choose its matching serialized reference field.", consumer.Consumer);
+                                var currentSource = reference.ReadObject(consumer.Consumer);
+                                if (!reference.ValueType.IsInstanceOfType(draft.Target)) Issue("consumer_type_mismatch", "The consumer reference has an incompatible type.", "Choose its matching serialized reference field.", consumer.Consumer);
+                                if (currentSource != null && !ReferenceEquals(currentSource, draft.Target) && !draft.ReplaceConsumerReferences)
+                                    Issue("consumer_source_mismatch", "The selected consumer currently references another source.", "Review Replace Selected Consumer References to change it explicitly.", consumer.Consumer);
+                                if (!ReferenceEquals(currentSource, draft.Target)) review.Changes.Add("Set authored consumer reference: " + consumer.Consumer.name + " → " + consumer.Path + " → " + draft.Target.name);
                                 if (draft.Scope == null || consumer.Consumer.gameObject.scene != draft.Scope.scene || EditorUtility.IsPersistent(consumer.Consumer))
                                     Issue("consumer_scope", "The consumer must belong to the selected scene or prefab-stage scope.", "Select its actual instance.", consumer.Consumer);
                                 review.Changes.Add("Redirect at runtime: " + consumer.Consumer.name + " → " + consumer.Path);
@@ -136,13 +139,13 @@ namespace Geurts.GameForge.Settings.Editor
             draft.Scope.scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<SettingsTargetConnection>(true)).ToArray() : Array.Empty<SettingsTargetConnection>();
         private static bool ConsumersMatch(SettingsTargetConnection connection, SettingsSetupDraft draft) => connection.ConsumersReadLive == draft.ConsumersReadLive &&
             connection.Consumers.Count == draft.Consumers.Length && connection.Consumers.All(existing => draft.Consumers.Any(consumer => consumer.Consumer == existing.Consumer && consumer.Path == existing.Path));
-        private static string Json(UnityEngine.Object value) => value == null ? "null" : JsonUtility.ToJson(value);
+        private static string Json(UnityEngine.Object value) => value == null ? "null" : value is MonoBehaviour || value is ScriptableObject ? JsonUtility.ToJson(value) : EditorJsonUtility.ToJson(value);
         private static string Identity(UnityEngine.Object value) => value == null ? "null" : GlobalObjectId.GetGlobalObjectIdSlow(value).ToString() + ":" + value.GetEntityId();
         private static string Fingerprint(SettingsSetupDraft draft)
         {
             var text = new StringBuilder(Json(draft.Definition));
             foreach (var value in new UnityEngine.Object[] { draft.ExistingDefinition, Existing(draft), draft.Scope, draft.Host, draft.Target, draft.Catalogue, draft.ExistingProvider }) text.Append('|').Append(Identity(value)).Append(Json(value));
-            text.Append('|').Append(draft.DefinitionPath).Append('|').Append(draft.CataloguePath).Append('|').Append(draft.MemberPath).Append('|').Append(draft.ConsumersReadLive).Append('|').Append(draft.ReplaceBinding);
+            text.Append('|').Append(draft.DefinitionPath).Append('|').Append(draft.CataloguePath).Append('|').Append(draft.MemberPath).Append('|').Append(draft.ConsumersReadLive).Append('|').Append(draft.ReplaceBinding).Append('|').Append(draft.ReplaceConsumerReferences);
             foreach (var consumer in draft.Consumers) text.Append('|').Append(Identity(consumer.Consumer)).Append(Json(consumer.Consumer)).Append(consumer.Path);
             foreach (var connection in SceneConnections(draft)) text.Append('|').Append(Identity(connection)).Append(Json(connection));
             return SettingsFileStore.Hash(Encoding.UTF8.GetBytes(text.ToString()));
@@ -173,6 +176,12 @@ namespace Geurts.GameForge.Settings.Editor
                 SettingsProviderSource source = draft.ExistingProvider;
                 if (draft.Definition.Adapter == SettingsTargetConnection.AdapterKey && source == null)
                 {
+                    foreach (var consumer in draft.Consumers)
+                    {
+                        var path = SettingsFieldPath.Resolve(consumer.Consumer.GetType(), consumer.Path, true);
+                        if (ReferenceEquals(path.ReadObject(consumer.Consumer), draft.Target)) continue;
+                        Undo.RecordObject(consumer.Consumer, "Connect consumer configuration"); path.WriteObject(consumer.Consumer, draft.Target); Record(consumer.Consumer); result.Changed.Add(consumer.Consumer);
+                    }
                     var connection = SceneConnections(draft).FirstOrDefault(item => item.Source == draft.Target && ConsumersMatch(item, draft) && (item.gameObject == draft.Scope || item.transform.parent == draft.Scope.transform));
                     if (connection == null && draft.ReplaceBinding) connection = SceneConnections(draft).FirstOrDefault(item => item.Bindings.Count == 1 && item.Bindings[0].Definition == definition && (item.gameObject == draft.Scope || item.transform.parent == draft.Scope.transform));
                     foreach (var prior in SceneConnections(draft).Where(item => item != connection && item.Bindings.Any(binding => binding.Definition == definition)))

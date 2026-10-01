@@ -22,6 +22,7 @@ namespace Geurts.GameForge.Settings.Editor
         public string MemberPath = "";
         public SettingsConsumerBinding[] Consumers = Array.Empty<SettingsConsumerBinding>();
         public bool ConsumersReadLive;
+        public bool ReplaceConsumerReferences;
         public bool ReplaceBinding;
         public bool IsDisposed => Definition == null;
         public SettingsSetupDraft(SettingDefinition existing = null)
