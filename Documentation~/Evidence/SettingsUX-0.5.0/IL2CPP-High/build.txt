@@ -1,0 +1,6 @@
+Succeeded
+Errors=0
+Warnings=3
+Unity=6000.6.3f1
+Backend=IL2CPP
+Stripping=High

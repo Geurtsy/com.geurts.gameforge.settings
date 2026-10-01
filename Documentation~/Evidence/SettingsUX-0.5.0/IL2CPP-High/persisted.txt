@@ -1,0 +1,27 @@
+PASS
+Unity=6000.6.3f1
+Data=C:/Users/david/AppData/LocalLow/GeurtsValidation/SettingsUXAcceptance_IL2CPP_011ce21734e34e85909f44a0b23005c9
+PASS consumer reference redirected before Awake
+PASS game consumes owned runtime ScriptableObject
+PASS authored source stays unchanged after startup
+PASS fresh process activates durable numeric values
+PASS fresh process activates durable enum Boolean and text
+PASS fresh process restores saved state without a pending draft
+PASS Panel Renderer uses its actual runtime panel
+PASS Panel Renderer retains authored menu button
+PASS Panel Renderer selected route opens the real menu instead of Settings Demo
+PASS Panel Renderer preserves unrelated persistent action callback exactly once
+PASS Panel Renderer selected catalogue determines runtime rows
+PASS Panel Renderer has Apply Cancel and Back
+PASS Panel Renderer preserves hidden-definition validation
+PASS Panel Renderer returns to the existing menu
+PASS Panel Renderer keeps Settings Demo separate
+PASS UI Document uses its actual runtime panel
+PASS UI Document retains authored menu button
+PASS UI Document selected route opens the real menu instead of Settings Demo
+PASS UI Document preserves unrelated persistent action callback exactly once
+PASS UI Document selected catalogue determines runtime rows
+PASS UI Document has Apply Cancel and Back
+PASS UI Document preserves hidden-definition validation
+PASS UI Document returns to the existing menu
+PASS UI Document keeps Settings Demo separate

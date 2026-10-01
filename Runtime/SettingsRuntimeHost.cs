@@ -28,7 +28,8 @@ namespace Geurts.GameForge.Settings
         public void Initialize(SettingsService service, SettingsOptions options, SettingsCatalogue[] catalogues)
         {
             _service = service; _options = options;
-            service.Declare(catalogues.SelectMany(catalogue => catalogue.Definitions).Distinct().Select(definition => definition.Describe()));
+            var known = new HashSet<string>(service.Snapshot().Select(state => state.Definition.Id));
+            service.Declare(catalogues.SelectMany(catalogue => catalogue.Definitions).Distinct().Select(definition => definition.Describe()).Where(definition => !known.Contains(definition.Id)));
             foreach (var rule in catalogues.SelectMany(catalogue => catalogue.Rules).Distinct()) _providers.Add(service.RegisterRule(rule.Compile()));
             foreach (var owner in catalogues.SelectMany(catalogue => catalogue.Definitions).Distinct().Select(definition => (definition, descriptor: definition.Describe())).GroupBy(item => item.descriptor.Owner))
             {

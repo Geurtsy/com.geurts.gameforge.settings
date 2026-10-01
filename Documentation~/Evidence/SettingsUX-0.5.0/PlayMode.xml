@@ -1,0 +1,448 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="42" result="Passed" total="42" passed="42" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-10-01 08:18:18Z" end-time="2026-10-01 08:18:20Z" duration="2.309222">
+  <test-suite type="TestSuite" id="1066" name="SettingsUXAcceptance_IL2CPP_ea2f879c58634c84a80d1d28ca606d1e" fullname="SettingsUXAcceptance_IL2CPP_ea2f879c58634c84a80d1d28ca606d1e" runstate="Runnable" testcasecount="42" result="Passed" start-time="2026-10-01 08:18:18Z" end-time="2026-10-01 08:18:20Z" duration="2.309222" total="42" passed="42" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1003" name="Geurts.GameForge.Settings.PlayMode.Tests.dll" fullname="C:/Users/david/Documents/GitHub/GeurtsGameForge/.local/SettingsUXImplementation/Validation/Project/Library/ScriptAssemblies/Geurts.GameForge.Settings.PlayMode.Tests.dll" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-10-01 08:18:18Z" end-time="2026-10-01 08:18:19Z" duration="1.082469" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="64800" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1004" name="Geurts" fullname="Geurts" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-10-01 08:18:18Z" end-time="2026-10-01 08:18:19Z" duration="1.081757" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1005" name="GameForge" fullname="Geurts.GameForge" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-10-01 08:18:18Z" end-time="2026-10-01 08:18:19Z" duration="1.081479" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1006" name="Settings" fullname="Geurts.GameForge.Settings" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-10-01 08:18:18Z" end-time="2026-10-01 08:18:19Z" duration="1.081264" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="1007" name="Tests" fullname="Geurts.GameForge.Settings.Tests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-10-01 08:18:18Z" end-time="2026-10-01 08:18:19Z" duration="1.081037" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1001" name="SettingsSafetyPlayModeTests" fullname="Geurts.GameForge.Settings.Tests.SettingsSafetyPlayModeTests" classname="Geurts.GameForge.Settings.Tests.SettingsSafetyPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-10-01 08:18:18Z" end-time="2026-10-01 08:18:19Z" duration="1.080040" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1002" name="ConfirmationTimeoutRestoresAtTimeScaleZero" fullname="Geurts.GameForge.Settings.Tests.SettingsSafetyPlayModeTests.ConfirmationTimeoutRestoresAtTimeScaleZero" methodname="ConfirmationTimeoutRestoresAtTimeScaleZero" classname="Geurts.GameForge.Settings.Tests.SettingsSafetyPlayModeTests" runstate="Runnable" seed="1569037000" result="Passed" start-time="2026-10-01 08:18:18Z" end-time="2026-10-01 08:18:19Z" duration="1.070313" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="1058" name="Geurts.GameForge.UserInterface.Tests.PlayMode.dll" fullname="C:/Users/david/Documents/GitHub/GeurtsGameForge/.local/SettingsUXImplementation/Validation/Project/Library/ScriptAssemblies/Geurts.GameForge.UserInterface.Tests.PlayMode.dll" runstate="Runnable" testcasecount="41" result="Passed" start-time="2026-10-01 08:18:19Z" end-time="2026-10-01 08:18:20Z" duration="1.217427" total="41" passed="41" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="64800" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1059" name="Geurts" fullname="Geurts" runstate="Runnable" testcasecount="41" result="Passed" start-time="2026-10-01 08:18:19Z" end-time="2026-10-01 08:18:20Z" duration="1.216877" total="41" passed="41" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1060" name="GameForge" fullname="Geurts.GameForge" runstate="Runnable" testcasecount="41" result="Passed" start-time="2026-10-01 08:18:19Z" end-time="2026-10-01 08:18:20Z" duration="1.216599" total="41" passed="41" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1061" name="UserInterface" fullname="Geurts.GameForge.UserInterface" runstate="Runnable" testcasecount="41" result="Passed" start-time="2026-10-01 08:18:19Z" end-time="2026-10-01 08:18:20Z" duration="1.216388" total="41" passed="41" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="1062" name="Tests" fullname="Geurts.GameForge.UserInterface.Tests" runstate="Runnable" testcasecount="41" result="Passed" start-time="2026-10-01 08:18:19Z" end-time="2026-10-01 08:18:20Z" duration="1.216125" total="41" passed="41" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1008" name="AppearanceFailurePlayModeTests" fullname="Geurts.GameForge.UserInterface.Tests.AppearanceFailurePlayModeTests" classname="Geurts.GameForge.UserInterface.Tests.AppearanceFailurePlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-10-01 08:18:19Z" end-time="2026-10-01 08:18:19Z" duration="0.398318" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1009" name="SaveFailureKeepsPreviousActiveChoiceAndDropdownValue" fullname="Geurts.GameForge.UserInterface.Tests.AppearanceFailurePlayModeTests.SaveFailureKeepsPreviousActiveChoiceAndDropdownValue" methodname="SaveFailureKeepsPreviousActiveChoiceAndDropdownValue" classname="Geurts.GameForge.UserInterface.Tests.AppearanceFailurePlayModeTests" runstate="Runnable" seed="398697761" result="Passed" start-time="2026-10-01 08:18:19Z" end-time="2026-10-01 08:18:19Z" duration="0.397659" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+Appearance save failed. Previous active choices are retained; check storage access and try again. Cannot create 'C:\Users\david\AppData\Local\Temp\ForgeUiAppearanceFailure-2cfdb1ce94434493b27df52e4137bcbe' because a file or directory with the same name already exists.
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1010" name="AuthoredControlsPlayModeTests" fullname="Geurts.GameForge.UserInterface.Tests.AuthoredControlsPlayModeTests" classname="Geurts.GameForge.UserInterface.Tests.AuthoredControlsPlayModeTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-10-01 08:18:19Z" end-time="2026-10-01 08:18:19Z" duration="0.113613" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1015" name="ClosedViewCannotSubmitOrReceiveChannelUpdates" fullname="Geurts.GameForge.UserInterface.Tests.AuthoredControlsPlayModeTests.ClosedViewCannotSubmitOrReceiveChannelUpdates" methodname="ClosedViewCannotSubmitOrReceiveChannelUpdates" classname="Geurts.GameForge.UserInterface.Tests.AuthoredControlsPlayModeTests" runstate="Runnable" seed="125146764" result="Passed" start-time="2026-10-01 08:18:19Z" end-time="2026-10-01 08:18:19Z" duration="0.049260" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+                <test-case id="1012" name="HydrationAndReopeningReadCurrentValuesWithoutSubmitting" fullname="Geurts.GameForge.UserInterface.Tests.AuthoredControlsPlayModeTests.HydrationAndReopeningReadCurrentValuesWithoutSubmitting" methodname="HydrationAndReopeningReadCurrentValuesWithoutSubmitting" classname="Geurts.GameForge.UserInterface.Tests.AuthoredControlsPlayModeTests" runstate="Runnable" seed="1235015332" result="Passed" start-time="2026-10-01 08:18:19Z" end-time="2026-10-01 08:18:19Z" duration="0.013589" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+                <test-case id="1011" name="MixedRowsKeepOrderAndHeadingsStayNoninteractive" fullname="Geurts.GameForge.UserInterface.Tests.AuthoredControlsPlayModeTests.MixedRowsKeepOrderAndHeadingsStayNoninteractive" methodname="MixedRowsKeepOrderAndHeadingsStayNoninteractive" classname="Geurts.GameForge.UserInterface.Tests.AuthoredControlsPlayModeTests" runstate="Runnable" seed="853309328" result="Passed" start-time="2026-10-01 08:18:19Z" end-time="2026-10-01 08:18:19Z" duration="0.018676" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+                <test-case id="1014" name="OutOfRangeExternalValueClampsDisplayWithoutChangingChannel" fullname="Geurts.GameForge.UserInterface.Tests.AuthoredControlsPlayModeTests.OutOfRangeExternalValueClampsDisplayWithoutChangingChannel" methodname="OutOfRangeExternalValueClampsDisplayWithoutChangingChannel" classname="Geurts.GameForge.UserInterface.Tests.AuthoredControlsPlayModeTests" runstate="Runnable" seed="2089717167" result="Passed" start-time="2026-10-01 08:18:19Z" end-time="2026-10-01 08:18:19Z" duration="0.011073" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+                <test-case id="1016" name="SceneListenersUseTypedUnityEventsWithoutDuplicateSubscriptions" fullname="Geurts.GameForge.UserInterface.Tests.AuthoredControlsPlayModeTests.SceneListenersUseTypedUnityEventsWithoutDuplicateSubscriptions" methodname="SceneListenersUseTypedUnityEventsWithoutDuplicateSubscriptions" classname="Geurts.GameForge.UserInterface.Tests.AuthoredControlsPlayModeTests" runstate="Runnable" seed="19228431" result="Passed" start-time="2026-10-01 08:18:19Z" end-time="2026-10-01 08:18:19Z" duration="0.008946" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+                <test-case id="1013" name="UserChangesSynchronizeOtherViewsAndDeliverTypedValuesOnce" fullname="Geurts.GameForge.UserInterface.Tests.AuthoredControlsPlayModeTests.UserChangesSynchronizeOtherViewsAndDeliverTypedValuesOnce" methodname="UserChangesSynchronizeOtherViewsAndDeliverTypedValuesOnce" classname="Geurts.GameForge.UserInterface.Tests.AuthoredControlsPlayModeTests" runstate="Runnable" seed="1355894321" result="Passed" start-time="2026-10-01 08:18:19Z" end-time="2026-10-01 08:18:19Z" duration="0.009240" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1017" name="CommonMenuActionPlayModeTests" fullname="Geurts.GameForge.UserInterface.Tests.CommonMenuActionPlayModeTests" classname="Geurts.GameForge.UserInterface.Tests.CommonMenuActionPlayModeTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-10-01 08:18:19Z" end-time="2026-10-01 08:18:19Z" duration="0.072755" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1018" name="ExistingSerializedButtonOperationsRetainTheirMeaning" fullname="Geurts.GameForge.UserInterface.Tests.CommonMenuActionPlayModeTests.ExistingSerializedButtonOperationsRetainTheirMeaning" methodname="ExistingSerializedButtonOperationsRetainTheirMeaning" classname="Geurts.GameForge.UserInterface.Tests.CommonMenuActionPlayModeTests" runstate="Runnable" seed="1455736786" result="Passed" start-time="2026-10-01 08:18:19Z" end-time="2026-10-01 08:18:19Z" duration="0.005517" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+                <test-case id="1022" name="QuitHookThatStopsItsOwnerDoesNotLeaveAnExitCallbackRunning" fullname="Geurts.GameForge.UserInterface.Tests.CommonMenuActionPlayModeTests.QuitHookThatStopsItsOwnerDoesNotLeaveAnExitCallbackRunning" methodname="QuitHookThatStopsItsOwnerDoesNotLeaveAnExitCallbackRunning" classname="Geurts.GameForge.UserInterface.Tests.CommonMenuActionPlayModeTests" runstate="Runnable" seed="771685495" result="Passed" start-time="2026-10-01 08:18:19Z" end-time="2026-10-01 08:18:19Z" duration="0.006932" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+                <test-case id="1021" name="QuitNeedsConfirmationAndRetiredBindingsCannotRequestExit" fullname="Geurts.GameForge.UserInterface.Tests.CommonMenuActionPlayModeTests.QuitNeedsConfirmationAndRetiredBindingsCannotRequestExit" methodname="QuitNeedsConfirmationAndRetiredBindingsCannotRequestExit" classname="Geurts.GameForge.UserInterface.Tests.CommonMenuActionPlayModeTests" runstate="Runnable" seed="46075676" result="Passed" start-time="2026-10-01 08:18:19Z" end-time="2026-10-01 08:18:19Z" duration="0.019508" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+                <test-case id="1020" name="ReturnToMainRequiresItsTargetAndReplacesTheWholeMenuStack" fullname="Geurts.GameForge.UserInterface.Tests.CommonMenuActionPlayModeTests.ReturnToMainRequiresItsTargetAndReplacesTheWholeMenuStack" methodname="ReturnToMainRequiresItsTargetAndReplacesTheWholeMenuStack" classname="Geurts.GameForge.UserInterface.Tests.CommonMenuActionPlayModeTests" runstate="Runnable" seed="1692462852" result="Passed" start-time="2026-10-01 08:18:19Z" end-time="2026-10-01 08:18:19Z" duration="0.011024" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+                <test-case id="1019" name="SettingsAppearanceAndResumeRetainUnderlyingCallerWhilePaused" fullname="Geurts.GameForge.UserInterface.Tests.CommonMenuActionPlayModeTests.SettingsAppearanceAndResumeRetainUnderlyingCallerWhilePaused" methodname="SettingsAppearanceAndResumeRetainUnderlyingCallerWhilePaused" classname="Geurts.GameForge.UserInterface.Tests.CommonMenuActionPlayModeTests" runstate="Runnable" seed="1049495833" result="Passed" start-time="2026-10-01 08:18:19Z" end-time="2026-10-01 08:18:19Z" duration="0.028288" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1023" name="DropdownResetPlayModeTests" fullname="Geurts.GameForge.UserInterface.Tests.DropdownResetPlayModeTests" classname="Geurts.GameForge.UserInterface.Tests.DropdownResetPlayModeTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-10-01 08:18:19Z" end-time="2026-10-01 08:18:20Z" duration="0.164789" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1027" name="ReleasedViewCannotSubmitDropdownChangesOrResetWhenReattached" fullname="Geurts.GameForge.UserInterface.Tests.DropdownResetPlayModeTests.ReleasedViewCannotSubmitDropdownChangesOrResetWhenReattached" methodname="ReleasedViewCannotSubmitDropdownChangesOrResetWhenReattached" classname="Geurts.GameForge.UserInterface.Tests.DropdownResetPlayModeTests" runstate="Runnable" seed="1737513834" result="Passed" start-time="2026-10-01 08:18:19Z" end-time="2026-10-01 08:18:20Z" duration="0.025811" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+                <test-case id="1024" name="ReorderedChildrenAndDropdownFocusFollowAuthoredConfiguration" fullname="Geurts.GameForge.UserInterface.Tests.DropdownResetPlayModeTests.ReorderedChildrenAndDropdownFocusFollowAuthoredConfiguration" methodname="ReorderedChildrenAndDropdownFocusFollowAuthoredConfiguration" classname="Geurts.GameForge.UserInterface.Tests.DropdownResetPlayModeTests" runstate="Runnable" seed="1337957558" result="Passed" start-time="2026-10-01 08:18:20Z" end-time="2026-10-01 08:18:20Z" duration="0.008740" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+                <test-case id="1025" name="ResetUsesCapturedLocalDefaultsAndLeavesOtherViewsChannelsAndHooksUntouched" fullname="Geurts.GameForge.UserInterface.Tests.DropdownResetPlayModeTests.ResetUsesCapturedLocalDefaultsAndLeavesOtherViewsChannelsAndHooksUntouched" methodname="ResetUsesCapturedLocalDefaultsAndLeavesOtherViewsChannelsAndHooksUntouched" classname="Geurts.GameForge.UserInterface.Tests.DropdownResetPlayModeTests" runstate="Runnable" seed="85637055" result="Passed" start-time="2026-10-01 08:18:20Z" end-time="2026-10-01 08:18:20Z" duration="0.026105" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+                <test-case id="1026" name="SharedDropdownHydrationAndUserChangesSynchronizeOnceWithoutChangingUnknownValues" fullname="Geurts.GameForge.UserInterface.Tests.DropdownResetPlayModeTests.SharedDropdownHydrationAndUserChangesSynchronizeOnceWithoutChangingUnknownValues" methodname="SharedDropdownHydrationAndUserChangesSynchronizeOnceWithoutChangingUnknownValues" classname="Geurts.GameForge.UserInterface.Tests.DropdownResetPlayModeTests" runstate="Runnable" seed="733943382" result="Passed" start-time="2026-10-01 08:18:20Z" end-time="2026-10-01 08:18:20Z" duration="0.007454" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+                <test-case id="1028" name="SharedThemeRefreshUpdatesTextRolesWithoutChangingLocalValuesOrFocus" fullname="Geurts.GameForge.UserInterface.Tests.DropdownResetPlayModeTests.SharedThemeRefreshUpdatesTextRolesWithoutChangingLocalValuesOrFocus" methodname="SharedThemeRefreshUpdatesTextRolesWithoutChangingLocalValuesOrFocus" classname="Geurts.GameForge.UserInterface.Tests.DropdownResetPlayModeTests" runstate="Runnable" seed="183327070" result="Passed" start-time="2026-10-01 08:18:20Z" end-time="2026-10-01 08:18:20Z" duration="0.095342" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1029" name="FontAppearancePlayModeTests" fullname="Geurts.GameForge.UserInterface.Tests.FontAppearancePlayModeTests" classname="Geurts.GameForge.UserInterface.Tests.FontAppearancePlayModeTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-10-01 08:18:20Z" end-time="2026-10-01 08:18:20Z" duration="0.112432" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1032" name="BodyChoiceDoesNotReplaceNullHeadingOrButtonDefaults" fullname="Geurts.GameForge.UserInterface.Tests.FontAppearancePlayModeTests.BodyChoiceDoesNotReplaceNullHeadingOrButtonDefaults" methodname="BodyChoiceDoesNotReplaceNullHeadingOrButtonDefaults" classname="Geurts.GameForge.UserInterface.Tests.FontAppearancePlayModeTests" runstate="Runnable" seed="1704333736" result="Passed" start-time="2026-10-01 08:18:20Z" end-time="2026-10-01 08:18:20Z" duration="0.026718" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+                <test-case id="1033" name="DefaultAndResetRestoreCurrentDeveloperFontDefinitions" fullname="Geurts.GameForge.UserInterface.Tests.FontAppearancePlayModeTests.DefaultAndResetRestoreCurrentDeveloperFontDefinitions" methodname="DefaultAndResetRestoreCurrentDeveloperFontDefinitions" classname="Geurts.GameForge.UserInterface.Tests.FontAppearancePlayModeTests" runstate="Runnable" seed="2091227311" result="Passed" start-time="2026-10-01 08:18:20Z" end-time="2026-10-01 08:18:20Z" duration="0.046099" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+                <test-case id="1030" name="FontChoicesOverrideInheritedDefinitionForEveryRole" fullname="Geurts.GameForge.UserInterface.Tests.FontAppearancePlayModeTests.FontChoicesOverrideInheritedDefinitionForEveryRole" methodname="FontChoicesOverrideInheritedDefinitionForEveryRole" classname="Geurts.GameForge.UserInterface.Tests.FontAppearancePlayModeTests" runstate="Runnable" seed="163972436" result="Passed" start-time="2026-10-01 08:18:20Z" end-time="2026-10-01 08:18:20Z" duration="0.018745" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+                <test-case id="1031" name="FontChoicesReachNestedNativeTextAndRespectRoleBoundaries" fullname="Geurts.GameForge.UserInterface.Tests.FontAppearancePlayModeTests.FontChoicesReachNestedNativeTextAndRespectRoleBoundaries" methodname="FontChoicesReachNestedNativeTextAndRespectRoleBoundaries" classname="Geurts.GameForge.UserInterface.Tests.FontAppearancePlayModeTests" runstate="Runnable" seed="1641823323" result="Passed" start-time="2026-10-01 08:18:20Z" end-time="2026-10-01 08:18:20Z" duration="0.019353" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1034" name="HostRefreshPlayModeTests" fullname="Geurts.GameForge.UserInterface.Tests.HostRefreshPlayModeTests" classname="Geurts.GameForge.UserInterface.Tests.HostRefreshPlayModeTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-10-01 08:18:20Z" end-time="2026-10-01 08:18:20Z" duration="0.067755" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1036" name="DeferredPanelHookupDoesNotTakeExistingSelectionOrSurviveRelease" fullname="Geurts.GameForge.UserInterface.Tests.HostRefreshPlayModeTests.DeferredPanelHookupDoesNotTakeExistingSelectionOrSurviveRelease" methodname="DeferredPanelHookupDoesNotTakeExistingSelectionOrSurviveRelease" classname="Geurts.GameForge.UserInterface.Tests.HostRefreshPlayModeTests" runstate="Runnable" seed="92289084" result="Passed" start-time="2026-10-01 08:18:20Z" end-time="2026-10-01 08:18:20Z" duration="0.025027" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+                <test-case id="1035" name="InitialFocusConnectsWhenNativePanelHandlerAppearsLater" fullname="Geurts.GameForge.UserInterface.Tests.HostRefreshPlayModeTests.InitialFocusConnectsWhenNativePanelHandlerAppearsLater" methodname="InitialFocusConnectsWhenNativePanelHandlerAppearsLater" classname="Geurts.GameForge.UserInterface.Tests.HostRefreshPlayModeTests" runstate="Runnable" seed="1191148624" result="Passed" start-time="2026-10-01 08:18:20Z" end-time="2026-10-01 08:18:20Z" duration="0.010088" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+                <test-case id="1038" name="RemovingPausedSourceBalancesItsOriginalCloseActionOnce" fullname="Geurts.GameForge.UserInterface.Tests.HostRefreshPlayModeTests.RemovingPausedSourceBalancesItsOriginalCloseActionOnce" methodname="RemovingPausedSourceBalancesItsOriginalCloseActionOnce" classname="Geurts.GameForge.UserInterface.Tests.HostRefreshPlayModeTests" runstate="Runnable" seed="1349394846" result="Passed" start-time="2026-10-01 08:18:20Z" end-time="2026-10-01 08:18:20Z" duration="0.012091" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+                <test-case id="1037" name="SourceRefreshPreservesHistoryPausePopupAndEmptyNavigation" fullname="Geurts.GameForge.UserInterface.Tests.HostRefreshPlayModeTests.SourceRefreshPreservesHistoryPausePopupAndEmptyNavigation" methodname="SourceRefreshPreservesHistoryPausePopupAndEmptyNavigation" classname="Geurts.GameForge.UserInterface.Tests.HostRefreshPlayModeTests" runstate="Runnable" seed="1250722002" result="Passed" start-time="2026-10-01 08:18:20Z" end-time="2026-10-01 08:18:20Z" duration="0.019428" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1039" name="NavigatorPlayModeTests" fullname="Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests" classname="Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-10-01 08:18:20Z" end-time="2026-10-01 08:18:20Z" duration="0.102610" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1047" name="DeferredFocusCallbackCanOpenAnotherPopupWithoutLosingItsFocusWork" fullname="Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests.DeferredFocusCallbackCanOpenAnotherPopupWithoutLosingItsFocusWork" methodname="DeferredFocusCallbackCanOpenAnotherPopupWithoutLosingItsFocusWork" classname="Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests" runstate="Runnable" seed="1190307693" result="Passed" start-time="2026-10-01 08:18:20Z" end-time="2026-10-01 08:18:20Z" duration="0.011547" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+                <test-case id="1046" name="DeferredFocusCallbackCanYieldToIndependentUi" fullname="Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests.DeferredFocusCallbackCanYieldToIndependentUi" methodname="DeferredFocusCallbackCanYieldToIndependentUi" classname="Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests" runstate="Runnable" seed="401213065" result="Passed" start-time="2026-10-01 08:18:20Z" end-time="2026-10-01 08:18:20Z" duration="0.010292" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+                <test-case id="1041" name="DisposingRestoresOutsideFocusAndReleasedBindingsCannotRun" fullname="Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests.DisposingRestoresOutsideFocusAndReleasedBindingsCannotRun" methodname="DisposingRestoresOutsideFocusAndReleasedBindingsCannotRun" classname="Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests" runstate="Runnable" seed="671973497" result="Passed" start-time="2026-10-01 08:18:20Z" end-time="2026-10-01 08:18:20Z" duration="0.007331" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+                <test-case id="1048" name="InitialFocusCallbackCanReturnToTheOriginalIndependentControl" fullname="Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests.InitialFocusCallbackCanReturnToTheOriginalIndependentControl" methodname="InitialFocusCallbackCanReturnToTheOriginalIndependentControl" classname="Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests" runstate="Runnable" seed="1188754849" result="Passed" start-time="2026-10-01 08:18:20Z" end-time="2026-10-01 08:18:20Z" duration="0.006932" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+                <test-case id="1045" name="InitialFocusRetryDoesNotReclaimOutsideFocusAfterAUserChoiceOrDisposal" fullname="Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests.InitialFocusRetryDoesNotReclaimOutsideFocusAfterAUserChoiceOrDisposal" methodname="InitialFocusRetryDoesNotReclaimOutsideFocusAfterAUserChoiceOrDisposal" classname="Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests" runstate="Runnable" seed="95497099" result="Passed" start-time="2026-10-01 08:18:20Z" end-time="2026-10-01 08:18:20Z" duration="0.008202" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+                <test-case id="1040" name="PausedPopupCyclesTabAndRestoresScreenFocusOnCancel" fullname="Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests.PausedPopupCyclesTabAndRestoresScreenFocusOnCancel" methodname="PausedPopupCyclesTabAndRestoresScreenFocusOnCancel" classname="Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests" runstate="Runnable" seed="137709404" result="Passed" start-time="2026-10-01 08:18:20Z" end-time="2026-10-01 08:18:20Z" duration="0.008699" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+                <test-case id="1044" name="PopupTabHonoursExplicitOrderAndSkipsUnavailableControls" fullname="Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests.PopupTabHonoursExplicitOrderAndSkipsUnavailableControls" methodname="PopupTabHonoursExplicitOrderAndSkipsUnavailableControls" classname="Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests" runstate="Runnable" seed="487787942" result="Passed" start-time="2026-10-01 08:18:20Z" end-time="2026-10-01 08:18:20Z" duration="0.007693" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+                <test-case id="1043" name="PopupTabTraversesCompositeSlidersAndKeepsNumericInputEditable" fullname="Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests.PopupTabTraversesCompositeSlidersAndKeepsNumericInputEditable" methodname="PopupTabTraversesCompositeSlidersAndKeepsNumericInputEditable" classname="Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests" runstate="Runnable" seed="1408835760" result="Passed" start-time="2026-10-01 08:18:20Z" end-time="2026-10-01 08:18:20Z" duration="0.034167" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+                <test-case id="1042" name="ToggleAndSliderBindingsStopIndependentlyWhenDisposed" fullname="Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests.ToggleAndSliderBindingsStopIndependentlyWhenDisposed" methodname="ToggleAndSliderBindingsStopIndependentlyWhenDisposed" classname="Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests" runstate="Runnable" seed="823247703" result="Passed" start-time="2026-10-01 08:18:20Z" end-time="2026-10-01 08:18:20Z" duration="0.005631" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1049" name="PanelRendererPlayModeTests" fullname="Geurts.GameForge.UserInterface.Tests.PanelRendererPlayModeTests" classname="Geurts.GameForge.UserInterface.Tests.PanelRendererPlayModeTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-10-01 08:18:20Z" end-time="2026-10-01 08:18:20Z" duration="0.058624" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1051" name="DisablingHostRemovesOwnedUiAndReloadSubscription" fullname="Geurts.GameForge.UserInterface.Tests.PanelRendererPlayModeTests.DisablingHostRemovesOwnedUiAndReloadSubscription" methodname="DisablingHostRemovesOwnedUiAndReloadSubscription" classname="Geurts.GameForge.UserInterface.Tests.PanelRendererPlayModeTests" runstate="Runnable" seed="1854945886" result="Passed" start-time="2026-10-01 08:18:20Z" end-time="2026-10-01 08:18:20Z" duration="0.035733" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+                <test-case id="1050" name="NativeReloadPreservesNavigationAndDoesNotRepeatPauseActions" fullname="Geurts.GameForge.UserInterface.Tests.PanelRendererPlayModeTests.NativeReloadPreservesNavigationAndDoesNotRepeatPauseActions" methodname="NativeReloadPreservesNavigationAndDoesNotRepeatPauseActions" classname="Geurts.GameForge.UserInterface.Tests.PanelRendererPlayModeTests" runstate="Runnable" seed="1149576508" result="Passed" start-time="2026-10-01 08:18:20Z" end-time="2026-10-01 08:18:20Z" duration="0.012781" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+                <test-case id="1052" name="RepeatedBindingDoesNotDuplicateCallbacksOrOwnedViews" fullname="Geurts.GameForge.UserInterface.Tests.PanelRendererPlayModeTests.RepeatedBindingDoesNotDuplicateCallbacksOrOwnedViews" methodname="RepeatedBindingDoesNotDuplicateCallbacksOrOwnedViews" classname="Geurts.GameForge.UserInterface.Tests.PanelRendererPlayModeTests" runstate="Runnable" seed="1869165829" result="Passed" start-time="2026-10-01 08:18:20Z" end-time="2026-10-01 08:18:20Z" duration="0.009077" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[No Theme Style Sheet set to PanelSettings , UI will not render properly
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1053" name="SettingsDemoPlayModeTests" fullname="Geurts.GameForge.UserInterface.Tests.SettingsDemoPlayModeTests" classname="Geurts.GameForge.UserInterface.Tests.SettingsDemoPlayModeTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-10-01 08:18:20Z" end-time="2026-10-01 08:18:20Z" duration="0.124137" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1056" name="DetachedDemoStopsCallbacksAndReattachmentKeepsOriginalDefaults" fullname="Geurts.GameForge.UserInterface.Tests.SettingsDemoPlayModeTests.DetachedDemoStopsCallbacksAndReattachmentKeepsOriginalDefaults" methodname="DetachedDemoStopsCallbacksAndReattachmentKeepsOriginalDefaults" classname="Geurts.GameForge.UserInterface.Tests.SettingsDemoPlayModeTests" runstate="Runnable" seed="395394355" result="Passed" start-time="2026-10-01 08:18:20Z" end-time="2026-10-01 08:18:20Z" duration="0.067357" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1054" name="EveryControlUpdatesVisibleLocalValuesOnly" fullname="Geurts.GameForge.UserInterface.Tests.SettingsDemoPlayModeTests.EveryControlUpdatesVisibleLocalValuesOnly" methodname="EveryControlUpdatesVisibleLocalValuesOnly" classname="Geurts.GameForge.UserInterface.Tests.SettingsDemoPlayModeTests" runstate="Runnable" seed="1236231360" result="Passed" start-time="2026-10-01 08:18:20Z" end-time="2026-10-01 08:18:20Z" duration="0.013042" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1055" name="ResetRestoresAuthoredDefaultsAndOnlyItsOwnDemo" fullname="Geurts.GameForge.UserInterface.Tests.SettingsDemoPlayModeTests.ResetRestoresAuthoredDefaultsAndOnlyItsOwnDemo" methodname="ResetRestoresAuthoredDefaultsAndOnlyItsOwnDemo" classname="Geurts.GameForge.UserInterface.Tests.SettingsDemoPlayModeTests" runstate="Runnable" seed="1425970165" result="Passed" start-time="2026-10-01 08:18:20Z" end-time="2026-10-01 08:18:20Z" duration="0.020088" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1057" name="SharedThemeRefreshPreservesEditedDemoValues" fullname="Geurts.GameForge.UserInterface.Tests.SettingsDemoPlayModeTests.SharedThemeRefreshPreservesEditedDemoValues" methodname="SharedThemeRefreshPreservesEditedDemoValues" classname="Geurts.GameForge.UserInterface.Tests.SettingsDemoPlayModeTests" runstate="Runnable" seed="533794767" result="Passed" start-time="2026-10-01 08:18:20Z" end-time="2026-10-01 08:18:20Z" duration="0.022617" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Saving results to: C:/Users/david/AppData/LocalLow/GeurtsValidation/SettingsUXAcceptance_IL2CPP_ea2f879c58634c84a80d1d28ca606d1e\TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

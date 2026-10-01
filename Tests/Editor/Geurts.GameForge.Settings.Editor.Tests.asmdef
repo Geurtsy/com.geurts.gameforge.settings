@@ -5,6 +5,7 @@
     "Geurts.GameForge.Settings",
     "Unity.InputSystem",
     "Geurts.GameForge.Settings.Editor",
+    "Geurts.GameForge.Settings.PlayMode.Tests",
     "Geurts.GameForge.God",
     "Geurts.GameForge.God.Editor"
   ],

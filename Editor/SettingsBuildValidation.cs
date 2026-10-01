@@ -25,6 +25,7 @@ namespace Geurts.GameForge.Settings.Editor
         public static string[] ValidateDefinitions()
         {
             var errors = new List<string>(); var ids = new Dictionary<string, string>(StringComparer.Ordinal);
+            var catalogues = AssetDatabase.FindAssets("t:SettingsCatalogue", new[] { "Assets" }).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<SettingsCatalogue>).Where(catalogue => catalogue != null).ToArray();
             var connectedScenes = new HashSet<SettingDefinition>();
             foreach (var scene in EditorBuildSettings.scenes.Where(scene => scene.enabled))
             {
@@ -38,23 +39,28 @@ namespace Geurts.GameForge.Settings.Editor
                 try { var definition = AssetDatabase.LoadAssetAtPath<SettingDefinition>(path).Describe(); if (ids.TryGetValue(definition.Id, out string prior)) errors.Add(path + ": duplicate ID also in " + prior); else ids.Add(definition.Id, path); }
                 catch (Exception error) { errors.Add(path + ": " + error.Message); }
             }
-            foreach (string guid in AssetDatabase.FindAssets("t:SettingsCatalogue", new[] { "Assets" }))
+            try
             {
-                string path = AssetDatabase.GUIDToAssetPath(guid);
+                using (var service = new SettingsService())
+                {
+                    foreach (var owner in catalogues.SelectMany(catalogue => catalogue.Definitions).Distinct().Select(definition => definition != null ? definition.Describe() : throw new InvalidOperationException("Remove null definition references.")).GroupBy(definition => definition.Owner))
+                        service.Register(new SettingsProvider(owner.Key, owner.Select(definition => new ForgeSettingRegistration(definition, new SettingsValueAdapter(() => definition.Default, _ => { })))));
+                    foreach (var rule in catalogues.SelectMany(catalogue => catalogue.Rules).Distinct()) { if (rule == null) throw new InvalidOperationException("Remove null rule references."); service.RegisterRule(rule.Compile()); }
+                    foreach (var conflict in service.Validate()) errors.Add("Runtime catalogues: " + conflict.Reason);
+                }
+            }
+            catch (Exception error) { errors.Add("Runtime catalogues: " + error.Message); }
+            foreach (var catalogue in catalogues)
+            {
+                string path = AssetDatabase.GetAssetPath(catalogue);
                 try
                 {
-                    var catalogue = AssetDatabase.LoadAssetAtPath<SettingsCatalogue>(path);
                     foreach (var group in catalogue.Definitions.Where(definition => definition != null && (definition.Adapter == "display.mode" || definition.Adapter == "display.resolution" || definition.Adapter == "display.windowSize" || definition.Adapter == "display.refreshRate" || definition.Adapter == "display.monitor")).GroupBy(definition => definition.Describe().Group))
                         _ = new SettingsDisplayGroup(group);
                     if (!path.Contains("/Resources/")) errors.Add(path + ": runtime catalogues must be included in a Resources directory.");
                     var connected = new HashSet<SettingDefinition>(connectedScenes);
                     if (catalogue.ProviderPrefab != null) CollectConnectedDefinitions(catalogue.ProviderPrefab, connected);
-                    using (var service = new SettingsService())
                     {
-                        foreach (var owner in catalogue.Definitions.Select(definition => definition != null ? definition.Describe() : throw new InvalidOperationException("Remove null definition references.")).GroupBy(definition => definition.Owner))
-                            service.Register(new SettingsProvider(owner.Key, owner.Select(definition => new ForgeSettingRegistration(definition, new SettingsValueAdapter(() => definition.Default, _ => { })))));
-                        foreach (var rule in catalogue.Rules) { if (rule == null) throw new InvalidOperationException("Remove null rule references."); service.RegisterRule(rule.Compile()); }
-                        foreach (var conflict in service.Validate()) errors.Add(path + ": " + conflict.Reason);
                         foreach (var definition in catalogue.Definitions)
                         {
                             var descriptor = definition.Describe(); string codec = SettingsAdapters.ExpectedCodec(definition.Adapter);

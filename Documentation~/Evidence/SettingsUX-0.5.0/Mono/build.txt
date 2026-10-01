@@ -1,0 +1,6 @@
+Succeeded
+Errors=0
+Warnings=12
+Unity=6000.6.3f1
+Backend=Mono2x
+Stripping=Disabled

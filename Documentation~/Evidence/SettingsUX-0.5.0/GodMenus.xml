@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="6" result="Passed" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-10-01 08:13:11Z" end-time="2026-10-01 08:13:13Z" duration="2.560109">
+  <test-suite type="TestSuite" id="1000" name="SettingsUXAcceptance_Mono2x_607334d9636741fb84b156497169bd20" fullname="SettingsUXAcceptance_Mono2x_607334d9636741fb84b156497169bd20" runstate="Runnable" testcasecount="493" result="Passed" start-time="2026-10-01 08:13:11Z" end-time="2026-10-01 08:13:13Z" duration="2.560109" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1599" name="Geurts.GameForge.God.Editor.Tests.dll" fullname="C:/Users/david/Documents/GitHub/GeurtsGameForge/.local/SettingsUXImplementation/Validation/GodOnly/Library/ScriptAssemblies/Geurts.GameForge.God.Editor.Tests.dll" runstate="Runnable" testcasecount="493" result="Passed" start-time="2026-10-01 08:13:11Z" end-time="2026-10-01 08:13:13Z" duration="2.550485" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="22340" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1600" name="Geurts" fullname="Geurts" runstate="Runnable" testcasecount="493" result="Passed" start-time="2026-10-01 08:13:11Z" end-time="2026-10-01 08:13:13Z" duration="2.545757" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1601" name="GameForge" fullname="Geurts.GameForge" runstate="Runnable" testcasecount="493" result="Passed" start-time="2026-10-01 08:13:11Z" end-time="2026-10-01 08:13:13Z" duration="2.537962" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1602" name="God" fullname="Geurts.GameForge.God" runstate="Runnable" testcasecount="493" result="Passed" start-time="2026-10-01 08:13:11Z" end-time="2026-10-01 08:13:13Z" duration="2.535765" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="1603" name="Editor" fullname="Geurts.GameForge.God.Editor" runstate="Runnable" testcasecount="137" result="Passed" start-time="2026-10-01 08:13:11Z" end-time="2026-10-01 08:13:12Z" duration="1.166663" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestSuite" id="1604" name="Commandments" fullname="Geurts.GameForge.God.Editor.Commandments" runstate="Runnable" testcasecount="137" result="Passed" start-time="2026-10-01 08:13:11Z" end-time="2026-10-01 08:13:12Z" duration="1.164555" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-suite type="TestSuite" id="1605" name="Tests" fullname="Geurts.GameForge.God.Editor.Commandments.Tests" runstate="Runnable" testcasecount="137" result="Passed" start-time="2026-10-01 08:13:11Z" end-time="2026-10-01 08:13:12Z" duration="1.162310" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-suite type="TestFixture" id="1029" name="CommandmentsViewTests" fullname="Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsViewTests" classname="Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsViewTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-10-01 08:13:11Z" end-time="2026-10-01 08:13:12Z" duration="1.157648" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                    <properties />
+                    <test-case id="1030" name="EmbeddedViewRetainsVersionsAndActionsAtNormalAndNarrowWidthsAndOpensOffline" fullname="Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsViewTests.EmbeddedViewRetainsVersionsAndActionsAtNormalAndNarrowWidthsAndOpensOffline" methodname="EmbeddedViewRetainsVersionsAndActionsAtNormalAndNarrowWidthsAndOpensOffline" classname="Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsViewTests" runstate="Runnable" seed="1473645432" result="Passed" start-time="2026-10-01 08:13:11Z" end-time="2026-10-01 08:13:12Z" duration="1.145934" asserts="0">
+                      <properties>
+                        <property name="_JOINTYPE" value="UnityCombinatorial" />
+                        <property name="retryIteration" value="0" />
+                        <property name="repeatIteration" value="0" />
+                      </properties>
+                    </test-case>
+                  </test-suite>
+                </test-suite>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1606" name="Tests" fullname="Geurts.GameForge.God.Tests" runstate="Runnable" testcasecount="356" result="Passed" start-time="2026-10-01 08:13:12Z" end-time="2026-10-01 08:13:13Z" duration="1.365551" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1220" name="BrickPanelTests" fullname="Geurts.GameForge.God.Tests.BrickPanelTests" classname="Geurts.GameForge.God.Tests.BrickPanelTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-10-01 08:13:12Z" end-time="2026-10-01 08:13:13Z" duration="1.047167" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1223" name="InstalledPrimaryWindowsRenderInsideGodIncludingOdin" fullname="Geurts.GameForge.God.Tests.BrickPanelTests.InstalledPrimaryWindowsRenderInsideGodIncludingOdin" methodname="InstalledPrimaryWindowsRenderInsideGodIncludingOdin" classname="Geurts.GameForge.God.Tests.BrickPanelTests" runstate="Runnable" seed="541523540" result="Passed" start-time="2026-10-01 08:13:12Z" end-time="2026-10-01 08:13:12Z" duration="0.529265" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1224" name="LeavingDocumentationCancelsItsPendingNestedNavigation" fullname="Geurts.GameForge.God.Tests.BrickPanelTests.LeavingDocumentationCancelsItsPendingNestedNavigation" methodname="LeavingDocumentationCancelsItsPendingNestedNavigation" classname="Geurts.GameForge.God.Tests.BrickPanelTests" runstate="Runnable" seed="425634407" result="Passed" start-time="2026-10-01 08:13:12Z" end-time="2026-10-01 08:13:13Z" duration="0.231067" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1222" name="PanelHasPinnedBackAndHidesUpdatesWithoutClosingAStandaloneWindow" fullname="Geurts.GameForge.God.Tests.BrickPanelTests.PanelHasPinnedBackAndHidesUpdatesWithoutClosingAStandaloneWindow" methodname="PanelHasPinnedBackAndHidesUpdatesWithoutClosingAStandaloneWindow" classname="Geurts.GameForge.God.Tests.BrickPanelTests" runstate="Runnable" seed="1982257995" result="Passed" start-time="2026-10-01 08:13:13Z" end-time="2026-10-01 08:13:13Z" duration="0.280574" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1221" name="ResolvingPanelTypeDoesNotInvokeTheOpenerAndRechecksInstallation" fullname="Geurts.GameForge.God.Tests.BrickPanelTests.ResolvingPanelTypeDoesNotInvokeTheOpenerAndRechecksInstallation" methodname="ResolvingPanelTypeDoesNotInvokeTheOpenerAndRechecksInstallation" classname="Geurts.GameForge.God.Tests.BrickPanelTests" runstate="Runnable" seed="358655686" result="Passed" start-time="2026-10-01 08:13:13Z" end-time="2026-10-01 08:13:13Z" duration="0.003691" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1443" name="InstalledBrickMenusWindowTests" fullname="Geurts.GameForge.God.Tests.InstalledBrickMenusWindowTests" classname="Geurts.GameForge.God.Tests.InstalledBrickMenusWindowTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-10-01 08:13:13Z" end-time="2026-10-01 08:13:13Z" duration="0.294542" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1444" name="OnlyInstalledMenusAreVisibleAndOpenAfterGui" fullname="Geurts.GameForge.God.Tests.InstalledBrickMenusWindowTests.OnlyInstalledMenusAreVisibleAndOpenAfterGui" methodname="OnlyInstalledMenusAreVisibleAndOpenAfterGui" classname="Geurts.GameForge.God.Tests.InstalledBrickMenusWindowTests" runstate="Runnable" seed="1119984624" result="Passed" start-time="2026-10-01 08:13:13Z" end-time="2026-10-01 08:13:13Z" duration="0.293056" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Saving results to: C:/Users/david/AppData/LocalLow/GeurtsValidation/SettingsUXAcceptance_Mono2x_607334d9636741fb84b156497169bd20\TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

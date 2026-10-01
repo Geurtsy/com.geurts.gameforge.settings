@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0 - 2026-10-01 (Preview)
+
+- Replace the initial setup page with Your Settings, Connections and Auto Settings Menu, concise steps, typed drafts and collapsed advanced controls.
+- Add reviewed no-code serialized-field connections, explicit consumers and one owned runtime configuration copy per source/scope, preserving authored defaults and replacement owners.
+- Share metadata discovery, connection checks, reviewed commit, Undo, idempotence, stale-input checks and scoped failure cleanup between the panel and public APIs.
+- Reuse the real UI renderer with selected catalogue rows and one shared draft; provide isolated synchronized inline/pop-out previews through an optional UI-owned bridge.
+- Preserve required-provider and global dependency validation, include provider prefabs explicitly, and preserve selected field/enum metadata for stripped IL2CPP builds.
+- Require God 0.30.0. UI Foundations 0.11.0 remains optional. Native visual, focus, scaling and physical-input acceptance remains unverified; consumers update manually.
+
 ## 0.4.3 - 2026-10-01
 
 - Align current package guide version and supported immutable installation example with the coordinated Commandments release. No behavior, API or Unity GUID changes.

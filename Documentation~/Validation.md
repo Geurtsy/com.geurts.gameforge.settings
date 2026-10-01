@@ -1,3 +1,7 @@
+# Current validation — 0.5.0 (Preview)
+
+See [Settings UX 0.5.0 validation](SettingsUXValidation.md) for the current sources, automated evidence and native acceptance boundary. The records below are historical and are not claims about 0.5.0.
+
 # Validation - 0.2.1
 
 All checks ran in isolated background Unity 6000.3.24f1 processes. God 0.20.0 is the only mandatory Geurts dependency. Every installed Geurts package was resolved from Git; the main Settings/UI fixture excludes Audio, while the separate combined fixture supplies Audio 0.3.0 and FMOD Unity 2.03.14. Licensed Odin 4.0.2.4 and Quantum Console 2.6.7 remain private fixture prerequisites.

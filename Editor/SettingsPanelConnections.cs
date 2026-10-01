@@ -1,0 +1,163 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Geurts.GameForge.God;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Geurts.GameForge.Settings.Editor
+{
+    public sealed partial class SettingsPanelView
+    {
+        private string _targetKind = "ScriptableObject";
+        private void BuildConnections()
+        {
+            var area = _areas[1]; area.Clear(); var card = Card(area); card.Add(Text("Connections", "forge-eyebrow"));
+            if (_draft == null) { card.Add(Text("Create or select a setting in Your Settings first.")); card.Add(new Button(() => ShowArea(0)) { text = "Your Settings" }); return; }
+            var draft = _draft;
+            var eligibility = Text(SetupEligibility()?.ToString() ?? "Settings authoring is available.", "forge-secondary"); eligibility.name = "setup_eligibility"; card.Add(eligibility);
+            card.Add(Text("2. Choose what this setting controls. Select a provider scope so setup can create and register the connection for you."));
+            if (SettingsAdapters.Create(draft.Definition.Adapter) != null && draft.ExistingProvider == null) card.Add(Text("This built-in setting already has its engine effect. Choose its runtime catalogue, then review setup."));
+            else
+            {
+                if (draft.Target is Component) _targetKind = "Component"; else if (draft.Target is ScriptableObject) _targetKind = "ScriptableObject"; else if (draft.ExistingProvider != null) _targetKind = "Existing Provider";
+                var kinds = new List<string> { "ScriptableObject", "Component", "Existing Provider" }; var kind = new DropdownField("Connect Target", kinds, kinds.IndexOf(_targetKind)) { name = "target_kind" }; card.Add(kind);
+                kind.RegisterValueChangedCallback(change => { _targetKind = change.newValue; draft.Target = null; draft.ExistingProvider = null; draft.Consumers = Array.Empty<SettingsConsumerBinding>(); Changed(); BuildConnections(); });
+                ObjectField(card, "Provider scope", typeof(GameObject), draft.Scope, value => { draft.Scope = value as GameObject; draft.Host = draft.Scope != null ? draft.Scope.GetComponent<SettingsProviderHost>() : null; Changed(); }, true, "provider_scope");
+                ObjectField(card, "Existing provider host (optional)", typeof(SettingsProviderHost), draft.Host, value => { draft.Host = value as SettingsProviderHost; Changed(); }, true, "provider_host");
+                card.Add(Text("Use a scene object, or open a provider prefab in Prefab Mode and select an object inside it. Reuse the host already registering this settings owner.", "forge-secondary"));
+                if (_targetKind == "Existing Provider") BuildProvider(card);
+                else
+                {
+                    ObjectField(card, "Target", _targetKind == "Component" ? typeof(Component) : typeof(ScriptableObject), draft.Target, value => { draft.Target = value; draft.MemberPath = ""; Changed(); BuildConnections(); }, _targetKind == "Component", "binding_target");
+                    if (draft.Target != null) BuildMembers(card);
+                    if (_targetKind == "ScriptableObject") BuildConsumers(card);
+                }
+                var replace = new Toggle("Replace Selected Binding") { value = draft.ReplaceBinding }; replace.RegisterValueChangedCallback(change => { draft.ReplaceBinding = change.newValue; Changed(); }); card.Add(replace);
+            }
+            CatalogueFields(card);
+            card.Add(new Button(ReviewSetup) { text = "Review setup", name = "review_setup" });
+            card.Add(new Button(CheckConnection) { text = "Check Connection", name = "check_connection" });
+            _reviewRoot = Card(area); _reviewRoot.name = "setup_review";
+            if (_review != null) DrawReview();
+        }
+        private void BuildMembers(VisualElement parent)
+        {
+            var members = SettingsMemberDiscovery.Discover(_draft.Target.GetType()); var supported = members.Where(member => member.Supported).ToArray();
+            if (supported.Length == 0) parent.Add(Text("No supported serialized fields were found. Use an existing owner provider for properties or custom behavior."));
+            else
+            {
+                var names = new[] { "Choose a field" }.Concat(supported.Select(member => member.Path + " · " + member.ValueType.Name)).ToList();
+                int selected = Array.FindIndex(supported, member => member.Path == _draft.MemberPath) + 1;
+                var field = new DropdownField("Field", names, selected) { name = "binding_field" }; parent.Add(field);
+                field.RegisterValueChangedCallback(change =>
+                {
+                    int index = names.IndexOf(change.newValue) - 1; _draft.MemberPath = index >= 0 ? supported[index].Path : "";
+                    if (index >= 0 && _draft.ExistingDefinition == null)
+                    {
+                        var path = SettingsFieldPath.Resolve(_draft.Target.GetType(), _draft.MemberPath);
+                        var type = _draft.Definition.Describe().Default.Type;
+                        if (type != path.SettingType || path.ValueType.IsEnum) ChangeType(path.SettingType, path.Choices);
+                    }
+                    Changed(); BuildConnections();
+                });
+                if (!string.IsNullOrEmpty(_draft.MemberPath))
+                {
+                    try { var metadata = _draft.Definition.Describe(); parent.Add(Text(metadata.Label + " → " + _draft.Target.name + " → " + _draft.MemberPath + "\n" + metadata.Default.Type + " · Authored Default " + metadata.Default.Text + " · " + metadata.Timing)); }
+                    catch (Exception error) { parent.Add(Text(error.Message)); }
+                    parent.Add(new Button(() => ReviewTargetValue(parent)) { text = "Review target value as Authored Default" });
+                }
+            }
+            var unsupported = new Foldout { text = "Unsupported members and reasons", value = false }; parent.Add(unsupported);
+            foreach (var member in members.Where(member => !member.Supported)) unsupported.Add(Text(member.Path + ": " + member.Issue.Message));
+        }
+        private void ReviewTargetValue(VisualElement parent)
+        {
+            try
+            {
+                var adopted = SettingsMemberDiscovery.ReviewValue(_draft.Target, _draft.MemberPath);
+                var review = Card(parent); review.Add(Text("Target value: " + adopted.Value.Text + ". Use this only if it should become the Authored Default."));
+                review.Add(new Button(() =>
+                {
+                    try
+                    {
+                        var current = SettingsMemberDiscovery.ReviewValue(adopted.Target, adopted.Path);
+                        if (_draft.Target != adopted.Target || _draft.MemberPath != adopted.Path || !current.Value.Equals(adopted.Value)) throw new InvalidOperationException("The reviewed target changed. Read it again before adopting.");
+                        _draft.Definition.AdoptDefault(adopted.Value); Changed(); BuildDefinitions(); BuildConnections(); Status("The draft now uses the reviewed value. Save setup explicitly to change the authored asset.");
+                    }
+                    catch (Exception error) { Status(error.Message); }
+                }) { text = "Use reviewed value" });
+            }
+            catch (Exception error) { Status("Could not read the selected field: " + error.Message); }
+        }
+        private void BuildConsumers(VisualElement parent)
+        {
+            parent.Add(Text("Select each component that reads this configuration, then its reference field. Runtime values use a shared copy; the source asset stays unchanged."));
+            for (int i = 0; i < _draft.Consumers.Length; i++)
+            {
+                int index = i; var consumer = _draft.Consumers[i]; var row = Card(parent);
+                ObjectField(row, "Consumer", typeof(Component), consumer.Consumer, value => { _draft.Consumers[index] = new SettingsConsumerBinding(value as Component, ""); Changed(); BuildConnections(); }, true, "consumer_" + i);
+                if (consumer.Consumer != null)
+                {
+                    var members = SettingsMemberDiscovery.Discover(consumer.Consumer.GetType(), true).Where(member => member.Supported && (_draft.Target == null || member.ValueType.IsInstanceOfType(_draft.Target))).ToArray();
+                    var choices = new[] { "Choose reference field" }.Concat(members.Select(member => member.Path)).ToList(); int current = choices.IndexOf(consumer.Path);
+                    var path = new DropdownField("Configuration reference", choices, Math.Max(0, current)); row.Add(path);
+                    path.RegisterValueChangedCallback(change => { _draft.Consumers[index] = new SettingsConsumerBinding(consumer.Consumer, choices.IndexOf(change.newValue) == 0 ? "" : change.newValue); Changed(); });
+                }
+                row.Add(new Button(() => { _draft.Consumers = _draft.Consumers.Where((_, position) => position != index).ToArray(); Changed(); BuildConnections(); }) { text = "Remove consumer" });
+            }
+            parent.Add(new Button(() => { _draft.Consumers = _draft.Consumers.Concat(new[] { new SettingsConsumerBinding(null, "") }).ToArray(); Changed(); BuildConnections(); }) { text = "Add consumer", name = "add_consumer" });
+            var live = new Toggle("These consumers read the reference live") { value = _draft.ConsumersReadLive, name = "live_consumers" }; live.RegisterValueChangedCallback(change => { _draft.ConsumersReadLive = change.newValue; Changed(); }); parent.Add(live);
+            parent.Add(Text("Consumers that cache values, initialize before this connection, or load the asset separately need an owner-specific adapter. A copy alone does not connect those behaviors.", "forge-secondary"));
+            var replace = new Toggle("Replace Selected Consumer References") { value = _draft.ReplaceConsumerReferences }; replace.RegisterValueChangedCallback(change => { _draft.ReplaceConsumerReferences = change.newValue; Changed(); }); parent.Add(replace);
+        }
+        private void BuildProvider(VisualElement parent)
+        {
+            ObjectField(parent, "Existing provider", typeof(SettingsProviderSource), _draft.ExistingProvider, value => { _draft.ExistingProvider = value as SettingsProviderSource; Changed(); BuildConnections(); }, true, "existing_provider");
+            if (_draft.ExistingProvider == null) return;
+            try
+            {
+                var provider = _draft.ExistingProvider.CreateProvider();
+                try
+                {
+                    foreach (var registration in provider.Settings)
+                    {
+                        var metadata = registration.Definition; parent.Add(Text(metadata.Label + " · " + metadata.Owner + " · " + metadata.Timing));
+                        var definition = AssetDatabase.FindAssets("t:SettingDefinition", new[] { "Assets" }).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<SettingDefinition>).FirstOrDefault(item => item != null && item.Id == metadata.Id);
+                        if (definition != null) parent.Add(new Button(() =>
+                        {
+                            var source = _draft.ExistingProvider; var scope = _draft.Scope; var host = _draft.Host;
+                            BeginDraft(definition); _draft.ExistingProvider = source; _draft.Scope = scope; _draft.Host = host; _targetKind = "Existing Provider"; _draft.Target = null; BuildConnections(); ShowArea(1);
+                        }) { text = "Use " + metadata.Label });
+                        else parent.Add(Text("This provider has no selectable saved definition for this identity. Its owner must expose an authored definition before the no-code setup can include it."));
+                    }
+                }
+                finally { (provider as IDisposable)?.Dispose(); }
+            }
+            catch (Exception error) { parent.Add(Text("Provider metadata unavailable: " + error.Message)); }
+        }
+        public void ReviewSetup() { if (_draft == null) return; _review = SettingsAuthoring.Review(_draft); DrawReview(); }
+        private void DrawReview()
+        {
+            if (_reviewRoot == null) return; _reviewRoot.Clear(); _reviewRoot.Add(Text("3. Review, then create and connect.", "forge-eyebrow"));
+            foreach (string change in _review.Changes) _reviewRoot.Add(Text(change));
+            foreach (var issue in _review.Issues) _reviewRoot.Add(Text(issue.Severity + ": " + issue.Message + " " + issue.Action));
+            var details = new Foldout { text = "Technical details", value = false }; _reviewRoot.Add(details); string report = string.Join("\n", _review.Issues.Select(issue => issue.Code + ": " + issue));
+            details.Add(Text(report)); details.Add(new Button(() => EditorGUIUtility.systemCopyBuffer = report) { text = "Copy details" });
+            var commit = new Button(CommitSetup) { text = _draft.ExistingDefinition != null ? "Save Changes and Connect" : "Create and Connect", name = "create_and_connect" }; commit.SetEnabled(_review.CanCommit); _reviewRoot.Add(commit);
+        }
+        public void CommitSetup()
+        {
+            var result = SettingsAuthoring.Commit(_draft, _review);
+            if (!result.Succeeded) { Status(string.Join("\n", result.Issues.Select(issue => issue.ToString()))); ReviewSetup(); return; }
+            _menuRequest.Catalogue = _draft.Catalogue; _areas[2].Q<UnityEditor.UIElements.ObjectField>("menu_catalogue")?.SetValueWithoutNotify(_draft.Catalogue); Changed(); BuildDefinitions(); BuildConnections();
+            Status("Setup saved. Save your edited scene or prefab when ready. Next: configure Auto Settings Menu, preview it, then Connect to My Menu.");
+        }
+        private void CheckConnection()
+        {
+            Status(string.Join("\n", SettingsConnectionStatus.Inspect(_draft)));
+        }
+    }
+}
