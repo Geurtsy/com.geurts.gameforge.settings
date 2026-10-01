@@ -11,10 +11,10 @@ GeurtsSettingsCodexPlan folder in this workspace.
 
 First locate the selected Unity project and the standalone Settings package
 source. Preserve uncommitted changes. Read existing applicable agent instructions,
-then GeurtsGameForgeDocumentation/AI_READ_FIRST.md and its manifest-selected
+then GeurtsGameForgeCommandments/AI_READ_FIRST.md and its manifest-selected
 techniques from one active documentation snapshot in ForgeDevelopment mode.
 For a source-only workspace, use one explicitly selected authoritative
-GeurtsGameForge_Documentation checkout, not mixed files from different commits.
+GeurtsGameForge_Commandments checkout, not mixed files from different commits.
 Do not update the documentation snapshot or replace agent routes automatically.
 
 Read this folder's README, Decisions and Scope, Repository Alignment, and the

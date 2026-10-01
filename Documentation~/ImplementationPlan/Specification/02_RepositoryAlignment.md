@@ -6,7 +6,7 @@ The following are source-research facts, not a claim about the user's currently 
 
 | Surface | Observed baseline | Consequence |
 |---|---|---|
-| Authoritative documentation | `Geurtsy/GeurtsGameForge_Documentation`, 0.24.1 | Entry is `AI_READ_FIRST.md`, then manifest-selected techniques. |
+| Authoritative documentation | `Geurtsy/GeurtsGameForge_Commandments`, 0.24.1 | Entry is `AI_READ_FIRST.md`, then manifest-selected techniques. |
 | God | 0.15.0, commit `427bec2159a171cf811fa12792b7275f44f04b79` | Only required Geurts brick; owns shared lifecycle, capabilities, JSON configuration, logging contracts and Editor theme. |
 | Settings | 0.1.0, commit `49e2dd0b66abfab63d20ca2b2c74cf049b0b76d6` | Existing standalone starter, menu and lifecycle. Extend it; runtime settings functionality is not yet implemented. |
 | UI Foundations | 0.7.0, commit `8721309eb5c305ab55bc0ec8f9eebd504294fbe9` | Existing ordered controls, drafts, values, listeners, navigation and dialogs. Native input/visual acceptance remains pending. |
@@ -43,7 +43,7 @@ Use the actual God lifecycle and capability APIs, including the documented `Prov
 | Authored definitions/defaults | Project-owned Settings ScriptableObjects | Edit through Unity/Odin; no runtime preference writes into source assets. |
 | Player game options and presets | Settings XML below `Application.persistentDataPath/GeurtsGameForge/GameSettings/` | Device-local feature-specific data required by this user; not generic package lifecycle data. |
 
-The generic Brick Contract excludes migration/backup/recovery frameworks from package operations. This plan's explicitly requested migration and recovery are limited to player-option XML. They do not retrofit backups into God package removal, source update, or Documentation Companion replacement. Likewise, preserve God removal rules for its exact per-brick JSON; do not use removal to erase every player's external game options. [S04](13_SourcesAndProvenance.md)
+The generic Brick Contract excludes migration/backup/recovery frameworks from package operations. This plan's explicitly requested migration and recovery are limited to player-option XML. They do not retrofit backups into God package removal, source update, or Commandments Companion replacement. Likewise, preserve God removal rules for its exact per-brick JSON; do not use removal to erase every player's external game options. [S04](13_SourcesAndProvenance.md)
 
 ## Preserve current UI behaviour
 

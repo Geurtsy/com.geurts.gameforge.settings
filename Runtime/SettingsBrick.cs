@@ -1,4 +1,4 @@
-// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using Geurts.GameForge.God;
 using UnityEngine.Scripting;
 
@@ -11,7 +11,7 @@ namespace Geurts.GameForge.Settings
         /// <summary>The stable Unity Package Manager identity.</summary>
         public const string PackageId = "com.geurts.gameforge.settings";
         /// <summary>The version shared by the package manifest and God registration.</summary>
-        public const string PackageVersion = "0.4.1";
+        public const string PackageVersion = "0.4.2";
         private SettingsService _service;
         private SettingsRuntimeHost _host;
         /// <summary>The full name displayed in Game Forge God.</summary>
