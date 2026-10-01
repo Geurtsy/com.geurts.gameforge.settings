@@ -1,0 +1,46 @@
+PASS
+Unity=6000.6.3f1
+Data=C:/Users/david/AppData/LocalLow/GeurtsValidation/SettingsUXAcceptance_IL2CPP_b5ead66e8d994182a607f0130e706fbb
+PASS consumer reference redirected before Awake
+PASS game consumes owned runtime ScriptableObject
+PASS authored source stays unchanged after startup
+PASS stage float
+PASS stage nested integer
+PASS stage enum identity
+PASS stage Boolean
+PASS stage bounded string
+PASS accepted changes persisted:  game.asset.enabled=Applied; game.asset.mode=Applied; game.component.count=Applied; game.asset.speed=Applied; game.asset.text=Applied
+PASS real consumer and nested struct reflect Apply
+PASS all required types reach the consumed copy
+PASS source unchanged after Apply
+PASS Cancel has no target effect
+PASS Panel Renderer uses its actual runtime panel
+PASS Panel Renderer retains authored menu button
+PASS Panel Renderer selected route opens the real menu instead of Settings Demo
+PASS Panel Renderer preserves unrelated persistent action callback exactly once
+PASS Panel Renderer selected catalogue determines runtime rows
+PASS Panel Renderer has Apply Cancel and Back
+PASS Panel Renderer preserves hidden-definition validation
+PASS Panel Renderer returns to the existing menu
+PASS Panel Renderer keeps Settings Demo separate
+PASS UI Document uses its actual runtime panel
+PASS UI Document retains authored menu button
+PASS UI Document selected route opens the real menu instead of Settings Demo
+PASS UI Document preserves unrelated persistent action callback exactly once
+PASS UI Document selected catalogue determines runtime rows
+PASS UI Document has Apply Cancel and Back
+PASS UI Document preserves hidden-definition validation
+PASS UI Document returns to the existing menu
+PASS UI Document keeps Settings Demo separate
+PASS owned consumer reference restored on disable
+PASS owned clone destroyed after restoration
+PASS reconnect preserves but does not apply a pending edit
+PASS replacement consumer reference withdraws availability
+PASS teardown preserves replacement owner's reference
+PASS component teardown preserves replacement owner's value
+PASS scene unload withdraws target availability
+PASS spawned provider prefab redirects its actual consumer before Awake
+PASS prefab retains one host and the exact source references
+PASS module stop releases owned values and clones
+PASS source unchanged through unload replacement and module restart
+PASS owner readback disagreement never falsely reports requested Applied Value

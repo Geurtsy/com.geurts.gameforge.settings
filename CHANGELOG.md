@@ -7,7 +7,7 @@
 - Share metadata discovery, connection checks, reviewed commit, Undo, idempotence, stale-input checks and scoped failure cleanup between the panel and public APIs.
 - Reuse the real UI renderer with selected catalogue rows and one shared draft; provide isolated synchronized inline/pop-out previews through an optional UI-owned bridge.
 - Preserve required-provider and global dependency validation, include provider prefabs explicitly, and preserve selected field/enum metadata for stripped IL2CPP builds.
-- Require God 0.29.0. UI Foundations 0.11.0 remains optional. Native visual, focus, scaling and physical-input acceptance remains unverified; consumers update manually.
+- Require God 0.30.0. UI Foundations 0.11.0 remains optional. Native visual, focus, scaling and physical-input acceptance remains unverified; consumers update manually.
 
 ## 0.4.3 - 2026-10-01
 

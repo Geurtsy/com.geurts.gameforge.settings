@@ -10,7 +10,7 @@ This implementation provides authored definitions, optional effect providers, sh
 
 ## Install and update
 
-This release requires the accompanying **God 0.29.0** neutral contracts and **Unity Input System 1.20.0**. Import licensed **Odin Inspector** and **Quantum Console** separately through their supported distributions. No vendor assets are redistributed. God is the only required Geurts brick. UI, Audio and Diagnostics remain optional; the URP integration assembly is conditional on URP 17 or later.
+This release requires the accompanying **God 0.30.0** neutral contracts and **Unity Input System 1.20.0**. Import licensed **Odin Inspector** and **Quantum Console** separately through their supported distributions. No vendor assets are redistributed. God is the only required Geurts brick. UI, Audio and Diagnostics remain optional; the URP integration assembly is conditional on URP 17 or later.
 
 Open **Tools > Geurts Game Forge > Game Forge God**, refresh the catalogue and install this brick. To update an installed copy, check for updates and use God's explicit Update action. A catalogue refresh alone does not update installed packages. Install only the verified immutable Git source. Source checkouts are authoring workspaces; push a candidate to Git and pin that commit in an isolated validation project while the consumer keeps its previous published version. Private repository access requires an authenticated Git client.
 

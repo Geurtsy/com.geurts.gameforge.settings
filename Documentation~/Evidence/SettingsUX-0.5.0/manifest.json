@@ -1,0 +1,27 @@
+{
+  "dependencies": {
+    "com.unity.inputsystem": "1.20.0",
+    "com.unity.mathematics": "1.3.3",
+    "com.unity.render-pipelines.universal": "17.6.0",
+    "com.unity.test-framework": "1.8.0",
+    "com.unity.ugui": "2.6.0",
+    "com.unity.modules.animation": "1.0.0",
+    "com.unity.modules.audio": "1.0.0",
+    "com.unity.modules.imgui": "1.0.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.particlesystem": "1.0.0",
+    "com.unity.modules.physics": "1.0.0",
+    "com.unity.modules.physics2d": "1.0.0",
+    "com.unity.modules.screencapture": "1.0.0",
+    "com.unity.modules.ui": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.modules.unitywebrequest": "1.0.0",
+    "com.geurts.gameforge.settings": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#526efcb975019881f5a72f9af049ab2292003a23",
+    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#5ede4ef54c5f5d3d77fd0d2d233f4aa798ef53f2",
+    "com.geurts.gameforge.userinterface": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#3273db9bb3d1aff5d10d010b0e0b6ebed21a256f"
+  },
+  "testables": [
+    "com.geurts.gameforge.settings",
+    "com.geurts.gameforge.userinterface"
+  ]
+}
