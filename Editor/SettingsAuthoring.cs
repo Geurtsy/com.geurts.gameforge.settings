@@ -137,7 +137,7 @@ namespace Geurts.GameForge.Settings.Editor
         private static bool ConsumersMatch(SettingsTargetConnection connection, SettingsSetupDraft draft) => connection.ConsumersReadLive == draft.ConsumersReadLive &&
             connection.Consumers.Count == draft.Consumers.Length && connection.Consumers.All(existing => draft.Consumers.Any(consumer => consumer.Consumer == existing.Consumer && consumer.Path == existing.Path));
         private static string Json(UnityEngine.Object value) => value == null ? "null" : JsonUtility.ToJson(value);
-        private static string Identity(UnityEngine.Object value) => value == null ? "null" : GlobalObjectId.GetGlobalObjectIdSlow(value).ToString() + ":" + value.GetInstanceID();
+        private static string Identity(UnityEngine.Object value) => value == null ? "null" : GlobalObjectId.GetGlobalObjectIdSlow(value).ToString() + ":" + value.GetEntityId();
         private static string Fingerprint(SettingsSetupDraft draft)
         {
             var text = new StringBuilder(Json(draft.Definition));
