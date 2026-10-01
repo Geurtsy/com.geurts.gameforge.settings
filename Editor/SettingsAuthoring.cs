@@ -68,6 +68,7 @@ namespace Geurts.GameForge.Settings.Editor
                             Issue("target_scope", "Select the actual scene or prefab-stage component in the provider's scope.", "Open the provider prefab for editing, or select its scene instance.", component);
                         if (draft.Target is ScriptableObject)
                         {
+                            if (!AssetDatabase.Contains(draft.Target)) Issue("source_not_saved", "The selected source configuration has not been saved as an asset.", "Choose its saved ScriptableObject asset before connecting.", draft.Target);
                             if (!draft.ConsumersReadLive || draft.Consumers.Length == 0) Issue("consumer_unconnected", "A runtime copy needs consumers that read the selected reference live.", "Select their reference fields and confirm they do not cache values or load a separate copy.");
                             foreach (var consumer in draft.Consumers)
                             {

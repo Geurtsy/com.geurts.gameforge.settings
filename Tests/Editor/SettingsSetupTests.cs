@@ -38,6 +38,11 @@ namespace Geurts.GameForge.Settings.Tests
         }
         private SettingsSetupReview Review()
         { var review = SettingsAuthoring.Review(_draft); Assert.That(review.CanCommit, Is.True, string.Join("\n", review.Issues)); return review; }
+        private SettingsSetupTestConfiguration SavedSource()
+        {
+            void Folder(string path) { if (AssetDatabase.IsValidFolder(path)) return; string parent = System.IO.Path.GetDirectoryName(path).Replace('\\', '/'); Folder(parent); AssetDatabase.CreateFolder(parent, System.IO.Path.GetFileName(path)); }
+            Folder(_folder); var source = ScriptableObject.CreateInstance<SettingsSetupTestConfiguration>(); AssetDatabase.CreateAsset(source, _folder + "/source_" + Guid.NewGuid().ToString("N") + ".asset"); return source;
+        }
         [Test] public void DraftDiscoveryReviewAndCancellationAreInert()
         {
             var members = SettingsMemberDiscovery.Discover(typeof(SettingsSetupTestTarget)); Assert.That(members.Any(member => member.Path == "Speed" && member.Supported), Is.True);
@@ -77,7 +82,7 @@ namespace Geurts.GameForge.Settings.Tests
         }
         [Test] public void ScriptableObjectSetupWiresRealConsumerAndUndoRestoresItsNullReference()
         {
-            var source = ScriptableObject.CreateInstance<SettingsSetupTestConfiguration>();
+            var source = SavedSource();
             try
             {
                 var consumer = _scope.AddComponent<SettingsSetupTestConsumer>();
@@ -88,11 +93,11 @@ namespace Geurts.GameForge.Settings.Tests
                 var repeat = SettingsAuthoring.Commit(_draft, Review()); Assert.That(repeat.Created, Is.Empty); Assert.That(repeat.Changed, Is.Empty);
                 Undo.PerformUndo(); Assert.That(consumer.Configuration, Is.Null); Assert.That(_scope.GetComponentsInChildren<SettingsTargetConnection>(), Is.Empty);
             }
-            finally { UnityEngine.Object.DestroyImmediate(source); }
+            finally { AssetDatabase.DeleteAsset(AssetDatabase.GetAssetPath(source)); }
         }
         [Test] public void SharedSourceRejectsDifferentConsumerListAndReviewCanReplaceItExplicitly()
         {
-            var source = ScriptableObject.CreateInstance<SettingsSetupTestConfiguration>();
+            var source = SavedSource();
             try
             {
                 var first = _scope.AddComponent<SettingsSetupTestConsumer>(); var second = new GameObject("second").AddComponent<SettingsSetupTestConsumer>(); second.transform.SetParent(_scope.transform);
@@ -103,11 +108,11 @@ namespace Geurts.GameForge.Settings.Tests
                 _draft.ReplaceBinding = true; Assert.That(SettingsAuthoring.Commit(_draft, Review()).Succeeded, Is.True);
                 Assert.That(_scope.GetComponentsInChildren<SettingsTargetConnection>().Length, Is.EqualTo(1)); Assert.That(second.Configuration, Is.SameAs(source));
             }
-            finally { UnityEngine.Object.DestroyImmediate(source); }
+            finally { AssetDatabase.DeleteAsset(AssetDatabase.GetAssetPath(source)); }
         }
         [Test] public void ChangedConsumerReferenceInvalidatesReviewAndFailureRestoresPriorReference()
         {
-            var source = ScriptableObject.CreateInstance<SettingsSetupTestConfiguration>(); var prior = ScriptableObject.CreateInstance<SettingsSetupTestConfiguration>();
+            var source = SavedSource(); var prior = SavedSource();
             try
             {
                 var consumer = _scope.AddComponent<SettingsSetupTestConsumer>(); _draft.Target = source; _draft.Consumers = new[] { new SettingsConsumerBinding(consumer, "Configuration") }; _draft.ConsumersReadLive = true; _draft.ReplaceConsumerReferences = true;
@@ -118,7 +123,7 @@ namespace Geurts.GameForge.Settings.Tests
                 Assert.That(consumer.Configuration, Is.SameAs(prior)); Assert.That(_scope.GetComponentsInChildren<SettingsTargetConnection>(), Is.Empty);
                 Assert.That(AssetDatabase.LoadAssetAtPath<SettingDefinition>(_draft.DefinitionPath), Is.Null);
             }
-            finally { UnityEngine.Object.DestroyImmediate(source); UnityEngine.Object.DestroyImmediate(prior); }
+            finally { AssetDatabase.DeleteAsset(AssetDatabase.GetAssetPath(source)); AssetDatabase.DeleteAsset(AssetDatabase.GetAssetPath(prior)); }
         }
         [Test] public void ConnectionReportNeverClaimsEditModeRuntimeActivation()
         {
