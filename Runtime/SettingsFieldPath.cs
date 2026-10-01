@@ -1,0 +1,122 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using Geurts.GameForge.God;
+using UnityEngine;
+
+namespace Geurts.GameForge.Settings
+{
+    /// <summary>A validated, cached serialized field path. Discovery never reads a target or invokes properties.</summary>
+    public sealed class SettingsFieldPath
+    {
+        private readonly FieldInfo[] _fields;
+        public Type RootType { get; }
+        public Type ValueType => _fields[_fields.Length - 1].FieldType;
+        public string Path { get; }
+        public IReadOnlyList<FieldInfo> Fields => Array.AsReadOnly(_fields);
+        private SettingsFieldPath(Type root, string path, FieldInfo[] fields) { RootType = root; Path = path; _fields = fields; }
+
+        /// <summary>Resolves metadata only. Intermediate Unity objects and polymorphic/collection paths are excluded.</summary>
+        public static SettingsFieldPath Resolve(Type root, string path, bool reference = false)
+        {
+            if (root == null || string.IsNullOrWhiteSpace(path)) throw new ArgumentException("Choose a target and serialized field.");
+            var fields = new List<FieldInfo>(); var seen = new HashSet<Type> { root }; var current = root;
+            foreach (var part in path.Split('.'))
+            {
+                var field = FindField(current, part);
+                string issue = FieldIssue(field);
+                if (issue != null) throw new ArgumentException(part + ": " + issue);
+                fields.Add(field); current = field.FieldType;
+                if (fields.Count < path.Split('.').Length)
+                {
+                    if (!IsContainer(current) || !seen.Add(current)) throw new ArgumentException(part + ": nested Unity objects, collections, polymorphic and cyclic paths are unsupported.");
+                }
+            }
+            if (reference ? !typeof(ScriptableObject).IsAssignableFrom(current) : ValueIssue(current) != null)
+                throw new ArgumentException(reference ? "Choose a serialized ScriptableObject reference." : ValueIssue(current));
+            return new SettingsFieldPath(root, path, fields.ToArray());
+        }
+        private static FieldInfo FindField(Type type, string name)
+        {
+            for (var current = type; current != null && current != typeof(UnityEngine.Object); current = current.BaseType)
+            {
+                var field = current.GetField(name, BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+                if (field != null) return field;
+            }
+            return null;
+        }
+        public static string FieldIssue(FieldInfo field)
+        {
+            if (field == null) return "The field is missing. Properties require an owner-supplied adapter.";
+            if (field.IsStatic || field.IsLiteral || field.IsInitOnly) return "Static, constant and read-only fields cannot be connected.";
+            if (field.IsNotSerialized || (!field.IsPublic && !field.IsDefined(typeof(SerializeField), false))) return "This field is not serialized by Unity.";
+            if (field.IsDefined(typeof(SerializeReference), false)) return "Managed-reference and polymorphic fields require an owner-supplied adapter.";
+            return null;
+        }
+        public static bool IsContainer(Type type) => type != typeof(string) && !type.IsPrimitive && !type.IsEnum && !type.IsAbstract &&
+            !typeof(UnityEngine.Object).IsAssignableFrom(type) && !typeof(IEnumerable).IsAssignableFrom(type) && !type.IsGenericType && type.IsSerializable;
+        public static string ValueIssue(Type type)
+        {
+            if (type == typeof(bool) || type == typeof(int) || type == typeof(float) || type == typeof(string)) return null;
+            if (type.IsEnum && Enum.GetUnderlyingType(type) == typeof(int) && !type.IsDefined(typeof(FlagsAttribute), false) &&
+                Enum.GetValues(type).Cast<object>().Select(Convert.ToInt32).Distinct().Count() == Enum.GetNames(type).Length) return null;
+            return "Supported values are Boolean, Int32, finite float, bounded string and non-flag Int32 enums without aliases.";
+        }
+
+        /// <summary>Reads an explicitly selected field; callers must request adoption separately from discovery.</summary>
+        public object ReadObject(object target)
+        {
+            CheckRoot(target); object value = target;
+            foreach (var field in _fields) { CheckParent(value, field); value = field.GetValue(value); }
+            return value;
+        }
+        private void CheckRoot(object target)
+        { if (target == null || !RootType.IsInstanceOfType(target) || (target is UnityEngine.Object unity && unity == null)) throw new InvalidOperationException("The selected runtime target is unavailable or has changed type."); }
+        private static void CheckParent(object value, FieldInfo field)
+        { if (value == null) throw new InvalidOperationException("The parent of " + field.Name + " is null. Initialize it in the authored target first."); }
+
+        /// <summary>Writes through the cached field chain, copying nested structs back into their owners.</summary>
+        public void WriteObject(object target, object value)
+        {
+            CheckRoot(target);
+            if (value == null ? ValueType.IsValueType : !ValueType.IsInstanceOfType(value)) throw new ArgumentException("The value does not match the selected field type.");
+            var parents = new object[_fields.Length]; object parent = target;
+            for (int i = 0; i < _fields.Length; i++) { CheckParent(parent, _fields[i]); parents[i] = parent; if (i < _fields.Length - 1) parent = _fields[i].GetValue(parent); }
+            _fields[_fields.Length - 1].SetValue(parents[parents.Length - 1], value);
+            for (int i = _fields.Length - 2; i >= 0; i--) if (_fields[i].FieldType.IsValueType) _fields[i].SetValue(parents[i], parents[i + 1]);
+        }
+        public FORGE_SETTING_TYPE SettingType => ValueType == typeof(bool) ? FORGE_SETTING_TYPE.BOOLEAN : ValueType == typeof(int) ? FORGE_SETTING_TYPE.INTEGER :
+            ValueType == typeof(float) ? FORGE_SETTING_TYPE.FLOAT : ValueType == typeof(string) ? FORGE_SETTING_TYPE.STRING : FORGE_SETTING_TYPE.CHOICE;
+        public string[] Choices => ValueType.IsEnum ? Enum.GetNames(ValueType) : Array.Empty<string>();
+        public ForgeSettingValue Read(object target)
+        {
+            object value = ReadObject(target);
+            if (ValueType == typeof(bool)) return ForgeSettingValue.Boolean((bool)value);
+            if (ValueType == typeof(int)) return ForgeSettingValue.Integer((int)value);
+            if (ValueType == typeof(float)) return ForgeSettingValue.Float((float)value);
+            if (ValueType == typeof(string)) return ForgeSettingValue.String((string)value ?? "");
+            string name = Enum.GetName(ValueType, value);
+            if (name == null) throw new InvalidOperationException("The enum field contains an undeclared value.");
+            return ForgeSettingValue.String(name, true);
+        }
+        public object ConvertValue(ForgeSettingValue value)
+        {
+            if (value == null || value.Type != SettingType) throw new ArgumentException("The setting type does not match the target field.");
+            switch (value.Type)
+            {
+                case FORGE_SETTING_TYPE.BOOLEAN: return value.AsBoolean();
+                case FORGE_SETTING_TYPE.INTEGER: return value.AsInteger();
+                case FORGE_SETTING_TYPE.FLOAT: return (float)value.AsNumber();
+                case FORGE_SETTING_TYPE.STRING: return value.Text;
+                case FORGE_SETTING_TYPE.CHOICE:
+                    if (!Choices.Contains(value.Text)) throw new ArgumentException("Choose a declared enum identity.");
+                    return Enum.Parse(ValueType, value.Text, false);
+                default: throw new ArgumentException("Unsupported field value.");
+            }
+        }
+        public void Write(object target, ForgeSettingValue value) => WriteObject(target, ConvertValue(value));
+    }
+}

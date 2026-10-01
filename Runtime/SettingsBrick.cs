@@ -1,6 +1,8 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using Geurts.GameForge.God;
 using UnityEngine.Scripting;
+using UnityEngine.SceneManagement;
+using System.Linq;
 
 namespace Geurts.GameForge.Settings
 {
@@ -11,9 +13,10 @@ namespace Geurts.GameForge.Settings
         /// <summary>The stable Unity Package Manager identity.</summary>
         public const string PackageId = "com.geurts.gameforge.settings";
         /// <summary>The version shared by the package manifest and God registration.</summary>
-        public const string PackageVersion = "0.4.2";
+        public const string PackageVersion = "0.5.0";
         private SettingsService _service;
         private SettingsRuntimeHost _host;
+        private SettingsOptions _runtimeOptions;
         /// <summary>The full name displayed in Game Forge God.</summary>
         public const string PackageName = "Geurts Game Forge Settings System";
 
@@ -48,20 +51,30 @@ namespace Geurts.GameForge.Settings
                 }));
                 if (UnityEngine.Application.isPlaying)
                 {
-                    var catalogues = UnityEngine.Resources.LoadAll<SettingsCatalogue>("");
-                        var gameObject = new UnityEngine.GameObject("Geurts Settings Runtime");
-                        UnityEngine.Object.DontDestroyOnLoad(gameObject);
-                        _host = gameObject.AddComponent<SettingsRuntimeHost>();
-                        _host.Initialize(_service, options, catalogues);
-
+                    _runtimeOptions = options;
+                    SceneManager.sceneLoaded += AttachRuntime;
+                    for (int index = 0; index < SceneManager.sceneCount; index++) AttachRuntime(SceneManager.GetSceneAt(index), LoadSceneMode.Additive);
                 }
             }
             catch { Stop(); throw; }
         }
 
+        private void AttachRuntime(Scene scene, LoadSceneMode mode)
+        {
+            if (_host != null || _service == null || !scene.isLoaded) return;
+            var bootstrap = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<ForgeBootstrap>(true)).FirstOrDefault();
+            if (bootstrap == null) return;
+            var gameObject = new UnityEngine.GameObject("Geurts Settings Runtime");
+            SceneManager.MoveGameObjectToScene(gameObject, scene);
+            gameObject.transform.SetParent(bootstrap.transform, false);
+            _host = gameObject.AddComponent<SettingsRuntimeHost>();
+            _host.Initialize(_service, _runtimeOptions, UnityEngine.Resources.LoadAll<SettingsCatalogue>(""));
+        }
+
         /// <summary>Cancels the coordinator and releases its runtime host safely, including repeated shutdown.</summary>
         public void Stop()
         {
+            SceneManager.sceneLoaded -= AttachRuntime;
             if (_host != null)
             {
                 _host.Shutdown();

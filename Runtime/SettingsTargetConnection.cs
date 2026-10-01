@@ -1,0 +1,191 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Geurts.GameForge.God;
+using UnityEngine;
+
+namespace Geurts.GameForge.Settings
+{
+    /// <summary>One setting's explicit, serialized field connection.</summary>
+    [Serializable]
+    public sealed class SettingsFieldBinding
+    {
+        [SerializeField] private SettingDefinition _definition;
+        [SerializeField] private string _path;
+        public SettingDefinition Definition => _definition;
+        public string Path => _path;
+        public SettingsFieldBinding(SettingDefinition definition, string path) { _definition = definition; _path = path; }
+    }
+    /// <summary>A consumer that reads its serialized configuration reference live, without caching values or loading another copy.</summary>
+    [Serializable]
+    public sealed class SettingsConsumerBinding
+    {
+        [SerializeField] private Component _consumer;
+        [SerializeField] private string _path;
+        public Component Consumer => _consumer;
+        public string Path => _path;
+        public SettingsConsumerBinding(Component consumer, string path) { _consumer = consumer; _path = path; }
+    }
+
+    /// <summary>Owns runtime target isolation under an explicitly selected scene/prefab scope. Never modifies the source asset.</summary>
+    [DefaultExecutionOrder(-32000), DisallowMultipleComponent]
+    public sealed class SettingsTargetConnection : SettingsProviderSource
+    {
+        public const string AdapterKey = "game.serialized_field";
+        [SerializeField] private UnityEngine.Object _target;
+        [SerializeField] private SettingsFieldBinding[] _bindings = Array.Empty<SettingsFieldBinding>();
+        [SerializeField] private SettingsConsumerBinding[] _consumers = Array.Empty<SettingsConsumerBinding>();
+        [SerializeField] private bool _consumersReadLive;
+        private UnityEngine.Object _runtimeTarget;
+        private BrickRegistry _registry;
+        private readonly List<Action> _restoreReferences = new List<Action>();
+        private readonly List<OwnedProvider> _providers = new List<OwnedProvider>();
+        private readonly List<Action> _releaseLeases = new List<Action>();
+        private static readonly Dictionary<(UnityEngine.Object, string), SettingsTargetConnection> Writers = new Dictionary<(UnityEngine.Object, string), SettingsTargetConnection>();
+        public UnityEngine.Object Source => _target;
+        public UnityEngine.Object RuntimeTarget => _runtimeTarget;
+        public IReadOnlyList<SettingsFieldBinding> Bindings => Array.AsReadOnly(_bindings);
+        public IReadOnlyList<SettingsConsumerBinding> Consumers => Array.AsReadOnly(_consumers);
+        public bool ConsumersReadLive => _consumersReadLive;
+        public string Status { get; private set; } = "Runtime target is not active.";
+
+        /// <summary>Configures authored references only. Call before entering Play or before enabling a spawned owner.</summary>
+        public void Configure(UnityEngine.Object target, SettingsFieldBinding[] bindings, SettingsConsumerBinding[] consumers = null, bool consumersReadLive = false)
+        {
+            if (_runtimeTarget != null) throw new InvalidOperationException("Stop this runtime connection before editing it.");
+            _target = target; _bindings = (SettingsFieldBinding[])bindings.Clone(); _consumers = consumers == null ? Array.Empty<SettingsConsumerBinding>() : (SettingsConsumerBinding[])consumers.Clone(); _consumersReadLive = consumersReadLive;
+        }
+        /// <summary>Validates explicit identities and metadata without reading target fields or creating runtime objects.</summary>
+        public void ValidateConfiguration()
+        {
+            if (!(_target is ScriptableObject) && !(_target is Component)) throw new InvalidOperationException("Choose a ScriptableObject or component.");
+            if (_bindings.Length == 0) throw new InvalidOperationException("Choose at least one setting field.");
+            var paths = new HashSet<string>(); var ids = new HashSet<string>(); string owner = null;
+            foreach (var binding in _bindings)
+            {
+                if (binding?.Definition == null) throw new InvalidOperationException("A setting definition is missing.");
+                var descriptor = binding.Definition.Describe(); var path = SettingsFieldPath.Resolve(_target.GetType(), binding.Path);
+                if (binding.Definition.Adapter != AdapterKey || descriptor.Default.Type != path.SettingType || descriptor.DisplayRisky || descriptor.Group.Length > 0)
+                    throw new InvalidOperationException(descriptor.Label + ": use a matching field type without linked/display-risky promises.");
+                path.ConvertValue(descriptor.Default);
+                if (path.ValueType.IsEnum && !descriptor.Choices.SequenceEqual(path.Choices)) throw new InvalidOperationException("Enum identities changed. Review the definition and saved-value compatibility.");
+                if (!paths.Add(binding.Path) || !ids.Add(descriptor.Id)) throw new InvalidOperationException("This target has a duplicate field writer or definition.");
+                if (owner != null && owner != descriptor.Owner) throw new InvalidOperationException("A target connection must use one settings owner.");
+                owner = descriptor.Owner;
+            }
+            if (_target is ScriptableObject)
+            {
+                if (!_consumersReadLive || _consumers.Length == 0) throw new InvalidOperationException("Select consumers and confirm they read the selected reference live. Cached values and independently loaded assets require an owner adapter.");
+                var selected = new HashSet<(Component, string)>();
+                foreach (var consumer in _consumers)
+                {
+                    if (consumer?.Consumer == null) throw new InvalidOperationException("Select a consumer in this scene or provider prefab scope.");
+                    if (!selected.Add((consumer.Consumer, consumer.Path))) throw new InvalidOperationException("A consumer reference is selected twice.");
+                    var path = SettingsFieldPath.Resolve(consumer.Consumer.GetType(), consumer.Path, true);
+                    if (!path.ValueType.IsInstanceOfType(_target)) throw new InvalidOperationException("The consumer reference has an incompatible type.");
+                }
+            }
+        }
+        private void OnEnable() { if (Application.isPlaying) ReconnectRuntime(); }
+        private void Awake() { if (Application.isPlaying) ReconnectRuntime(); }
+        private void Update() { if (Application.isPlaying && !ReferenceEquals(_registry, BrickHost.Current)) ReconnectRuntime(); }
+        private void ReconnectRuntime()
+        {
+            if (!ReferenceEquals(_registry, BrickHost.Current))
+            { if (_registry != null) _registry.Changed -= ReconnectRuntime; _registry = BrickHost.Current; if (_registry != null) _registry.Changed += ReconnectRuntime; }
+            if (_registry == null || !_registry.TryGet<IForgeSettingsProviderRegistry>(out _)) { ReleaseRuntime(); return; }
+            if (_runtimeTarget != null) return;
+            try { PrepareRuntime(); }
+            catch (Exception error) { ReleaseRuntime(); Status = error.Message; ForgeLog.Warning("Settings connection: " + error.Message, FORGE_AUDIENCE.DEVELOPER, this, "Settings"); }
+        }
+        private void Lease(UnityEngine.Object target, string path)
+        {
+            var key = (target, path);
+            if (Writers.TryGetValue(key, out var existing) && existing != null) throw new InvalidOperationException("Another Settings connection already owns " + target.name + " → " + path + ".");
+            Writers[key] = this; _releaseLeases.Add(() => { if (Writers.TryGetValue(key, out var current) && current == this) Writers.Remove(key); });
+        }
+        private void PrepareRuntime()
+        {
+            ValidateConfiguration();
+            if (_target is Component component)
+            {
+                if (!component.gameObject.scene.IsValid() || !component.gameObject.scene.isLoaded) throw new InvalidOperationException("The selected component is an asset or unloaded. Wire the actual scene/spawned instance.");
+                _runtimeTarget = component;
+            }
+            else
+            {
+                foreach (var consumer in _consumers)
+                {
+                    if (!consumer.Consumer.gameObject.scene.isLoaded) throw new InvalidOperationException("The selected consumer is not loaded.");
+                    var path = SettingsFieldPath.Resolve(consumer.Consumer.GetType(), consumer.Path, true);
+                    if (!ReferenceEquals(path.ReadObject(consumer.Consumer), _target)) throw new InvalidOperationException("The consumer no longer reads the selected source. Review this connection.");
+                    Lease(consumer.Consumer, consumer.Path);
+                }
+                _runtimeTarget = Instantiate(_target); _runtimeTarget.name = _target.name + " (Settings runtime)"; _runtimeTarget.hideFlags = HideFlags.DontSave;
+                foreach (var consumer in _consumers)
+                {
+                    var path = SettingsFieldPath.Resolve(consumer.Consumer.GetType(), consumer.Path, true); var clone = _runtimeTarget; var source = _target;
+                    path.WriteObject(consumer.Consumer, clone);
+                    _restoreReferences.Add(() => { if (consumer.Consumer != null && ReferenceEquals(path.ReadObject(consumer.Consumer), clone)) path.WriteObject(consumer.Consumer, source); });
+                }
+            }
+            foreach (var binding in _bindings) Lease(_runtimeTarget, binding.Path);
+            Status = "Connected to " + _runtimeTarget.name + ". Values activate through Settings.";
+        }
+        /// <summary>Creates inert adapters; registration neither redirects consumers nor applies values.</summary>
+        public override IForgeSettingsProvider CreateProvider()
+        {
+            ValidateConfiguration(); var provider = new OwnedProvider(this); _providers.Add(provider); return provider;
+        }
+        private string Unavailable() => !isActiveAndEnabled || _runtimeTarget == null ? Status : null;
+        private sealed class OwnedProvider : IForgeSettingsProvider, IDisposable
+        {
+            private readonly SettingsTargetConnection _connection;
+            private readonly List<Action> _restore = new List<Action>();
+            private bool _disposed;
+            public string Owner { get; }
+            public IReadOnlyList<ForgeSettingRegistration> Settings { get; }
+            public OwnedProvider(SettingsTargetConnection connection)
+            {
+                _connection = connection; Owner = connection._bindings[0].Definition.Describe().Owner;
+                var registrations = new List<ForgeSettingRegistration>();
+                foreach (var binding in connection._bindings)
+                {
+                    var path = SettingsFieldPath.Resolve(connection._target.GetType(), binding.Path); ForgeSettingValue original = null, last = null; UnityEngine.Object ownedTarget = null;
+                    Func<string> available = () => _disposed ? "This provider was released." : connection.Unavailable();
+                    var adapter = new SettingsValueAdapter(() => path.Read(connection._runtimeTarget), value =>
+                    {
+                        if (available() != null) throw new InvalidOperationException(available());
+                        if (original == null) { ownedTarget = connection._runtimeTarget; original = path.Read(ownedTarget); }
+                        path.Write(ownedTarget, value); last = path.Read(ownedTarget);
+                    }, availability: available, validate: (definition, value, projected) =>
+                    {
+                        try { path.ConvertValue(value); path.Read(connection._runtimeTarget); return null; } catch (Exception error) { return error.Message; }
+                    }, timings: new[] { FORGE_SETTING_TIMING.AFTER_APPLY, FORGE_SETTING_TIMING.NEXT_SCENE, FORGE_SETTING_TIMING.NEXT_RUN, FORGE_SETTING_TIMING.RESTART });
+                    _restore.Add(() => { if (original != null && ownedTarget != null && last != null && last.Equals(path.Read(ownedTarget))) path.Write(ownedTarget, original); });
+                    registrations.Add(new ForgeSettingRegistration(binding.Definition.Describe(), adapter));
+                }
+                Settings = registrations.AsReadOnly();
+            }
+            public void Dispose()
+            {
+                if (_disposed) return;
+                foreach (var restore in _restore) try { restore(); } catch (Exception error) { ForgeLog.Warning("Settings value cleanup: " + error.Message, FORGE_AUDIENCE.DEVELOPER, _connection, "Settings"); }
+                _restore.Clear(); _disposed = true; _connection._providers.Remove(this);
+            }
+        }
+        private void ReleaseRuntime()
+        {
+            foreach (var provider in _providers.ToArray()) provider.Dispose();
+            for (int i = _restoreReferences.Count - 1; i >= 0; i--) try { _restoreReferences[i](); } catch (Exception error) { ForgeLog.Warning("Settings reference cleanup: " + error.Message, FORGE_AUDIENCE.DEVELOPER, this, "Settings"); }
+            _restoreReferences.Clear();
+            if (_runtimeTarget is ScriptableObject && !ReferenceEquals(_runtimeTarget, _target)) Destroy(_runtimeTarget);
+            _runtimeTarget = null;
+            foreach (var release in _releaseLeases) release(); _releaseLeases.Clear(); Status = "Runtime target is not active.";
+        }
+        private void OnDisable() { if (_registry != null) _registry.Changed -= ReconnectRuntime; _registry = null; ReleaseRuntime(); }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetLeases() { Writers.Clear(); }
+    }
+}
