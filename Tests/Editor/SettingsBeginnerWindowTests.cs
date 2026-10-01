@@ -64,7 +64,9 @@ namespace Geurts.GameForge.Settings.Tests
             string folder = "Assets/_Project/Testing/Fixtures/preview_" + Guid.NewGuid().ToString("N"); Folder(folder);
             var definition = ScriptableObject.CreateInstance<SettingDefinition>(); definition.Configure("game.preview.speed", "game.preview", "Speed", "Preview speed", ForgeSettingValue.Float(4), SettingsTargetConnection.AdapterKey, 0, 30);
             string path = folder + "/speed.asset"; AssetDatabase.CreateAsset(definition, path); byte[] before = File.ReadAllBytes(path);
-            var inline = new VisualElement(); var otherInline = new VisualElement(); var first = new SettingsPreviewController(inline, _ => { }); var second = new SettingsPreviewController(otherInline, _ => { });
+            var ownerWindow = ScriptableObject.CreateInstance<SettingsWindow>(); ownerWindow.Show(); ownerWindow.CreateGUI();
+            var inline = new VisualElement(); ownerWindow.rootVisualElement.Add(inline);
+            var otherInline = new VisualElement(); var first = new SettingsPreviewController(inline, _ => { }); var second = new SettingsPreviewController(otherInline, _ => { });
             var existing = Resources.FindObjectsOfTypeAll<SettingsPreviewWindow>();
             try
             {
@@ -76,13 +78,13 @@ namespace Geurts.GameForge.Settings.Tests
                 second.PopOut(); var other = Resources.FindObjectsOfTypeAll<SettingsPreviewWindow>().Except(existing).Single(item => item != window); other.CreateGUI();
                 // Realize one row through each production ListView binding delegate. Its itemsSource holds
                 // structural snapshots; the actual controls independently observe the shared service.
-                var inlineList = inline.Q<ListView>(); var inlineRow = inlineList.makeItem(); inlineList.bindItem(inlineRow, 0);
-                var windowList = window.rootVisualElement.Q<ListView>(); var windowRow = windowList.makeItem(); windowList.bindItem(windowRow, 0);
+                var inlineList = inline.Q<ListView>(); var inlineRow = inlineList.makeItem(); inlineList.bindItem(inlineRow, 0); inline.Add(inlineRow);
+                var windowList = window.rootVisualElement.Q<ListView>(); var windowRow = windowList.makeItem(); windowList.bindItem(windowRow, 0); window.rootVisualElement.Add(windowRow);
                 var session = first.Session; inlineRow.Q<DoubleField>("value").value = 15;
                 Assert.That(session.HasPending, Is.True); Assert.That(windowRow.Q<DoubleField>("value").value, Is.EqualTo(15)); await session.ApplyAsync();
                 Assert.That(session.Snapshot().Single().Effective.AsNumber(), Is.EqualTo(15));
                 Assert.That(inlineRow.Q<DoubleField>("value").value, Is.EqualTo(15)); Assert.That(windowRow.Q<DoubleField>("value").value, Is.EqualTo(15));
-                inlineList.unbindItem(inlineRow, 0); windowList.unbindItem(windowRow, 0);
+                inlineList.unbindItem(inlineRow, 0); windowList.unbindItem(windowRow, 0); inlineRow.RemoveFromHierarchy(); windowRow.RemoveFromHierarchy();
                 window.rootVisualElement.Q<DropdownField>().value = "Narrow · 360"; Assert.That(first.Session, Is.SameAs(session));
                 window.Close(); Assert.That(first.Session, Is.SameAs(session)); first.PopOut();
                 var reopened = Resources.FindObjectsOfTypeAll<SettingsPreviewWindow>().Except(existing).Single(item => item != other); reopened.CreateGUI();
@@ -90,7 +92,7 @@ namespace Geurts.GameForge.Settings.Tests
                 first.Dispose(); Assert.That(reopened == null, Is.True); Assert.That(other != null, Is.True); Assert.That(second.Session, Is.Not.Null);
                 Assert.That(File.ReadAllBytes(path), Is.EqualTo(before)); Assert.That(definition.Describe().Default.AsNumber(), Is.EqualTo(4));
             }
-            finally { first.Dispose(); second.Dispose(); AssetDatabase.DeleteAsset(folder); }
+            finally { first.Dispose(); second.Dispose(); Object.DestroyImmediate(ownerWindow); AssetDatabase.DeleteAsset(folder); }
         }
         [Test] public void ThreeAreasPreserveDraftAndIndependentWindowOwnership()
         {
