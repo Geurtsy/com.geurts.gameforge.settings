@@ -1,6 +1,6 @@
 # Geurts Game Forge Settings System
 
-**Version:** 0.4.0 preview · **Package:** com.geurts.gameforge.settings · **Unity:** 6000.6.3f1
+**Version:** 0.4.3 preview · **Package:** com.geurts.gameforge.settings · **Unity:** 6000.6.3f1
 
 ## Implemented scope
 
