@@ -1,10 +1,16 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System.Linq;
+using System;
+using System.IO;
+using System.Threading.Tasks;
 using Geurts.GameForge.God;
 using Geurts.GameForge.Settings.Editor;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEditor.UIElements;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 using Object = UnityEngine.Object;
 
@@ -13,6 +19,69 @@ namespace Geurts.GameForge.Settings.Tests
     /// <summary>Exercises the actual panel's draft controls and window lifetime without desktop interaction.</summary>
     public sealed class SettingsBeginnerWindowTests
     {
+        private static void Submit(VisualElement root, string name)
+        { var button = root.Q<Button>(name); Assert.That(button, Is.Not.Null, name); Assert.That(button.enabledInHierarchy, Is.True, name); using (var submit = NavigationSubmitEvent.GetPooled()) button.SendEvent(submit); }
+        private static void Folder(string path)
+        { if (AssetDatabase.IsValidFolder(path)) return; Folder(Path.GetDirectoryName(path).Replace('\\', '/')); AssetDatabase.CreateFolder(Path.GetDirectoryName(path).Replace('\\', '/'), Path.GetFileName(path)); }
+        [Test] public void PanelControlsCreateNumericSettingAndWireScriptableObjectWithoutCode()
+        {
+            string folder = "Assets/_Project/Testing/Fixtures/panel_" + Guid.NewGuid().ToString("N"); Folder(folder);
+            var scene = EditorSceneManager.NewPreviewScene(); var scope = new GameObject("panel_scope"); SceneManager.MoveGameObjectToScene(scope, scene);
+            var consumer = scope.AddComponent<SettingsSetupTestConsumer>(); var source = ScriptableObject.CreateInstance<SettingsSetupTestConfiguration>(); AssetDatabase.CreateAsset(source, folder + "/source.asset");
+            var window = ScriptableObject.CreateInstance<SettingsWindow>();
+            try
+            {
+                window.Show(); window.CreateGUI(); var root = window.rootVisualElement; Submit(root, "create_setting");
+                root.Q<TextField>("setting_name").value = "Ball Speed"; root.Q<FloatField>("authored_default").value = 12;
+                root.Query<TextField>().ToList().Single(field => field.label == "Definition asset path").value = folder + "/ball_speed.asset";
+                Submit(root, "connect_target");
+                root.Q<ObjectField>("provider_scope").value = scope; root.Q<ObjectField>("binding_target").value = source;
+                var member = root.Q<DropdownField>("binding_field"); member.value = member.choices.Single(value => value.StartsWith("Speed ·", StringComparison.Ordinal));
+                Submit(root, "add_consumer"); root.Q<ObjectField>("consumer_0").value = consumer;
+                root.Query<DropdownField>().ToList().Single(field => field.label == "Configuration reference").value = "Configuration";
+                root.Q<Toggle>("live_consumers").value = true;
+                // The test owns only these destinations; values are entered through the normal panel fields.
+                foreach (var field in root.Query<ObjectField>("setup_catalogue").ToList()) field.value = null;
+                foreach (var field in root.Query<TextField>("catalogue_path").ToList()) field.value = folder + "/Resources/catalogue.asset";
+                Submit(root, "review_setup"); Submit(root, "create_and_connect");
+                var definition = AssetDatabase.LoadAssetAtPath<SettingDefinition>(folder + "/ball_speed.asset");
+                Assert.That(definition, Is.Not.Null, root.Q<Label>("authoring-status").text); Assert.That(definition.Describe().Default.AsNumber(), Is.EqualTo(12));
+                Assert.That(consumer.Configuration, Is.SameAs(source)); Assert.That(source.Speed, Is.EqualTo(4));
+                Assert.That(scope.GetComponent<SettingsProviderHost>().Sources.Count, Is.EqualTo(1));
+                Assert.That(window.Panel.Draft.Catalogue.Definitions.Single(), Is.SameAs(definition));
+                Submit(root, "review_setup"); Submit(root, "create_and_connect");
+                Assert.That(scope.GetComponentsInChildren<SettingsTargetConnection>().Length, Is.EqualTo(1)); Assert.That(window.Panel.Draft.Catalogue.Definitions.Count, Is.EqualTo(1));
+            }
+            finally { Object.DestroyImmediate(window); EditorSceneManager.ClosePreviewScene(scene); AssetDatabase.DeleteAsset(folder); Undo.ClearAll(); }
+        }
+        [Test] public async Task ActualPreviewWindowSharesSessionReopensAndClosesOnlyWithItsOwner()
+        {
+            var issue = Geurts.GameForge.God.Editor.ForgeSettingsAuthoring.MenuEligibility(out _); if (issue != null) Assert.Ignore(issue.ToString());
+            string folder = "Assets/_Project/Testing/Fixtures/preview_" + Guid.NewGuid().ToString("N"); Folder(folder);
+            var definition = ScriptableObject.CreateInstance<SettingDefinition>(); definition.Configure("game.preview.speed", "game.preview", "Speed", "Preview speed", ForgeSettingValue.Float(4), SettingsTargetConnection.AdapterKey, 0, 30);
+            string path = folder + "/speed.asset"; AssetDatabase.CreateAsset(definition, path); byte[] before = File.ReadAllBytes(path);
+            var inline = new VisualElement(); var otherInline = new VisualElement(); var first = new SettingsPreviewController(inline, _ => { }); var second = new SettingsPreviewController(otherInline, _ => { });
+            var existing = Resources.FindObjectsOfTypeAll<SettingsPreviewWindow>();
+            try
+            {
+                first.Refresh(new[] { definition.Describe() }, Array.Empty<ISettingsRule>(), new[] { definition.Id }, null);
+                second.Refresh(new[] { definition.Describe() }, Array.Empty<ISettingsRule>(), new[] { definition.Id }, null);
+                for (int i = 0; i < 100 && (first.Session == null || second.Session == null); i++) await Task.Yield();
+                Assert.That(first.Session, Is.Not.Null); Assert.That(second.Session, Is.Not.SameAs(first.Session));
+                first.PopOut(); var window = Resources.FindObjectsOfTypeAll<SettingsPreviewWindow>().Except(existing).Single(); window.CreateGUI();
+                second.PopOut(); var other = Resources.FindObjectsOfTypeAll<SettingsPreviewWindow>().Except(existing).Single(item => item != window); other.CreateGUI();
+                var session = first.Session; Assert.That(session.Stage(definition.Id, ForgeSettingValue.Float(15)), Is.Null); await session.ApplyAsync();
+                Assert.That(inline.Q<ListView>().itemsSource.Cast<ForgeSettingState>().Single().Effective.AsNumber(), Is.EqualTo(15));
+                Assert.That(window.rootVisualElement.Q<ListView>().itemsSource.Cast<ForgeSettingState>().Single().Effective.AsNumber(), Is.EqualTo(15));
+                window.rootVisualElement.Q<DropdownField>().value = "Narrow · 360"; Assert.That(first.Session, Is.SameAs(session));
+                window.Close(); Assert.That(first.Session, Is.SameAs(session)); first.PopOut();
+                var reopened = Resources.FindObjectsOfTypeAll<SettingsPreviewWindow>().Except(existing).Single(item => item != other); reopened.CreateGUI();
+                Assert.That(first.Session.Snapshot().Single().Effective.AsNumber(), Is.EqualTo(15));
+                first.Dispose(); Assert.That(reopened == null, Is.True); Assert.That(other != null, Is.True); Assert.That(second.Session, Is.Not.Null);
+                Assert.That(File.ReadAllBytes(path), Is.EqualTo(before)); Assert.That(definition.Describe().Default.AsNumber(), Is.EqualTo(4));
+            }
+            finally { first.Dispose(); second.Dispose(); AssetDatabase.DeleteAsset(folder); }
+        }
         [Test] public void ThreeAreasPreserveDraftAndIndependentWindowOwnership()
         {
             var first = ScriptableObject.CreateInstance<SettingsWindow>(); var second = ScriptableObject.CreateInstance<SettingsWindow>();
