@@ -11,6 +11,8 @@ namespace Geurts.GameForge.Settings
     /// <summary>Explicit scene adapter source. Creating its provider must not apply values.</summary>
     public abstract class SettingsProviderSource : MonoBehaviour
     {
+        public event Action ConnectionChanged;
+        protected void NotifyConnectionChanged() => ConnectionChanged?.Invoke();
         /// <summary>Builds a provider from explicitly assigned scene owners and definitions.</summary>
         /// <returns>An inert provider whose registration does not apply effects.</returns>
         public abstract IForgeSettingsProvider CreateProvider();
@@ -28,13 +30,16 @@ namespace Geurts.GameForge.Settings
         private IForgeSettingsProviderRegistry _service;
         private bool _connecting;
         private double _nextCheck;
+        public IReadOnlyList<SettingsProviderSource> Sources => Array.AsReadOnly(_sources);
         [ShowInInspector, ReadOnly] public string Status { get; private set; } = "Waiting for Play Mode.";
 
         /// <summary>Assigns sources before enabling. The caller owns persistence of this scene configuration.</summary>
         /// <param name="sources">Explicit scene provider sources.</param>
         public void Configure(params SettingsProviderSource[] sources)
         { if (_service != null) throw new InvalidOperationException("Disable the provider host before reconfiguring."); _sources = (SettingsProviderSource[])sources.Clone(); }
-        private void OnEnable() { if (Application.isPlaying) Reconnect(); }
+        private void OnEnable()
+        { foreach (var source in _sources.Where(source => source != null).Distinct()) source.ConnectionChanged += SourcesChanged; if (Application.isPlaying) Reconnect(); }
+        private void SourcesChanged() { Release(); if (Application.isPlaying) Reconnect(); }
         private void Start() { if (Application.isPlaying) Reconnect(); }
         private void Update()
         {
@@ -86,6 +91,7 @@ namespace Geurts.GameForge.Settings
         }
         private void ReleaseOne(IDisposable resource)
         { try { resource.Dispose(); } catch (Exception error) { ForgeLog.Warning("Settings owner teardown failed: " + error.Message, FORGE_AUDIENCE.DEVELOPER, this, "Settings"); } }
-        private void OnDisable() { if (_registry != null) _registry.Changed -= Reconnect; _registry = null; Release(); Status = "Provider stopped."; }
+        private void OnDisable()
+        { foreach (var source in _sources.Where(source => source != null).Distinct()) source.ConnectionChanged -= SourcesChanged; if (_registry != null) _registry.Changed -= Reconnect; _registry = null; Release(); Status = "Provider stopped."; }
     }
 }

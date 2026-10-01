@@ -87,7 +87,7 @@ namespace Geurts.GameForge.Settings
                 }
             }
         }
-        private void OnEnable() { if (Application.isPlaying) ReconnectRuntime(); }
+        private void OnEnable() { if (Application.isPlaying) { ReconnectRuntime(); NotifyConnectionChanged(); } }
         private void Awake() { if (Application.isPlaying) ReconnectRuntime(); }
         private void Update() { if (Application.isPlaying && !ReferenceEquals(_registry, BrickHost.Current)) ReconnectRuntime(); }
         private void ReconnectRuntime()
@@ -184,7 +184,7 @@ namespace Geurts.GameForge.Settings
             _runtimeTarget = null;
             foreach (var release in _releaseLeases) release(); _releaseLeases.Clear(); Status = "Runtime target is not active.";
         }
-        private void OnDisable() { if (_registry != null) _registry.Changed -= ReconnectRuntime; _registry = null; ReleaseRuntime(); }
+        private void OnDisable() { if (_registry != null) _registry.Changed -= ReconnectRuntime; _registry = null; ReleaseRuntime(); NotifyConnectionChanged(); }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetLeases() { Writers.Clear(); }
     }
