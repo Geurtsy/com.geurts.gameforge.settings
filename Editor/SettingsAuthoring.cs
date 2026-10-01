@@ -28,6 +28,8 @@ namespace Geurts.GameForge.Settings.Editor
             {
                 var metadata = draft.Definition.Describe();
                 var existing = Existing(draft);
+                if (existing != null && !AssetDatabase.GetAssetPath(existing).StartsWith("Assets/_Project/", StringComparison.Ordinal))
+                    Issue("definition_read_only", "This definition belongs to a package or another asset owner.", "Create a first-party definition; do not edit an installed package.", existing);
                 if (existing != null && existing != draft.ExistingDefinition && Json(existing) != Json(draft.Definition))
                     Issue("id_conflict", "This saved key already belongs to another definition.", "Select that definition or choose a new key.", existing);
                 if (draft.ExistingDefinition != null)
@@ -39,7 +41,7 @@ namespace Geurts.GameForge.Settings.Editor
                 if (existing == null) ValidateAssetPath(draft.DefinitionPath, false, review);
                 review.Changes.Add(existing != null ? "Use definition: " + AssetDatabase.GetAssetPath(existing) : "Create definition: " + draft.DefinitionPath);
                 if (draft.Catalogue == null) ValidateAssetPath(draft.CataloguePath, true, review);
-                else if (!AssetDatabase.GetAssetPath(draft.Catalogue).Contains("/Resources/", StringComparison.Ordinal)) Issue("catalogue_not_included", "The selected catalogue isn't in a Resources folder.", "Choose the runtime catalogue included by Settings.", draft.Catalogue);
+                else if (!AssetDatabase.GetAssetPath(draft.Catalogue).StartsWith("Assets/_Project/", StringComparison.Ordinal) || !AssetDatabase.GetAssetPath(draft.Catalogue).Contains("/Resources/", StringComparison.Ordinal)) Issue("catalogue_not_included", "The selected catalogue must be a first-party asset in a Resources folder.", "Choose the runtime catalogue included by Settings.", draft.Catalogue);
                 review.Changes.Add("Include in catalogue: " + (draft.Catalogue != null ? AssetDatabase.GetAssetPath(draft.Catalogue) : draft.CataloguePath));
                 if (draft.ExistingProvider != null)
                 {
@@ -116,6 +118,7 @@ namespace Geurts.GameForge.Settings.Editor
                 var stage = draft.Scope != null ? PrefabStageUtility.GetPrefabStage(draft.Scope) : null;
                 if (stage != null)
                 {
+                    if (!stage.assetPath.StartsWith("Assets/_Project/", StringComparison.Ordinal)) Issue("provider_prefab_read_only", "This provider prefab belongs to another owner.", "Create or select a first-party provider prefab.");
                     var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(stage.assetPath);
                     if (draft.Catalogue != null && draft.Catalogue.ProviderPrefab != null && draft.Catalogue.ProviderPrefab != prefab)
                         Issue("provider_prefab_conflict", "The catalogue already loads another dedicated provider prefab.", "Use its existing provider scope or a catalogue with the intended provider prefab.", draft.Catalogue);
@@ -193,6 +196,9 @@ namespace Geurts.GameForge.Settings.Editor
             if (reviewed == null || reviewed.Fingerprint != fresh.Fingerprint) { result.Issues.Add(new ForgeAuthoringIssue("review_stale", "The setup changed after review.", "Review the current changes before Create and Connect.")); return result; }
             Undo.IncrementCurrentGroup(); int group = Undo.GetCurrentGroup(); Undo.SetCurrentGroupName("Create and Connect Setting");
             var assets = new List<(string path, string guid)>(); var folders = new List<string>();
+            var before = new Dictionary<string, byte[]>(); var saved = new Dictionary<string, string>();
+            foreach (var asset in new UnityEngine.Object[] { Existing(draft), draft.Catalogue }.Where(value => value != null))
+            { string path = AssetDatabase.GetAssetPath(asset); if (File.Exists(path)) before[path] = File.ReadAllBytes(path); }
             try
             {
                 var definition = Existing(draft);
@@ -249,13 +255,27 @@ namespace Geurts.GameForge.Settings.Editor
                     else result.Reused.Add(host);
                 }
                 CommitCheckpoint?.Invoke("catalogue");
-                foreach (var asset in result.Created.Concat(result.Changed).Distinct().Where(EditorUtility.IsPersistent)) AssetDatabase.SaveAssetIfDirty(asset);
+                foreach (var asset in result.Created.Concat(result.Changed).Distinct().Where(EditorUtility.IsPersistent))
+                {
+                    AssetDatabase.SaveAssetIfDirty(asset); string path = AssetDatabase.GetAssetPath(asset);
+                    if (before.ContainsKey(path)) saved[path] = SettingsFileStore.Hash(File.ReadAllBytes(path));
+                    CommitCheckpoint?.Invoke("saved_asset");
+                }
                 Undo.CollapseUndoOperations(group); draft.Accept(definition, catalogue); return result;
             }
             catch (Exception error)
             {
                 try { Undo.RevertAllDownToGroup(group); }
                 catch (Exception cleanup) { result.Issues.Add(new ForgeAuthoringIssue("cleanup_failed", cleanup.Message, "Review the affected objects before retrying.")); }
+                foreach (var pair in saved)
+                {
+                    try
+                    {
+                        if (!File.Exists(pair.Key) || SettingsFileStore.Hash(File.ReadAllBytes(pair.Key)) != pair.Value) throw new IOException("The asset changed outside this operation: " + pair.Key);
+                        File.WriteAllBytes(pair.Key, before[pair.Key]); AssetDatabase.ImportAsset(pair.Key, ImportAssetOptions.ForceUpdate);
+                    }
+                    catch (Exception cleanup) { result.Issues.Add(new ForgeAuthoringIssue("cleanup_failed", cleanup.Message, "Review this existing asset before retrying.")); }
+                }
                 foreach (var asset in assets.AsEnumerable().Reverse())
                     if (AssetDatabase.AssetPathToGUID(asset.path) == asset.guid && !AssetDatabase.DeleteAsset(asset.path)) result.Issues.Add(new ForgeAuthoringIssue("cleanup_failed", "Could not remove " + asset.path, "Inspect this operation's new asset."));
                 foreach (string folder in folders.AsEnumerable().Reverse()) if (Directory.Exists(folder) && !Directory.EnumerateFileSystemEntries(folder).Any()) AssetDatabase.DeleteAsset(folder);

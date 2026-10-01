@@ -48,7 +48,7 @@ public sealed class SettingsUxProbe : MonoBehaviour
                 Check(service.Stage("game.asset.mode", ForgeSettingValue.String("Fast", true)) == null, "stage enum identity");
                 Check(service.Stage("game.asset.enabled", ForgeSettingValue.Boolean(false)) == null, "stage Boolean");
                 Check(service.Stage("game.asset.text", ForgeSettingValue.String("player text")) == null, "stage bounded string");
-                var applied = await service.ApplyAsync(); Check(applied.Saved, "accepted changes persisted");
+                var applied = await service.ApplyAsync(); Check(applied.Saved && string.IsNullOrEmpty(applied.Error), "accepted changes persisted: " + applied.Error + " " + string.Join("; ", applied.Outcomes.Select(pair => pair.Key + "=" + pair.Value)));
                 Check(Consumer.Speed == 12.5f && Consumer.Count == 19, "real consumer and nested struct reflect Apply");
                 Check(Consumer.Configuration.ModeName == "Fast" && !Consumer.Configuration.Enabled && Consumer.Configuration.Text == "player text", "all required types reach the consumed copy");
                 Check(Consumer.Authored.Speed == 4, "source unchanged after Apply");

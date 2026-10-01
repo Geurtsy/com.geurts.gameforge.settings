@@ -132,6 +132,45 @@ namespace Geurts.GameForge.Settings.Tests
             Assert.That(SettingsAuthoring.Commit(_draft, Review()).Succeeded, Is.True);
             Assert.That(SettingsConnectionStatus.Inspect(_draft).Single(item => item.Area == "Provider registration").State, Is.EqualTo("Verified"));
         }
+        [Test] public void FailureAfterSavingExistingDefinitionRestoresItsExactAuthoredBytes()
+        {
+            Assert.That(SettingsAuthoring.Commit(_draft, Review()).Succeeded, Is.True);
+            string path = AssetDatabase.GetAssetPath(_draft.ExistingDefinition); var before = System.IO.File.ReadAllBytes(path);
+            _draft.Definition.AdoptDefault(ForgeSettingValue.Float(8));
+            typeof(SettingsAuthoring).GetField("CommitCheckpoint", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, (Action<string>)(stage => { if (stage == "saved_asset") throw new InvalidOperationException("Injected after an existing asset was saved"); }));
+            var result = SettingsAuthoring.Commit(_draft, Review()); Assert.That(result.Succeeded, Is.False);
+            Assert.That(System.IO.File.ReadAllBytes(path), Is.EqualTo(before)); Assert.That(_draft.Catalogue.Definitions.Count, Is.EqualTo(1)); Assert.That(_scope.GetComponentsInChildren<SettingsTargetConnection>().Length, Is.EqualTo(1));
+        }
+        [Test] public void ScenePrefabOverridesRetainOneProviderAndConsumerAfterReload()
+        {
+            var source = SavedSource(); var original = new GameObject("authored_provider"); SceneManager.MoveGameObjectToScene(original, _scene); original.AddComponent<SettingsSetupTestConsumer>();
+            string path = _folder + "/provider.prefab"; var prefab = PrefabUtility.SaveAsPrefabAsset(original, path); UnityEngine.Object.DestroyImmediate(original);
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, _scene); var consumer = instance.GetComponent<SettingsSetupTestConsumer>();
+            _draft.Scope = instance; _draft.Target = source; _draft.Consumers = new[] { new SettingsConsumerBinding(consumer, "Configuration") }; _draft.ConsumersReadLive = true;
+            Assert.That(SettingsAuthoring.Commit(_draft, Review()).Succeeded, Is.True);
+            Assert.That(PrefabUtility.GetPropertyModifications(consumer).Any(modification => modification.propertyPath == "Configuration" && modification.objectReference == source), Is.True);
+            Assert.That(instance.GetComponentsInChildren<SettingsTargetConnection>().Length, Is.EqualTo(1));
+            string savedPath = _folder + "/connected_provider.prefab"; PrefabUtility.SaveAsPrefabAsset(instance, savedPath); AssetDatabase.ImportAsset(savedPath, ImportAssetOptions.ForceUpdate);
+            var saved = AssetDatabase.LoadAssetAtPath<GameObject>(savedPath); var savedConsumer = saved.GetComponent<SettingsSetupTestConsumer>();
+            Assert.That(savedConsumer.Configuration, Is.SameAs(source)); Assert.That(saved.GetComponent<SettingsProviderHost>().Sources.Count, Is.EqualTo(1));
+            var binding = saved.GetComponentInChildren<SettingsTargetConnection>(); Assert.That(binding.Consumers.Single().Consumer, Is.SameAs(savedConsumer)); Assert.That(binding.Bindings.Single().Definition, Is.SameAs(_draft.ExistingDefinition));
+        }
+        [Test] public void OpenProviderPrefabStageIsIncludedInCatalogueAndSavesActualInstanceReferences()
+        {
+            var source = SavedSource(); var original = new GameObject("prefab_stage_provider"); SceneManager.MoveGameObjectToScene(original, _scene); original.AddComponent<SettingsSetupTestConsumer>();
+            string path = _folder + "/stage_provider.prefab"; PrefabUtility.SaveAsPrefabAsset(original, path); UnityEngine.Object.DestroyImmediate(original);
+            var stage = PrefabStageUtility.OpenPrefab(path);
+            try
+            {
+                _draft.Scope = stage.prefabContentsRoot; _draft.Target = source; _draft.Consumers = new[] { new SettingsConsumerBinding(stage.prefabContentsRoot.GetComponent<SettingsSetupTestConsumer>(), "Configuration") }; _draft.ConsumersReadLive = true;
+                var result = SettingsAuthoring.Commit(_draft, Review()); Assert.That(result.Succeeded, Is.True, string.Join("\n", result.Issues));
+                Assert.That(_draft.Catalogue.ProviderPrefab, Is.SameAs(AssetDatabase.LoadAssetAtPath<GameObject>(path)));
+                PrefabUtility.SaveAsPrefabAsset(stage.prefabContentsRoot, path); stage.ClearDirtiness();
+                var repeat = SettingsAuthoring.Commit(_draft, Review()); Assert.That(repeat.Created, Is.Empty); Assert.That(repeat.Changed, Is.Empty);
+            }
+            finally { stage.ClearDirtiness(); StageUtility.GoToMainStage(); }
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path); Assert.That(prefab.GetComponent<SettingsProviderHost>().Sources.Count, Is.EqualTo(1)); Assert.That(prefab.GetComponentInChildren<SettingsTargetConnection>().Consumers.Single().Consumer, Is.SameAs(prefab.GetComponent<SettingsSetupTestConsumer>()));
+        }
         [Test] public async Task OptionalUiViewsShareOnePreviewWithoutAssetOrRuntimeEffects()
         {
             var issue = Geurts.GameForge.God.Editor.ForgeSettingsAuthoring.MenuEligibility(out var bridge);
