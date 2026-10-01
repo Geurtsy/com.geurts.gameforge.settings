@@ -42,7 +42,11 @@ namespace Geurts.GameForge.Settings.Editor
             EditorApplication.update += Poll; EditorApplication.projectChanged += ProjectChanged;
         }
         public void ShowArea(int area)
-        { _area = Mathf.Clamp(area, 0, 2); for (int i = 0; i < _areas.Length; i++) _areas[i].style.display = i == _area ? DisplayStyle.Flex : DisplayStyle.None; }
+        {
+            int next = Mathf.Clamp(area, 0, 2);
+            if (next != _area) { if (next == 0) BuildDefinitions(); else if (next == 1) BuildConnections(); }
+            _area = next; for (int i = 0; i < _areas.Length; i++) _areas[i].style.display = i == _area ? DisplayStyle.Flex : DisplayStyle.None;
+        }
         public void BeginDraft(SettingDefinition existing = null)
         {
             ReleaseInspector(); var catalogue = _draft?.Catalogue ?? _menuRequest.Catalogue as SettingsCatalogue; _draft?.Dispose(); _draft = new SettingsSetupDraft(existing) { Catalogue = catalogue };
@@ -85,7 +89,17 @@ namespace Geurts.GameForge.Settings.Editor
                 });
             }
             details.Add(Text("1. Name the setting and choose its starting value. Player changes never overwrite this Authored Default."));
-            Property(details, "_label", "Name"); Property(details, "_description", "What it changes");
+            StringField(details, "Name", draft.Definition.Label, value =>
+            {
+                string previous = Slug(draft.Definition.Label); _serialized.Update(); _serialized.FindProperty("_label").stringValue = value;
+                if (draft.ExistingDefinition == null && draft.Definition.Adapter == SettingsTargetConnection.AdapterKey)
+                {
+                    string suffix = Slug(value); var id = _serialized.FindProperty("_id");
+                    if (id.stringValue == "game.settings." + previous) id.stringValue = "game.settings." + suffix;
+                    if (draft.DefinitionPath == "Assets/_Project/Settings/Settings/setting.asset" || draft.DefinitionPath == "Assets/_Project/Settings/Settings/" + previous + ".asset") draft.DefinitionPath = "Assets/_Project/Settings/Settings/" + suffix + ".asset";
+                }
+                _serialized.ApplyModifiedProperties(); Changed();
+            }, "setting_name"); Property(details, "_description", "What it changes");
             var types = new List<string> { "Boolean", "Integer", "Number", "Text", "Enum choices" };
             var type = (FORGE_SETTING_TYPE)_serialized.FindProperty("_type").enumValueIndex;
             if (type != FORGE_SETTING_TYPE.STRUCTURED)
@@ -128,14 +142,18 @@ namespace Geurts.GameForge.Settings.Editor
         {
             using (var serialized = new SerializedObject(_draft.Definition))
             {
+                var priorType = (FORGE_SETTING_TYPE)serialized.FindProperty("_type").enumValueIndex;
+                string priorValue = serialized.FindProperty("_defaultValue").stringValue;
                 serialized.FindProperty("_type").enumValueIndex = (int)type;
                 string value = type == FORGE_SETTING_TYPE.BOOLEAN ? "true" : type == FORGE_SETTING_TYPE.STRING ? "" : type == FORGE_SETTING_TYPE.CHOICE ? (choices?.FirstOrDefault() ?? "option_one") : "1";
+                if (type == priorType && (type != FORGE_SETTING_TYPE.CHOICE || choices?.Contains(priorValue) == true)) value = priorValue;
                 serialized.FindProperty("_defaultValue").stringValue = value;
                 if (type == FORGE_SETTING_TYPE.CHOICE) { var array = serialized.FindProperty("_choices"); choices ??= new[] { "option_one", "option_two" }; array.arraySize = choices.Length; for (int i = 0; i < choices.Length; i++) array.GetArrayElementAtIndex(i).stringValue = choices[i]; }
                 serialized.ApplyModifiedPropertiesWithoutUndo();
             }
             Changed();
         }
+        private static string Slug(string value) => System.Text.RegularExpressions.Regex.Replace((value ?? "setting").Trim().ToLowerInvariant(), "[^a-z0-9]+", "_").Trim('_') is string slug && slug.Length > 0 ? slug : "setting";
         private void CatalogueFields(VisualElement parent)
         {
             parent.Add(Text("Use one runtime catalogue for related settings. Add to an existing catalogue whenever possible.", "forge-secondary"));

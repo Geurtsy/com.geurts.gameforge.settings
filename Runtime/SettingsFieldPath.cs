@@ -70,13 +70,15 @@ namespace Geurts.GameForge.Settings
         public object ReadObject(object target)
         {
             CheckRoot(target); object value = target;
-            foreach (var field in _fields) { CheckParent(value, field); value = field.GetValue(value); }
+            for (int i = 0; i < _fields.Length; i++) { CheckParent(value, _fields[i]); value = _fields[i].GetValue(value); if (i < _fields.Length - 1) CheckShape(value, _fields[i].FieldType); }
             return value;
         }
         private void CheckRoot(object target)
         { if (target == null || !RootType.IsInstanceOfType(target) || (target is UnityEngine.Object unity && unity == null)) throw new InvalidOperationException("The selected runtime target is unavailable or has changed type."); }
         private static void CheckParent(object value, FieldInfo field)
         { if (value == null) throw new InvalidOperationException("The parent of " + field.Name + " is null. Initialize it in the authored target first."); }
+        private static void CheckShape(object value, Type declared)
+        { if (value != null && value.GetType() != declared) throw new InvalidOperationException("A nested field contains a polymorphic value. Use an owner-supplied adapter."); }
 
         /// <summary>Writes through the cached field chain, copying nested structs back into their owners.</summary>
         public void WriteObject(object target, object value)
@@ -84,7 +86,7 @@ namespace Geurts.GameForge.Settings
             CheckRoot(target);
             if (value == null ? ValueType.IsValueType : !ValueType.IsInstanceOfType(value)) throw new ArgumentException("The value does not match the selected field type.");
             var parents = new object[_fields.Length]; object parent = target;
-            for (int i = 0; i < _fields.Length; i++) { CheckParent(parent, _fields[i]); parents[i] = parent; if (i < _fields.Length - 1) parent = _fields[i].GetValue(parent); }
+            for (int i = 0; i < _fields.Length; i++) { CheckParent(parent, _fields[i]); parents[i] = parent; if (i < _fields.Length - 1) { parent = _fields[i].GetValue(parent); CheckShape(parent, _fields[i].FieldType); } }
             _fields[_fields.Length - 1].SetValue(parents[parents.Length - 1], value);
             for (int i = _fields.Length - 2; i >= 0; i--) if (_fields[i].FieldType.IsValueType) _fields[i].SetValue(parents[i], parents[i + 1]);
         }
@@ -109,7 +111,10 @@ namespace Geurts.GameForge.Settings
             {
                 case FORGE_SETTING_TYPE.BOOLEAN: return value.AsBoolean();
                 case FORGE_SETTING_TYPE.INTEGER: return value.AsInteger();
-                case FORGE_SETTING_TYPE.FLOAT: return (float)value.AsNumber();
+                case FORGE_SETTING_TYPE.FLOAT:
+                    double number = value.AsNumber(); float converted = (float)number;
+                    if (float.IsNaN(converted) || float.IsInfinity(converted)) throw new ArgumentException("The value exceeds the finite float range.");
+                    return converted;
                 case FORGE_SETTING_TYPE.STRING: return value.Text;
                 case FORGE_SETTING_TYPE.CHOICE:
                     if (!Choices.Contains(value.Text)) throw new ArgumentException("Choose a declared enum identity.");

@@ -151,18 +151,12 @@ namespace Geurts.GameForge.Settings.Editor
         {
             var result = SettingsAuthoring.Commit(_draft, _review);
             if (!result.Succeeded) { Status(string.Join("\n", result.Issues.Select(issue => issue.ToString()))); ReviewSetup(); return; }
-            _menuRequest.Catalogue = _draft.Catalogue; Changed(); BuildDefinitions(); BuildConnections();
+            _menuRequest.Catalogue = _draft.Catalogue; _areas[2].Q<UnityEditor.UIElements.ObjectField>("menu_catalogue")?.SetValueWithoutNotify(_draft.Catalogue); Changed(); BuildDefinitions(); BuildConnections();
             Status("Setup saved. Save your edited scene or prefab when ready. Next: configure Auto Settings Menu, preview it, then Connect to My Menu.");
         }
         private void CheckConnection()
         {
-            ReviewSetup();
-            if (Application.isPlaying && BrickHost.Current != null && BrickHost.Current.TryGet<IForgeSettingsService>(out var service))
-            {
-                var state = service.Snapshot().FirstOrDefault(item => item.Definition.Id == _draft.Definition.Id);
-                Status(state == null ? "Registration: not found in the running service." : "Authored Default: " + state.Definition.Default + " · Pending Value: " + (state.Pending?.Text ?? "None") + " · Applied Value: " + (state.Effective?.Text ?? "Unavailable") + "\n" + state.Message);
-            }
-            else Status("Configuration checked in the review below. Runtime readiness must be checked in the game.");
+            Status(string.Join("\n", SettingsConnectionStatus.Inspect(_draft)));
         }
     }
 }

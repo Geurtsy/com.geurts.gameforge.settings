@@ -47,7 +47,7 @@ namespace Geurts.GameForge.Settings.Editor
                     try
                     {
                         var registration = provider.Settings.SingleOrDefault(item => item.Definition.Id == metadata.Id);
-                        if (registration == null || provider.Owner != metadata.Owner || registration.Definition.Default.Codec != metadata.Default.Codec || registration.Definition.Timing != metadata.Timing)
+                        if (registration == null || provider.Owner != metadata.Owner || !SameContract(registration.Definition, metadata))
                             Issue("provider_mismatch", "The selected provider does not own this exact setting contract.", "Select one of that provider's supported definitions.", draft.ExistingProvider);
                     }
                     finally { (provider as IDisposable)?.Dispose(); }
@@ -80,6 +80,8 @@ namespace Geurts.GameForge.Settings.Editor
                                 if (!ReferenceEquals(currentSource, draft.Target)) review.Changes.Add("Set authored consumer reference: " + consumer.Consumer.name + " → " + consumer.Path + " → " + draft.Target.name);
                                 if (draft.Scope == null || consumer.Consumer.gameObject.scene != draft.Scope.scene || EditorUtility.IsPersistent(consumer.Consumer))
                                     Issue("consumer_scope", "The consumer must belong to the selected scene or prefab-stage scope.", "Select its actual instance.", consumer.Consumer);
+                                if (consumer.Consumer is MonoBehaviour behaviour && MonoImporter.GetExecutionOrder(MonoScript.FromMonoBehaviour(behaviour)) <= -32000)
+                                    Issue("consumer_initializes_early", consumer.Consumer.GetType().Name + " initializes before this connection can safely redirect it.", "Use an owner adapter, or give the consumer a later script execution order.", consumer.Consumer);
                                 review.Changes.Add("Redirect at runtime: " + consumer.Consumer.name + " → " + consumer.Path);
                             }
                         }
@@ -87,6 +89,11 @@ namespace Geurts.GameForge.Settings.Editor
                         var connections = SceneConnections(draft);
                         foreach (var connection in connections)
                         {
+                            if (draft.Target is ScriptableObject && connection.Source == draft.Target && InScope(connection, draft) && !ConsumersMatch(connection, draft))
+                            {
+                                if (!draft.ReplaceBinding) Issue("consumer_scope_conflict", "This source already has a runtime copy in the selected scope with different consumers.", "Select the same complete consumer list, or review Replace Selected Binding to change the shared list.", connection);
+                                else review.Changes.Add("Replace the shared consumer list for: " + string.Join(", ", connection.Bindings.Select(binding => binding.Definition.Label)) + ". Keep one runtime copy in this scope.");
+                            }
                             foreach (var binding in connection.Bindings)
                             {
                                 bool sameId = binding.Definition != null && binding.Definition.Id == metadata.Id;
@@ -105,6 +112,14 @@ namespace Geurts.GameForge.Settings.Editor
                     Issue("provider_missing", "This setting needs its owner's provider.", "Select Existing Provider or use a supported field connection.");
                 if (draft.Host != null) review.Changes.Add("Use provider host: " + draft.Host.name);
                 else if (draft.Target != null || draft.ExistingProvider != null) review.Changes.Add("Create provider host on: " + draft.Scope?.name);
+                var stage = draft.Scope != null ? PrefabStageUtility.GetPrefabStage(draft.Scope) : null;
+                if (stage != null)
+                {
+                    var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(stage.assetPath);
+                    if (draft.Catalogue != null && draft.Catalogue.ProviderPrefab != null && draft.Catalogue.ProviderPrefab != prefab)
+                        Issue("provider_prefab_conflict", "The catalogue already loads another dedicated provider prefab.", "Use its existing provider scope or a catalogue with the intended provider prefab.", draft.Catalogue);
+                    review.Changes.Add("Include provider prefab: " + stage.assetPath + ". Save its Prefab Mode edits before building.");
+                }
                 if (draft.ExistingDefinition != null && Json(draft.ExistingDefinition) != Json(draft.Definition)) review.Changes.Add("Save reviewed definition changes; preserve its GUID and saved key.");
                 review.Fingerprint = Fingerprint(draft);
             }
@@ -121,9 +136,12 @@ namespace Geurts.GameForge.Settings.Editor
             foreach (var host in draft.Scope.scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<SettingsProviderHost>(true)))
             {
                 if (host == draft.Host || (draft.Host == null && host.gameObject == draft.Scope)) continue;
-                foreach (var source in host.Sources.OfType<SettingsTargetConnection>())
-                    if (source.Bindings.Any(binding => binding.Definition != null && binding.Definition.Describe().Owner == owner))
-                        review.Issues.Add(new ForgeAuthoringIssue("owner_registration_conflict", "This settings owner is already registered by " + host.name + ".", "Select that existing provider host to combine its settings.", host));
+                foreach (var source in host.Sources.Where(source => source != null))
+                {
+                    var provider = source.CreateProvider();
+                    try { if (provider.Owner == owner) review.Issues.Add(new ForgeAuthoringIssue("owner_registration_conflict", "This settings owner is already registered by " + host.name + ".", "Select that existing provider host to combine its settings.", host)); }
+                    finally { (provider as IDisposable)?.Dispose(); }
+                }
             }
         }
         private static void ValidateAssetPath(string path, bool catalogue, SettingsSetupReview review)
@@ -139,6 +157,17 @@ namespace Geurts.GameForge.Settings.Editor
             draft.Scope.scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<SettingsTargetConnection>(true)).ToArray() : Array.Empty<SettingsTargetConnection>();
         private static bool ConsumersMatch(SettingsTargetConnection connection, SettingsSetupDraft draft) => connection.ConsumersReadLive == draft.ConsumersReadLive &&
             connection.Consumers.Count == draft.Consumers.Length && connection.Consumers.All(existing => draft.Consumers.Any(consumer => consumer.Consumer == existing.Consumer && consumer.Path == existing.Path));
+        private static bool InScope(Component connection, SettingsSetupDraft draft) => connection.gameObject == draft.Scope || connection.transform.parent == draft.Scope?.transform;
+        private static bool SameContract(ForgeSettingDescriptor a, ForgeSettingDescriptor b)
+        {
+            foreach (var property in typeof(ForgeSettingDescriptor).GetProperties())
+            {
+                var left = property.GetValue(a); var right = property.GetValue(b);
+                if (left is IReadOnlyList<string> values) { if (!values.SequenceEqual((IReadOnlyList<string>)right)) return false; }
+                else if (!Equals(left, right)) return false;
+            }
+            return true;
+        }
         private static string Json(UnityEngine.Object value) => value == null ? "null" : value is MonoBehaviour || value is ScriptableObject ? JsonUtility.ToJson(value) : EditorJsonUtility.ToJson(value);
         private static string Identity(UnityEngine.Object value) => value == null ? "null" : GlobalObjectId.GetGlobalObjectIdSlow(value).ToString() + ":" + value.GetEntityId();
         private static string Fingerprint(SettingsSetupDraft draft)
@@ -148,6 +177,11 @@ namespace Geurts.GameForge.Settings.Editor
             text.Append('|').Append(draft.DefinitionPath).Append('|').Append(draft.CataloguePath).Append('|').Append(draft.MemberPath).Append('|').Append(draft.ConsumersReadLive).Append('|').Append(draft.ReplaceBinding).Append('|').Append(draft.ReplaceConsumerReferences);
             foreach (var consumer in draft.Consumers) text.Append('|').Append(Identity(consumer.Consumer)).Append(Json(consumer.Consumer)).Append(consumer.Path);
             foreach (var connection in SceneConnections(draft)) text.Append('|').Append(Identity(connection)).Append(Json(connection));
+            if (draft.Scope != null && draft.Scope.scene.IsValid())
+                foreach (var host in draft.Scope.scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<SettingsProviderHost>(true)))
+                { text.Append('|').Append(Identity(host)).Append(Json(host)); foreach (var source in host.Sources) text.Append('|').Append(Identity(source)).Append(Json(source)); }
+            foreach (var value in new UnityEngine.Object[] { draft.ExistingDefinition, draft.Catalogue, draft.Target })
+            { string path = AssetDatabase.GetAssetPath(value); if (File.Exists(path)) text.Append('|').Append(SettingsFileStore.Hash(File.ReadAllBytes(path))); }
             return SettingsFileStore.Hash(Encoding.UTF8.GetBytes(text.ToString()));
         }
         /// <summary>Commits one freshly revalidated review as one Undo group. Rollback touches only this operation's recorded objects and new assets.</summary>
@@ -167,12 +201,15 @@ namespace Geurts.GameForge.Settings.Editor
                     CreateAsset(definition, draft.DefinitionPath, assets, folders); result.Created.Add(definition);
                 }
                 else if (Json(definition) == Json(draft.Definition)) result.Reused.Add(definition);
-                else { Undo.RecordObject(definition, "Save setting changes"); EditorUtility.CopySerialized(draft.Definition, definition); definition.hideFlags = HideFlags.None; EditorUtility.SetDirty(definition); result.Changed.Add(definition); }
+                else { Undo.RecordObject(definition, "Save setting changes"); string name = definition.name; EditorUtility.CopySerialized(draft.Definition, definition); definition.name = name; definition.hideFlags = HideFlags.None; EditorUtility.SetDirty(definition); result.Changed.Add(definition); }
                 CommitCheckpoint?.Invoke("definition");
                 var catalogue = draft.Catalogue;
                 if (catalogue == null) { catalogue = ScriptableObject.CreateInstance<SettingsCatalogue>(); CreateAsset(catalogue, draft.CataloguePath, assets, folders); result.Created.Add(catalogue); }
                 if (!catalogue.Definitions.Contains(definition)) { Undo.RecordObject(catalogue, "Include setting"); catalogue.Configure(catalogue.Definitions.Concat(new[] { definition }).Distinct().ToArray()); EditorUtility.SetDirty(catalogue); result.Changed.Add(catalogue); }
                 else result.Reused.Add(catalogue);
+                var stage = draft.Scope != null ? PrefabStageUtility.GetPrefabStage(draft.Scope) : null;
+                if (stage != null && catalogue.ProviderPrefab == null)
+                { Undo.RecordObject(catalogue, "Include provider prefab"); catalogue.ConfigureProvider(AssetDatabase.LoadAssetAtPath<GameObject>(stage.assetPath)); EditorUtility.SetDirty(catalogue); result.Changed.Add(catalogue); }
                 SettingsProviderSource source = draft.ExistingProvider;
                 if (draft.Definition.Adapter == SettingsTargetConnection.AdapterKey && source == null)
                 {
@@ -183,6 +220,7 @@ namespace Geurts.GameForge.Settings.Editor
                         Undo.RecordObject(consumer.Consumer, "Connect consumer configuration"); path.WriteObject(consumer.Consumer, draft.Target); Record(consumer.Consumer); result.Changed.Add(consumer.Consumer);
                     }
                     var connection = SceneConnections(draft).FirstOrDefault(item => item.Source == draft.Target && ConsumersMatch(item, draft) && (item.gameObject == draft.Scope || item.transform.parent == draft.Scope.transform));
+                    if (connection == null && draft.ReplaceBinding) connection = SceneConnections(draft).FirstOrDefault(item => item.Source == draft.Target && InScope(item, draft));
                     if (connection == null && draft.ReplaceBinding) connection = SceneConnections(draft).FirstOrDefault(item => item.Bindings.Count == 1 && item.Bindings[0].Definition == definition && (item.gameObject == draft.Scope || item.transform.parent == draft.Scope.transform));
                     foreach (var prior in SceneConnections(draft).Where(item => item != connection && item.Bindings.Any(binding => binding.Definition == definition)))
                     {

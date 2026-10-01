@@ -44,6 +44,7 @@ namespace Geurts.GameForge.Settings
         private readonly List<Action> _releaseLeases = new List<Action>();
         private readonly Dictionary<SettingsConsumerBinding, SettingsFieldPath> _consumerPaths = new Dictionary<SettingsConsumerBinding, SettingsFieldPath>();
         private static readonly Dictionary<(UnityEngine.Object, string), SettingsTargetConnection> Writers = new Dictionary<(UnityEngine.Object, string), SettingsTargetConnection>();
+        private static readonly Dictionary<(UnityEngine.Object, Transform), SettingsTargetConnection> Copies = new Dictionary<(UnityEngine.Object, Transform), SettingsTargetConnection>();
         public UnityEngine.Object Source => _target;
         public UnityEngine.Object RuntimeTarget => _runtimeTarget;
         public IReadOnlyList<SettingsFieldBinding> Bindings => Array.AsReadOnly(_bindings);
@@ -117,6 +118,9 @@ namespace Geurts.GameForge.Settings
             }
             else
             {
+                var key = (_target, transform.parent != null ? transform.parent : transform);
+                if (Copies.TryGetValue(key, out var existing) && existing != null) throw new InvalidOperationException("This source already has a runtime copy in the selected scope. Combine its fields and consumers in one connection.");
+                Copies[key] = this; _releaseLeases.Add(() => { if (Copies.TryGetValue(key, out var current) && current == this) Copies.Remove(key); });
                 foreach (var consumer in _consumers)
                 {
                     if (!consumer.Consumer.gameObject.scene.IsValid() || consumer.Consumer.gameObject.scene != gameObject.scene) throw new InvalidOperationException("The selected consumer belongs to another runtime scope.");
@@ -166,7 +170,7 @@ namespace Geurts.GameForge.Settings
                 var registrations = new List<ForgeSettingRegistration>();
                 foreach (var binding in connection._bindings)
                 {
-                    var path = SettingsFieldPath.Resolve(connection._target.GetType(), binding.Path); ForgeSettingValue original = null, last = null; UnityEngine.Object ownedTarget = null;
+                    var path = SettingsFieldPath.Resolve(connection._target.GetType(), binding.Path); object original = null; ForgeSettingValue last = null; UnityEngine.Object ownedTarget = null;
                     Func<string> available = () =>
                     {
                         if (_disposed) return "This provider was released.";
@@ -176,13 +180,13 @@ namespace Geurts.GameForge.Settings
                     var adapter = new SettingsValueAdapter(() => path.Read(connection._runtimeTarget), value =>
                     {
                         if (available() != null) throw new InvalidOperationException(available());
-                        if (original == null) { ownedTarget = connection._runtimeTarget; original = path.Read(ownedTarget); }
+                        if (ownedTarget == null) { ownedTarget = connection._runtimeTarget; original = path.ReadObject(ownedTarget); }
                         path.Write(ownedTarget, value); last = path.Read(ownedTarget);
                     }, availability: available, validate: (definition, value, projected) =>
                     {
                         try { path.ConvertValue(value); path.Read(connection._runtimeTarget); return null; } catch (Exception error) { return error.Message; }
                     }, timings: new[] { FORGE_SETTING_TIMING.AFTER_APPLY, FORGE_SETTING_TIMING.NEXT_SCENE, FORGE_SETTING_TIMING.NEXT_RUN, FORGE_SETTING_TIMING.RESTART });
-                    _restore.Add(() => { if (original != null && ownedTarget != null && last != null && last.Equals(path.Read(ownedTarget))) path.Write(ownedTarget, original); });
+                    _restore.Add(() => { if (ownedTarget != null && last != null && last.Equals(path.Read(ownedTarget))) path.WriteObject(ownedTarget, original); });
                     registrations.Add(new ForgeSettingRegistration(binding.Definition.Describe(), adapter));
                 }
                 Settings = registrations.AsReadOnly();
@@ -206,6 +210,6 @@ namespace Geurts.GameForge.Settings
         }
         private void OnDisable() { if (_registry != null) _registry.Changed -= ReconnectRuntime; _registry = null; ReleaseRuntime(); NotifyConnectionChanged(); }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetLeases() { Writers.Clear(); }
+        private static void ResetLeases() { Writers.Clear(); Copies.Clear(); }
     }
 }

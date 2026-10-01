@@ -25,5 +25,7 @@ namespace Geurts.GameForge.Settings
         /// <summary>Configures an authoring draft; callers own Unity Undo and targeted asset saving.</summary>
         /// <param name="definitions">Explicitly selected authored definitions.</param>
         public void Configure(params SettingDefinition[] definitions) { _definitions = (SettingDefinition[])definitions.Clone(); }
+        /// <summary>Chooses the dedicated provider prefab instantiated by Settings. Scene owners do not use this reference.</summary>
+        public void ConfigureProvider(GameObject prefab) { _providerPrefab = prefab; }
     }
 }

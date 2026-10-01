@@ -11,16 +11,21 @@ using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEditor.UnityLinker;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Geurts.GameForge.Settings.Editor
 {
     /// <summary>Preserves only the field metadata selected by authored connections, including nested structs and enum identities.</summary>
-    public sealed class SettingsBindingLinker : IUnityLinkerProcessor
+    public sealed class SettingsBindingLinker : IUnityLinkerProcessor, IPreprocessBuildWithReport, IProcessSceneWithReport
     {
+        private static readonly HashSet<FieldInfo> BuildFields = new HashSet<FieldInfo>();
         public int callbackOrder => 0;
+        public void OnPreprocessBuild(BuildReport report) { BuildFields.Clear(); }
+        public void OnProcessScene(Scene scene, BuildReport report)
+        { if (report != null) foreach (var root in scene.GetRootGameObjects()) Collect(root, BuildFields); }
         public string GenerateAdditionalLinkXmlFile(BuildReport report, UnityLinkerBuildPipelineData data)
         {
-            var fields = new HashSet<FieldInfo>();
+            var fields = new HashSet<FieldInfo>(BuildFields);
             foreach (var scene in EditorBuildSettings.scenes.Where(scene => scene.enabled))
             {
                 var preview = EditorSceneManager.OpenPreviewScene(scene.path);

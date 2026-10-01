@@ -10,6 +10,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
 
 namespace Geurts.GameForge.Settings.Tests
 {
@@ -71,6 +72,77 @@ namespace Geurts.GameForge.Settings.Tests
                 Assert.That(preview.Stage(descriptor.Id, ForgeSettingValue.Float(12)), Is.Null); Assert.That(preview.Snapshot().Single().Effective.AsNumber(), Is.EqualTo(5));
                 await preview.ApplyAsync(); Assert.That(preview.Snapshot().Single().Effective.AsNumber(), Is.EqualTo(12));
                 preview.Stage(descriptor.Id, ForgeSettingValue.Float(17)); preview.Cancel(); Assert.That(preview.Snapshot().Single().Effective.AsNumber(), Is.EqualTo(12));
+                Assert.That(_target.Speed, Is.EqualTo(3)); Assert.That(AssetDatabase.IsValidFolder(_folder), Is.False);
+            }
+        }
+        [Test] public void ScriptableObjectSetupWiresRealConsumerAndUndoRestoresItsNullReference()
+        {
+            var source = ScriptableObject.CreateInstance<SettingsSetupTestConfiguration>();
+            try
+            {
+                var consumer = _scope.AddComponent<SettingsSetupTestConsumer>();
+                _draft.Target = source; _draft.Consumers = new[] { new SettingsConsumerBinding(consumer, "Configuration") }; _draft.ConsumersReadLive = true;
+                var review = Review(); Assert.That(consumer.Configuration, Is.Null);
+                var result = SettingsAuthoring.Commit(_draft, review); Assert.That(result.Succeeded, Is.True, string.Join("\n", result.Issues));
+                Assert.That(consumer.Configuration, Is.SameAs(source)); Assert.That(source.Speed, Is.EqualTo(4));
+                var repeat = SettingsAuthoring.Commit(_draft, Review()); Assert.That(repeat.Created, Is.Empty); Assert.That(repeat.Changed, Is.Empty);
+                Undo.PerformUndo(); Assert.That(consumer.Configuration, Is.Null); Assert.That(_scope.GetComponentsInChildren<SettingsTargetConnection>(), Is.Empty);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(source); }
+        }
+        [Test] public void SharedSourceRejectsDifferentConsumerListAndReviewCanReplaceItExplicitly()
+        {
+            var source = ScriptableObject.CreateInstance<SettingsSetupTestConfiguration>();
+            try
+            {
+                var first = _scope.AddComponent<SettingsSetupTestConsumer>(); var second = new GameObject("second").AddComponent<SettingsSetupTestConsumer>(); second.transform.SetParent(_scope.transform);
+                _draft.Target = source; _draft.Consumers = new[] { new SettingsConsumerBinding(first, "Configuration") }; _draft.ConsumersReadLive = true;
+                Assert.That(SettingsAuthoring.Commit(_draft, Review()).Succeeded, Is.True);
+                _draft.Consumers = new[] { new SettingsConsumerBinding(first, "Configuration"), new SettingsConsumerBinding(second, "Configuration") };
+                Assert.That(SettingsAuthoring.Review(_draft).Issues.Any(issue => issue.Code == "consumer_scope_conflict"), Is.True);
+                _draft.ReplaceBinding = true; Assert.That(SettingsAuthoring.Commit(_draft, Review()).Succeeded, Is.True);
+                Assert.That(_scope.GetComponentsInChildren<SettingsTargetConnection>().Length, Is.EqualTo(1)); Assert.That(second.Configuration, Is.SameAs(source));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(source); }
+        }
+        [Test] public void ChangedConsumerReferenceInvalidatesReviewAndFailureRestoresPriorReference()
+        {
+            var source = ScriptableObject.CreateInstance<SettingsSetupTestConfiguration>(); var prior = ScriptableObject.CreateInstance<SettingsSetupTestConfiguration>();
+            try
+            {
+                var consumer = _scope.AddComponent<SettingsSetupTestConsumer>(); _draft.Target = source; _draft.Consumers = new[] { new SettingsConsumerBinding(consumer, "Configuration") }; _draft.ConsumersReadLive = true; _draft.ReplaceConsumerReferences = true;
+                var review = Review(); consumer.Configuration = prior;
+                Assert.That(SettingsAuthoring.Commit(_draft, review).Issues.Any(issue => issue.Code == "review_stale"), Is.True);
+                typeof(SettingsAuthoring).GetField("CommitCheckpoint", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, (Action<string>)(stage => { if (stage == "connection") throw new InvalidOperationException("Injected after consumer wiring"); }));
+                Assert.That(SettingsAuthoring.Commit(_draft, Review()).Succeeded, Is.False);
+                Assert.That(consumer.Configuration, Is.SameAs(prior)); Assert.That(_scope.GetComponentsInChildren<SettingsTargetConnection>(), Is.Empty);
+                Assert.That(AssetDatabase.LoadAssetAtPath<SettingDefinition>(_draft.DefinitionPath), Is.Null);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(source); UnityEngine.Object.DestroyImmediate(prior); }
+        }
+        [Test] public void ConnectionReportNeverClaimsEditModeRuntimeActivation()
+        {
+            Assert.That(SettingsConnectionStatus.Inspect(_draft).Single(item => item.Area == "Runtime target").State, Is.EqualTo("Not checked"));
+            Assert.That(SettingsConnectionStatus.Inspect(_draft).Single(item => item.Area == "Provider registration").State, Is.EqualTo("Needs attention"));
+            Assert.That(SettingsAuthoring.Commit(_draft, Review()).Succeeded, Is.True);
+            Assert.That(SettingsConnectionStatus.Inspect(_draft).Single(item => item.Area == "Provider registration").State, Is.EqualTo("Verified"));
+        }
+        [Test] public async Task OptionalUiViewsShareOnePreviewWithoutAssetOrRuntimeEffects()
+        {
+            var issue = Geurts.GameForge.God.Editor.ForgeSettingsAuthoring.MenuEligibility(out var bridge);
+            if (issue != null) Assert.Ignore("Optional UI fixture is not present: " + issue);
+            var metadata = _draft.Definition.Describe();
+            using (var preview = await SettingsPreviewSession.CreateAsync(new[] { metadata }))
+            using (var inline = bridge.CreatePreview(preview, new[] { metadata.Id }, null))
+            using (var popout = bridge.CreatePreview(preview, new[] { metadata.Id }, null))
+            {
+                Assert.That(inline.Root, Is.Not.SameAs(popout.Root));
+                preview.Stage(metadata.Id, ForgeSettingValue.Float(14));
+                var left = inline.Root.Q<UnityEngine.UIElements.ListView>().itemsSource.Cast<ForgeSettingState>().Single();
+                var right = popout.Root.Q<UnityEngine.UIElements.ListView>().itemsSource.Cast<ForgeSettingState>().Single();
+                Assert.That(left.Definition.Id, Is.EqualTo(right.Definition.Id));
+                await preview.ApplyAsync(); Assert.That(preview.Snapshot().Single().Effective.AsNumber(), Is.EqualTo(14));
+                popout.Dispose(); Assert.That(preview.Stage(metadata.Id, ForgeSettingValue.Float(19)), Is.Null); preview.Cancel();
                 Assert.That(_target.Speed, Is.EqualTo(3)); Assert.That(AssetDatabase.IsValidFolder(_folder), Is.False);
             }
         }

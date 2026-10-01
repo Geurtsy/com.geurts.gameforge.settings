@@ -35,6 +35,7 @@ namespace Geurts.GameForge.Settings.Editor
                     if (issue == null && SettingsFieldPath.IsContainer(field.FieldType))
                     {
                         if (ancestors.Contains(field.FieldType)) issue = "Cyclic paths are unsupported.";
+                        else if (ancestors.Count >= 8) issue = "Nested paths deeper than eight containers require an owner adapter.";
                         else { Walk(field.FieldType, path + ".", new HashSet<Type>(ancestors), result, references); continue; }
                     }
                     issue ??= references ? (typeof(ScriptableObject).IsAssignableFrom(field.FieldType) ? null : "Choose a ScriptableObject reference field.") : SettingsFieldPath.ValueIssue(field.FieldType);

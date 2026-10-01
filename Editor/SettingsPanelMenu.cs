@@ -66,6 +66,7 @@ namespace Geurts.GameForge.Settings.Editor
             if ((bridge == null) != (_bridge == null)) { _bridge = bridge; BuildMenu(); return; }
             _bridge = bridge; if (_menuEligibility != null) _menuEligibility.text = reason ?? "Settings and UI Foundations are ready for menu authoring.";
             foreach (var action in _menuActions) action.SetEnabled(issue == null);
+            _menuReviewRoot?.Q<Button>("connect_to_my_menu")?.SetEnabled(issue == null && _menuReview?.CanCommit == true);
             if (reason != null && reason != _lastEligibility) _preview?.Suspend(reason);
             _lastEligibility = reason;
         }
