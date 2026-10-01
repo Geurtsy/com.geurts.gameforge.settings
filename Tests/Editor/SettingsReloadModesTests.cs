@@ -22,16 +22,14 @@ namespace Geurts.GameForge.Settings.Tests
             bool priorEnabled = EditorSettings.enterPlayModeOptionsEnabled; var priorOptions = EditorSettings.enterPlayModeOptions;
             var previousScenes = EditorSceneManager.GetSceneManagerSetup();
             string root = "Assets/_Project/Testing/Fixtures/settings_reload_" + (int)options;
-            void Folder(string path) { if (AssetDatabase.IsValidFolder(path)) return; string parent = System.IO.Path.GetDirectoryName(path).Replace('\\', '/'); Folder(parent); AssetDatabase.CreateFolder(parent, System.IO.Path.GetFileName(path)); }
             Folder(root + "/Resources");
-            T Asset<T>(string path) where T : ScriptableObject { var asset = AssetDatabase.LoadAssetAtPath<T>(root + "/" + path); if (asset == null) { asset = ScriptableObject.CreateInstance<T>(); AssetDatabase.CreateAsset(asset, root + "/" + path); } return asset; }
             try
             {
                 EditorSettings.enterPlayModeOptionsEnabled = true; EditorSettings.enterPlayModeOptions = options;
-                var source = Asset<SettingsSetupTestConfiguration>("source.asset");
-                var definition = Asset<SettingDefinition>("value.asset"); string id = "game.reload" + (int)options + ".speed";
+                var source = Asset<SettingsSetupTestConfiguration>(root, "source.asset");
+                var definition = Asset<SettingDefinition>(root, "value.asset"); string id = "game.reload" + (int)options + ".speed";
                 definition.Configure(id, "game.reload" + (int)options, "Reload value", "A live reference across Play sessions", ForgeSettingValue.Float(5), SettingsTargetConnection.AdapterKey, 0, 30);
-                var catalogue = Asset<SettingsCatalogue>("Resources/catalogue.asset"); catalogue.Configure(definition);
+                var catalogue = Asset<SettingsCatalogue>(root, "Resources/catalogue.asset"); catalogue.Configure(definition);
                 foreach (var asset in new UnityEngine.Object[] { source, definition, catalogue }) { EditorUtility.SetDirty(asset); AssetDatabase.SaveAssetIfDirty(asset); }
                 var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
                 source = AssetDatabase.LoadAssetAtPath<SettingsSetupTestConfiguration>(root + "/source.asset"); definition = AssetDatabase.LoadAssetAtPath<SettingDefinition>(root + "/value.asset");
@@ -47,8 +45,8 @@ namespace Geurts.GameForge.Settings.Tests
                     var currentConsumer = currentScope.GetComponent<SettingsSetupTestConsumer>(); var currentConnection = currentScope.GetComponent<SettingsTargetConnection>();
                     double deadline = Time.realtimeSinceStartupAsDouble + 12; IForgeSettingsService service = null;
                     while (Time.realtimeSinceStartupAsDouble < deadline)
-                    { BrickHost.Current?.TryGet(out service); if (service?.Snapshot().Any(state => state.Definition.Id == id && state.Available && state.Effective != null) == true) break; yield return null; }
-                    Assert.That(service?.Snapshot().Any(state => state.Definition.Id == id && state.Available && state.Effective != null), Is.True, currentConnection.Status);
+                    { BrickHost.Current?.TryGet(out service); if (Activated(service, id)) break; yield return null; }
+                    Assert.That(Activated(service, id), Is.True, currentConnection.Status);
                     var authored = AssetDatabase.LoadAssetAtPath<SettingsSetupTestConfiguration>(root + "/source.asset");
                     Assert.That(currentConsumer.Configuration, Is.SameAs(currentConnection.RuntimeTarget)); Assert.That(currentConsumer.Configuration, Is.Not.SameAs(authored)); Assert.That(authored.Speed, Is.EqualTo(4));
                     var clone = currentConnection.RuntimeTarget; currentConnection.enabled = false; yield return null;
@@ -63,9 +61,19 @@ namespace Geurts.GameForge.Settings.Tests
             finally
             {
                 EditorSettings.enterPlayModeOptions = priorOptions; EditorSettings.enterPlayModeOptionsEnabled = priorEnabled;
-                if (!EditorApplication.isPlaying) { EditorSceneManager.RestoreSceneManagerSetup(previousScenes); if (AssetDatabase.IsValidFolder(root)) AssetDatabase.DeleteAsset(root); }
+                if (!EditorApplication.isPlaying)
+                {
+                    if (previousScenes != null && previousScenes.Any(item => item.isActive && item.isLoaded && !string.IsNullOrEmpty(item.path))) EditorSceneManager.RestoreSceneManagerSetup(previousScenes);
+                    else EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                    if (AssetDatabase.IsValidFolder(root)) AssetDatabase.DeleteAsset(root);
+                }
             }
         }
+        private static bool Activated(IForgeSettingsService service, string id)
+        { if (service == null) return false; foreach (var state in service.Snapshot()) if (state.Definition.Id == id) return state.Available && state.Effective != null; return false; }
+        private static void Folder(string path) { if (AssetDatabase.IsValidFolder(path)) return; string parent = System.IO.Path.GetDirectoryName(path).Replace('\\', '/'); Folder(parent); AssetDatabase.CreateFolder(parent, System.IO.Path.GetFileName(path)); }
+        private static T Asset<T>(string root, string path) where T : ScriptableObject
+        { var asset = AssetDatabase.LoadAssetAtPath<T>(root + "/" + path); if (asset == null) { asset = ScriptableObject.CreateInstance<T>(); AssetDatabase.CreateAsset(asset, root + "/" + path); } return asset; }
         [UnityTearDown] public IEnumerator CleanupAfterFailure()
         {
             if (EditorApplication.isPlaying) yield return new ExitPlayMode();

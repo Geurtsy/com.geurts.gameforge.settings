@@ -92,6 +92,8 @@ namespace Geurts.GameForge.Settings.Editor
                         var connections = SceneConnections(draft);
                         foreach (var connection in connections)
                         {
+                            if (connection.Source == draft.Target && InScope(connection, draft) && connection.Bindings.Any(binding => binding.Definition != null && binding.Definition.Describe().Owner != metadata.Owner))
+                                Issue("source_owner_conflict", "This target's connection already belongs to another settings owner.", "Use that owner for the new field or select another explicit scope.", connection);
                             if (draft.Target is ScriptableObject && connection.Source == draft.Target && InScope(connection, draft) && !ConsumersMatch(connection, draft))
                             {
                                 if (!draft.ReplaceBinding) Issue("consumer_scope_conflict", "This source already has a runtime copy in the selected scope with different consumers.", "Select the same complete consumer list, or review Replace Selected Binding to change the shared list.", connection);

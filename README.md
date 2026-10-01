@@ -1,22 +1,24 @@
 # Geurts Game Forge Settings System
 
-**Version:** 0.4.3 preview · **Package:** com.geurts.gameforge.settings · **Unity:** 6000.6.3f1
+**Version:** 0.5.0 preview · **Package:** com.geurts.gameforge.settings · **Unity:** 6000.6.3f1
 
 ## Implemented scope
 
-This implementation provides authored definitions, optional effect providers, shared pending/committed/effective/persisted state, explicit Apply/Cancel, rule validation, independent partial success, linked restoration, deferred activation, bounded XML storage, custom presets, recovery and external merge. UI Foundations 0.8.1 adds opt-in controls and dialogs through neutral God contracts.
+This implementation provides authored definitions, optional effect providers, shared pending/committed/effective/persisted state, explicit Apply/Cancel, rule validation, independent partial success, linked restoration, deferred activation, bounded XML storage, custom presets, recovery and external merge. UI Foundations 0.11.0 supplies optional Auto Settings Menu controls, reviewed menu wiring and isolated previews through neutral God contracts.
 
 **This release provides the implemented Settings System.** The generic framework, authoring workflow, optional UI integration and conditional adapters are implemented. Consult [progress and evidence](Documentation~/ImplementationPlan/11_ProgressAndEvidence.md), [all 178 catalogue dispositions](Documentation~/ImplementationPlan/CatalogueCoverage.md) and [all 116 acceptance mappings](Documentation~/ImplementationPlan/AcceptanceEvidence.md) for the exact tested scope. All checks stay in the background. Native display, physical-input and audible acceptance remain unverified. Audio 0.3.0 supplies optional native mixer adapters; game-specific algorithms remain with their owners.
 
 ## Install and update
 
-This release requires the accompanying **God 0.22.0** neutral contracts and **Unity Input System 1.20.0**. Import licensed **Odin Inspector** and **Quantum Console** separately through their supported distributions. No vendor assets are redistributed. God is the only required Geurts brick. UI, Audio and Diagnostics remain optional; the URP integration assembly is conditional on URP 17 or later.
+This release requires the accompanying **God 0.29.0** neutral contracts and **Unity Input System 1.20.0**. Import licensed **Odin Inspector** and **Quantum Console** separately through their supported distributions. No vendor assets are redistributed. God is the only required Geurts brick. UI, Audio and Diagnostics remain optional; the URP integration assembly is conditional on URP 17 or later.
 
 Open **Tools > Geurts Game Forge > Game Forge God**, refresh the catalogue and install this brick. To update an installed copy, check for updates and use God's explicit Update action. A catalogue refresh alone does not update installed packages. Install only the verified immutable Git source. Source checkouts are authoring workspaces; push a candidate to Git and pin that commit in an isolated validation project while the consumer keeps its previous published version. Private repository access requires an authenticated Git client.
 
-Open **Tools > Geurts Game Forge > Settings System** or its entry in God's **Installed Brick Menus**. Follow the three steps: **Add setting → Save setting**, **Create runtime list**, then **Check setup and test in Play Mode**. Two built-in starters provide a simple first setting. Advanced configuration and tools stay available in collapsed sections. See the [short beginner guide](Documentation~/Authoring.md#quick-start).
+Open **Tools > Geurts Game Forge > Settings System** or its entry in God's **Installed Brick Menus**. Use **Your Settings**, **Connections**, and **Auto Settings Menu**:
 
-Opening and preparing drafts are read-only. Saving and creating a runtime list are explicit actions that create new assets in the correct authoring folders; existing assets remain intact. Completion ticks are rechecked from the selected asset and its runtime-list reference. Configuration validation does not claim that gameplay testing passed.
+**Create Setting → choose type/default → Connect Target and consumers → Create and Connect → configure Auto Settings Menu → preview → Connect to My Menu → check in the game.**
+
+The panel and public APIs share reviewed setup, Undo, duplicate prevention, conflict checks and explicit saving. Supported serialized fields need no adapter script. ScriptableObject changes use one owned runtime copy wired to selected consumers; authored source assets remain unchanged. Preview uses isolated values and the real renderer. Auto Settings Menu additionally requires optional UI Foundations 0.11.0; native layout/input acceptance remains unverified. Read the [short guide and support boundary](Documentation~/Authoring.md#quick-start).
 
 ## Source and extension points
 
@@ -33,7 +35,7 @@ Read the consuming project's exact active Geurts documentation entry and manifes
 
 `SettingsValueAdapter` connects readable game-owned properties to Apply. The imported **Enemy Aggression demonstration** moves only its separate demonstration object. It neither selects nor changes the game's NPC rules. A new property using this adapter needs no Settings-core change.
 
-With UI Foundations 0.8.1, explicitly add `UiSettingsConnection` to the existing `UserInterfaceHost` and bind a chosen menu action to `OpenSettings`. The generated screen uses the host's existing Appearance service and navigation. For manual Inspector authoring, select a **Setting** control and assign its definition reference or stable ID; connect Apply/Cancel to `ApplyChanges`/`CancelChanges`. Wire `RequestQuit` when the game wants quitting to resolve pending Settings edits. Programmatic views can insert and own `UiSettingsBinding.Root`. Required custom structured renderers are explicit `UiSettingsRenderer` assets in Resources. Native visual and physical input acceptance remains unverified.
+With UI Foundations 0.11.0, use **Auto Settings Menu > Connect to My Menu** to review and author the real connection. The advanced `UiSettingsConnection` API remains available. The generated screen uses the host's existing Appearance service and navigation. For manual Inspector authoring, select a **Setting** control and assign its definition reference or stable ID; connect Apply/Cancel to `ApplyChanges`/`CancelChanges`. Wire `RequestQuit` when the game wants quitting to resolve pending Settings edits. Programmatic views can insert and own `UiSettingsBinding.Root`. Required custom structured renderers are explicit `UiSettingsRenderer` assets in Resources. Native visual and physical input acceptance remains unverified.
 
 `SettingsInputConnection` and `SettingsProviderHost` provide Inspector wiring for an explicit PlayerInput, source action asset and gameplay maps. The underlying `SettingsInputProvider` creates a private clone, which the connection adopts only on accepted activation/application. Rebinding captures on another working clone, stages stable action/binding identities, validates complete modifier chords and declared simultaneous contexts, and uses God's shared input-suspension leases. It does not replace an existing EventSystem or select a pause policy. Real gamepad capture/navigation remains unverified.
 

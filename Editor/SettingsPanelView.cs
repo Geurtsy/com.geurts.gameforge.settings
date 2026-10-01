@@ -173,7 +173,10 @@ namespace Geurts.GameForge.Settings.Editor
         {
             if (_disposed || EditorApplication.timeSinceStartup < _nextCheck) return; _nextCheck = EditorApplication.timeSinceStartup + 0.5;
             RefreshEligibility();
+            var issue = SetupEligibility(); _reviewRoot?.Q<Button>("create_and_connect")?.SetEnabled(issue == null && _review?.CanCommit == true);
+            var label = _areas[1].Q<Label>("setup_eligibility"); if (label != null) label.text = issue?.ToString() ?? "Settings authoring is available.";
         }
+        private static ForgeAuthoringIssue SetupEligibility() => ForgeSettingsAuthoring.MutationIssue() ?? ForgeSettingsAuthoring.ModuleIssue(SettingsBrick.PackageId, new Version(0, 5, 0));
         private void ReleaseInspector() { _areas[0].Unbind(); _serialized?.Dispose(); _serialized = null; if (_inspector != null) UnityEngine.Object.DestroyImmediate(_inspector); _inspector = null; }
         private void Status(string message) { _status.text = message; _status.style.color = ForgeEditorTheme.Text; }
         public void Dispose()
