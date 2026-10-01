@@ -20,7 +20,11 @@ namespace Geurts.GameForge.Settings.Tests
     public sealed class SettingsBeginnerWindowTests
     {
         private static void Submit(VisualElement root, string name)
-        { var button = root.Q<Button>(name); Assert.That(button, Is.Not.Null, name); Assert.That(button.enabledInHierarchy, Is.True, name); using (var submit = NavigationSubmitEvent.GetPooled()) button.SendEvent(submit); }
+        {
+            var button = root.Q<Button>(name); Assert.That(button, Is.Not.Null, name); Assert.That(button.enabledInHierarchy, Is.True, name);
+            // Invoke Unity's actual Clickable callback in process; no OS input or foreground-window control.
+            using (var submit = NavigationSubmitEvent.GetPooled()) typeof(Clickable).GetMethod("Invoke", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(button.clickable, new object[] { submit });
+        }
         private static void Folder(string path)
         { if (AssetDatabase.IsValidFolder(path)) return; Folder(Path.GetDirectoryName(path).Replace('\\', '/')); AssetDatabase.CreateFolder(Path.GetDirectoryName(path).Replace('\\', '/'), Path.GetFileName(path)); }
         [Test] public void PanelControlsCreateNumericSettingAndWireScriptableObjectWithoutCode()

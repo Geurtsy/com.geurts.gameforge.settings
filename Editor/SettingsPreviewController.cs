@@ -77,7 +77,8 @@ namespace Geurts.GameForge.Settings.Editor
     public sealed class SettingsPreviewWindow : EditorWindow
     {
         internal SettingsPreviewController Owner;
-        internal VisualElement PreviewRoot { get; private set; } = new VisualElement();
+        private VisualElement _previewRoot;
+        internal VisualElement PreviewRoot => _previewRoot ??= new VisualElement();
         public void CreateGUI()
         {
             rootVisualElement.Clear(); ForgeEditorTheme.ApplyToolkit(rootVisualElement);
