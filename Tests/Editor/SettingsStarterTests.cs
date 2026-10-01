@@ -29,7 +29,7 @@ namespace Geurts.GameForge.Settings.Tests
             Assert.That(package.version, Is.EqualTo(brick.Version));
             Assert.That(brick.Dependencies, Is.EqualTo(new[] { BrickHost.GodId }));
             Assert.That(package.dependencies.Count(dependency => dependency.name.StartsWith("com.geurts.", StringComparison.Ordinal)), Is.EqualTo(1));
-            Assert.That(package.dependencies.Single(dependency => dependency.name == BrickHost.GodId).version, Is.EqualTo("0.22.0"));
+            Assert.That(package.dependencies.Single(dependency => dependency.name == BrickHost.GodId).version, Is.EqualTo("0.29.0"));
             Assert.That(typeof(SettingsBrick).GetCustomAttribute<BrickAttribute>(), Is.Not.Null);
             Assert.That(typeof(SettingsBrick).GetCustomAttribute<PreserveAttribute>(), Is.Not.Null);
             Assert.That(File.ReadAllText(Path.Combine(package.resolvedPath, "Runtime", "link.xml")), Does.Contain(typeof(SettingsBrick).FullName));

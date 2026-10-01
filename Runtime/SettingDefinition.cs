@@ -36,7 +36,7 @@ namespace Geurts.GameForge.Settings
         private int _order;
         [SerializeField, Tooltip("Unit suffix displayed next to numeric controls."), BoxGroup("Presentation")]
         private string _units = "";
-        [SerializeField, Tooltip("Include in automatically generated menus."), BoxGroup("Presentation")]
+        [SerializeField, LabelText("Show in Auto Settings Menu"), Tooltip("Include in Auto Settings Menu. Hidden settings remain registered and validated."), BoxGroup("Presentation")]
         private bool _exposed = true;
         [SerializeField, Tooltip("Hide unavailable controls; otherwise disable them with the reason."), BoxGroup("Presentation")]
         private bool _hideUnavailable;
@@ -108,6 +108,9 @@ namespace Geurts.GameForge.Settings
         /// <param name="label">Human-readable label.</param>
         /// <param name="category">Reusable authored category, or null to use inline presentation.</param>
         public void ConfigurePresentation(string label, SettingsCategory category) { _label = label; _categoryAsset = category; }
+        /// <summary>Configures menu presentation and the explicit plain-text bound without changing serialized identity.</summary>
+        public void ConfigureMenu(string category, int order, bool exposed, string units = "", int maximumLength = 32768)
+        { _category = category; _order = order; _exposed = exposed; _units = units; _maximumLength = maximumLength; }
         /// <summary>Explicitly adopts a reviewed baseline. Never called by registration or opening an inspector.</summary>
         /// <param name="value">Typed candidate value.</param>
         public void AdoptDefault(ForgeSettingValue value)

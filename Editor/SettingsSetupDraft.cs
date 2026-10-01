@@ -1,0 +1,45 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using Geurts.GameForge.God;
+using Geurts.GameForge.God.Editor;
+using UnityEngine;
+
+namespace Geurts.GameForge.Settings.Editor
+{
+    /// <summary>Unsaved authoring state. Discarding it creates no assets, components or registrations.</summary>
+    public sealed class SettingsSetupDraft : IDisposable
+    {
+        public SettingDefinition Definition { get; private set; }
+        public SettingDefinition ExistingDefinition { get; private set; }
+        public string DefinitionPath = "Assets/_Project/Settings/Settings/setting.asset";
+        public SettingsCatalogue Catalogue;
+        public string CataloguePath = "";
+        public GameObject Scope;
+        public SettingsProviderHost Host;
+        public SettingsProviderSource ExistingProvider;
+        public UnityEngine.Object Target;
+        public string MemberPath = "";
+        public SettingsConsumerBinding[] Consumers = Array.Empty<SettingsConsumerBinding>();
+        public bool ConsumersReadLive;
+        public bool ReplaceBinding;
+        public bool IsDisposed => Definition == null;
+        public SettingsSetupDraft(SettingDefinition existing = null)
+        {
+            ExistingDefinition = existing;
+            Definition = existing == null ? ScriptableObject.CreateInstance<SettingDefinition>() : UnityEngine.Object.Instantiate(existing);
+            Definition.hideFlags = HideFlags.HideAndDontSave;
+            if (existing == null) Definition.Configure("game.settings.custom_setting", "game.settings", "Custom Setting", "Choose what this setting controls.", ForgeSettingValue.Float(1), SettingsTargetConnection.AdapterKey, 0, 30);
+        }
+        public void Dispose() { if (Definition != null) UnityEngine.Object.DestroyImmediate(Definition); Definition = null; }
+        internal void Accept(SettingDefinition definition, SettingsCatalogue catalogue)
+        { ExistingDefinition = definition; Catalogue = catalogue; }
+    }
+    public sealed class SettingsSetupReview
+    {
+        public string Fingerprint { get; internal set; }
+        public readonly List<string> Changes = new List<string>();
+        public readonly List<ForgeAuthoringIssue> Issues = new List<ForgeAuthoringIssue>();
+        public bool CanCommit => !Issues.Exists(issue => issue.Severity == FORGE_AUTHORING_SEVERITY.ERROR);
+    }
+}
