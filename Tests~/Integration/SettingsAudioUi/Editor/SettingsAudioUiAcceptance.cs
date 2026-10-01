@@ -78,7 +78,7 @@ namespace Geurts.ReleaseIntegration
             AssertGain(1);
 
             var window = ScriptableObject.CreateInstance<ReleaseAcceptanceWindow>();
-            // Unshown production element trees exercise bindings; native display is a separate acceptance gate.
+            window.Show(); // Hidden batch Editor panel for real event dispatch; no desktop input or visual acceptance claim.
             try
             {
                 using (var first = new UiSettingsBinding(_settings, Music))
