@@ -18,7 +18,7 @@ The user ended the interview and delegated the remaining decisions to recommende
 2. Open the real Windows workspace in Codex. Make the Settings source checkout, consuming Unity project and any separately scoped God/UI source checkouts available.
 3. Paste the **Starting instruction** from [Codex Start Here](00_CodexStartHere.md). It directs Codex to read the active Forge entry and manifest before implementing this plan.
 
-Do **not** place this folder inside `GeurtsGameForgeDocumentation/`, which is a managed reference snapshot. Do not replace `Assets`, `Packages`, project settings, existing native agent guides or a live game's scenes. These are Markdown planning files, not an installable Unity package or patch.
+Do **not** place this folder inside `GeurtsGameForgeCommandments/`, which is a managed reference snapshot. Do not replace `Assets`, `Packages`, project settings, existing native agent guides or a live game's scenes. These are Markdown planning files, not an installable Unity package or patch.
 
 ## Reading map
 

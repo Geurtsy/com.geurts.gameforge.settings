@@ -16,19 +16,19 @@ The reviewed package README/integration documentation describes supported surfac
 
 ### S01: documentation entry
 
-[AI_READ_FIRST.md, 0.24.1](https://github.com/Geurtsy/GeurtsGameForge_Documentation/blob/877827e5099437264ba792ba827140cd50204324/AI_READ_FIRST.md). Entry/manifest sequence, single-snapshot boundary, versioning and managed documentation separation. Read initially from main and resolved to the commit shown above.
+[AI_READ_FIRST.md, 0.24.1](https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/877827e5099437264ba792ba827140cd50204324/AI_READ_FIRST.md). Entry/manifest sequence, single-snapshot boundary, versioning and managed documentation separation. Read initially from main and resolved to the commit shown above.
 
 ### S02: manifest
 
-[GeurtsTechniqueManifest.md, 0.24.1](https://github.com/Geurtsy/GeurtsGameForge_Documentation/blob/877827e5099437264ba792ba827140cd50204324/GeurtsTechniqueManifest.md). Selects applicable current technical authorities, ForgeDevelopment reading scope and version registry. Current generic techniques supersede the uploaded historical paths for the subjects they own.
+[GeurtsTechniqueManifest.md, 0.24.1](https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/877827e5099437264ba792ba827140cd50204324/GeurtsTechniqueManifest.md). Selects applicable current technical authorities, ForgeDevelopment reading scope and version registry. Current generic techniques supersede the uploaded historical paths for the subjects they own.
 
 ### S03: technical authority
 
-[GeurtsTechnicalTechnique.md, 0.12.12](https://github.com/Geurtsy/GeurtsGameForge_Documentation/blob/877827e5099437264ba792ba827140cd50204324/GeurtsTechniques/GeurtsTechnicalTechnique.md). Unity 6000.3 target, Windows authoring/build workflow, CRLF text, licensed Odin and Quantum Console baseline, UI Toolkit/Odin rules, lifecycle cleanup, code documentation and honest verification. Follow this owner rather than a copied technical-priority list in the plan.
+[GeurtsTechnicalTechnique.md, 0.12.12](https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/877827e5099437264ba792ba827140cd50204324/GeurtsTechniques/GeurtsTechnicalTechnique.md). Unity 6000.3 target, Windows authoring/build workflow, CRLF text, licensed Odin and Quantum Console baseline, UI Toolkit/Odin rules, lifecycle cleanup, code documentation and honest verification. Follow this owner rather than a copied technical-priority list in the plan.
 
 ### S04: brick contract and actual catalogue
 
-[GeurtsBrickContract.md, 1.7.0](https://github.com/Geurtsy/GeurtsGameForge_Documentation/blob/877827e5099437264ba792ba827140cd50204324/GeurtsTechniques/GeurtsBrickContract.md) and [GeurtsBrickCatalogue.json, package 0.24.1](https://github.com/Geurtsy/GeurtsGameForge_Documentation/blob/877827e5099437264ba792ba827140cd50204324/GeurtsTechniques/GeurtsBrickCatalogue.json). God-only required Geurts dependency, optional peer contracts, lifecycle, package identity, store/removal boundaries and verified immutable release sources. Catalogue release availability is not proof of runtime functionality.
+[GeurtsBrickContract.md, 1.7.0](https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/877827e5099437264ba792ba827140cd50204324/GeurtsTechniques/GeurtsBrickContract.md) and [GeurtsBrickCatalogue.json, package 0.24.1](https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/877827e5099437264ba792ba827140cd50204324/GeurtsTechniques/GeurtsBrickCatalogue.json). God-only required Geurts dependency, optional peer contracts, lifecycle, package identity, store/removal boundaries and verified immutable release sources. Catalogue release availability is not proof of runtime functionality.
 
 ### S05: Settings starter
 
@@ -48,23 +48,23 @@ The reviewed package README/integration documentation describes supported surfac
 
 ### S09: agent setup boundary
 
-[GeurtsAIAgentSetupTechnique.md, 2.0.2](https://github.com/Geurtsy/GeurtsGameForge_Documentation/blob/877827e5099437264ba792ba827140cd50204324/GeurtsTechniques/GeurtsAIAgentSetupTechnique.md). Routes to the actual entry/manifest; native route and Codex-guide installation are separately scoped actions. This bundle supplies an explicitly pasted task prompt, not a replacement native guide.
+[GeurtsAIAgentSetupTechnique.md, 2.0.2](https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/877827e5099437264ba792ba827140cd50204324/GeurtsTechniques/GeurtsAIAgentSetupTechnique.md). Routes to the actual entry/manifest; native route and Codex-guide installation are separately scoped actions. This bundle supplies an explicitly pasted task prompt, not a replacement native guide.
 
 ### S10: folder ownership
 
-[GeurtsFolderStructureTechnique.md, 0.13.1](https://github.com/Geurtsy/GeurtsGameForge_Documentation/blob/877827e5099437264ba792ba827140cd50204324/GeurtsTechniques/GeurtsFolderStructureTechnique.md). Relevant sections cover Docs versus managed reference content, project-authored Settings/UI assets, supported Unity asset ownership and preservation. The plan folder is project documentation, not a new generic managed-folder creation tool.
+[GeurtsFolderStructureTechnique.md, 0.13.1](https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/877827e5099437264ba792ba827140cd50204324/GeurtsTechniques/GeurtsFolderStructureTechnique.md). Relevant sections cover Docs versus managed reference content, project-authored Settings/UI assets, supported Unity asset ownership and preservation. The plan folder is project documentation, not a new generic managed-folder creation tool.
 
 ### S11: shared Editor presentation
 
-[GeurtsEditorUIThemeTechnique.md, 1.2.0](https://github.com/Geurtsy/GeurtsGameForge_Documentation/blob/877827e5099437264ba792ba827140cd50204324/GeurtsTechniques/GeurtsEditorUIThemeTechnique.md). Shared God theme/window/inspector APIs, green-accent dark Editor presentation, actual disabled reasons and visual checks. Runtime game UI is outside this Editor-only theme authority.
+[GeurtsEditorUIThemeTechnique.md, 1.2.0](https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/877827e5099437264ba792ba827140cd50204324/GeurtsTechniques/GeurtsEditorUIThemeTechnique.md). Shared God theme/window/inspector APIs, green-accent dark Editor presentation, actual disabled reasons and visual checks. Runtime game UI is outside this Editor-only theme authority.
 
 ### S12: automation
 
-[GeurtsGameForgeAutomationTechnique.md, 0.9.1](https://github.com/Geurtsy/GeurtsGameForge_Documentation/blob/877827e5099437264ba792ba827140cd50204324/GeurtsTechniques/GeurtsGameForgeAutomationTechnique.md). Source inspection, scoped reusable implementation, safe Unity-owned serialization, small validated changes and truthful outcomes.
+[GeurtsGameForgeAutomationTechnique.md, 0.9.1](https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/877827e5099437264ba792ba827140cd50204324/GeurtsTechniques/GeurtsGameForgeAutomationTechnique.md). Source inspection, scoped reusable implementation, safe Unity-owned serialization, small validated changes and truthful outcomes.
 
 ### S13: diagnostics integration
 
-[GeurtsDiagnosticsTechnique.md, 0.3.10](https://github.com/Geurtsy/GeurtsGameForge_Documentation/blob/877827e5099437264ba792ba827140cd50204324/GeurtsTechniques/GeurtsDiagnosticsTechnique.md). Relevant logging, classification, health/inspection, input-focus and absent-Diagnostics command-policy boundaries. Existing metric ownership remains with Diagnostics; Settings does not create a replacement metrics stack.
+[GeurtsDiagnosticsTechnique.md, 0.3.10](https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/877827e5099437264ba792ba827140cd50204324/GeurtsTechniques/GeurtsDiagnosticsTechnique.md). Relevant logging, classification, health/inspection, input-focus and absent-Diagnostics command-policy boundaries. Existing metric ownership remains with Diagnostics; Settings does not create a replacement metrics stack.
 
 ### S14: God package overview
 

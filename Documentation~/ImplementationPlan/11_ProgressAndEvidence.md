@@ -16,7 +16,7 @@ Completion changes cover synchronous runtime shutdown before service disposal, c
 
 ## Authoritative source and working copies
 
-The exact required documentation copy is `C:/Users/david/Documents/GitHub/GeurtsGameForge/UNITY_TEST_GeurtsGameForge/GeurtsGameForgeDocumentation`, package 0.24.2. AI_READ_FIRST and its manifest were read first, followed by the selected Technical 0.12.13, Brick Contract 1.7.0, Catalogue 0.24.2, Editor Theme 1.2.0, Diagnostics 0.3.10, Automation 0.9.1 and Folder Structure 0.13.1 guidance from that same copy. The fetched documentation does not record its source commit locally. It was not replaced; project game-design documents were not inspected or changed.
+The exact required documentation copy is `C:/Users/david/Documents/GitHub/GeurtsGameForge/UNITY_TEST_GeurtsGameForge/GeurtsGameForgeCommandments`, package 0.24.2. AI_READ_FIRST and its manifest were read first, followed by the selected Technical 0.12.13, Brick Contract 1.7.0, Catalogue 0.24.2, Editor Theme 1.2.0, Diagnostics 0.3.10, Automation 0.9.1 and Folder Structure 0.13.1 guidance from that same copy. The fetched documentation does not record its source commit locally. It was not replaced; project game-design documents were not inspected or changed.
 
 Implementation sources are durable isolated Git checkouts under `C:/Users/david/Documents/GitHub/GeurtsSettingsImplementation/`:
 
