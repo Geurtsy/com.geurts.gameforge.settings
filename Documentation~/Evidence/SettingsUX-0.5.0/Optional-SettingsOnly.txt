@@ -3,5 +3,5 @@ Unity=6000.6.3f1
 Eligibility=module_unavailable: UI Foundations isn't installed.
 Settings=True
 UI=False
-com.geurts.gameforge.settings 0.5.0 com.geurts.gameforge.settings@https://github.com/Geurtsy/com.geurts.gameforge.settings.git#dcab1eafee9b827779a8f037cf1b285354fe5cd3
-com.geurts.gameforge.god 0.29.0 com.geurts.gameforge.god@https://github.com/Geurtsy/com.geurts.gameforge.god.git#5ede4ef54c5f5d3d77fd0d2d233f4aa798ef53f2
+com.geurts.gameforge.settings 0.5.0 com.geurts.gameforge.settings@https://github.com/Geurtsy/com.geurts.gameforge.settings.git#1a961d2fd0d049bbbaec8a694d809086d63e7468
+com.geurts.gameforge.god 0.30.0 com.geurts.gameforge.god@https://github.com/Geurtsy/com.geurts.gameforge.god.git#0734e642573a27983693cd5175db4ca460d9226f

@@ -1,7 +1,7 @@
 {
   "dependencies": {
     "com.geurts.gameforge.god": {
-      "version": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#5ede4ef54c5f5d3d77fd0d2d233f4aa798ef53f2",
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#0734e642573a27983693cd5175db4ca460d9226f",
       "depth": 0,
       "source": "git",
       "dependencies": {
@@ -10,31 +10,31 @@
         "com.unity.modules.jsonserialize": "1.0.0",
         "com.unity.modules.unitywebrequest": "1.0.0"
       },
-      "hash": "5ede4ef54c5f5d3d77fd0d2d233f4aa798ef53f2"
+      "hash": "0734e642573a27983693cd5175db4ca460d9226f"
     },
     "com.geurts.gameforge.settings": {
-      "version": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#526efcb975019881f5a72f9af049ab2292003a23",
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#68b36e5a1ac51ff9a2194c55d32c5c030ac79f2d",
       "depth": 0,
       "source": "git",
       "dependencies": {
-        "com.geurts.gameforge.god": "0.29.0",
+        "com.geurts.gameforge.god": "0.30.0",
         "com.unity.modules.uielements": "1.0.0",
         "com.unity.modules.terrain": "1.0.0",
         "com.unity.inputsystem": "1.20.0"
       },
-      "hash": "526efcb975019881f5a72f9af049ab2292003a23"
+      "hash": "68b36e5a1ac51ff9a2194c55d32c5c030ac79f2d"
     },
     "com.geurts.gameforge.userinterface": {
-      "version": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#3273db9bb3d1aff5d10d010b0e0b6ebed21a256f",
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#a236923df42b6c1603c4c3ef0553a51cde7db2a3",
       "depth": 0,
       "source": "git",
       "dependencies": {
-        "com.geurts.gameforge.god": "0.29.0",
+        "com.geurts.gameforge.god": "0.30.0",
         "com.unity.inputsystem": "1.20.0",
         "com.unity.ugui": "2.0.0",
         "com.unity.modules.uielements": "1.0.0"
       },
-      "hash": "3273db9bb3d1aff5d10d010b0e0b6ebed21a256f"
+      "hash": "a236923df42b6c1603c4c3ef0553a51cde7db2a3"
     },
     "com.unity.burst": {
       "version": "2.0.0",

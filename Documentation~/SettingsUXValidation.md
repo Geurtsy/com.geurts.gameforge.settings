@@ -1,15 +1,16 @@
 # Settings UX 0.5.0 validation (Preview)
 
-Unity **6000.6.3f1**, Windows x64. Settings 0.5.0, God 0.29.0 and optional UI Foundations 0.11.0 implement the revised Settings UX plan 1.1.0. Native visual, focus, display-scaling and physical-input acceptance (A14) remains **Unverified** under the user's explicit exclusion of desktop control. Automated panel checks do not establish observed beginner usability. The live consumer was not installed, saved, closed or reconfigured.
+Unity **6000.6.3f1**, Windows x64. Settings 0.5.0, God 0.30.0 and optional UI Foundations 0.11.0 implement the revised Settings UX plan 1.1.0. Native visual, focus, display-scaling and physical-input acceptance (A14) remains **Unverified** under the user's explicit exclusion of desktop control. Automated panel checks do not establish observed beginner usability. The live consumer was not installed, saved, closed or reconfigured.
 
 ## Sources and repeatability
 
 Packages were resolved from immutable Git commits in disposable projects. Odin Inspector 4.0.2.4 and Quantum Console 2.6.7 were supplied privately; the full fixture used Input System 1.20.0, uGUI 2.6.0, URP 17.6.0 and Test Framework 1.8.0. See the archived fixture manifest for precise resolved versions. God remains the only mandatory Geurts dependency. No runtime assembly references UnityEditor or the optional peer package.
 
-- Windows player runtime: Settings `b3f18cd114653d18e81679126aab70dbdc6ade2c`, God `a0b6bc996b8f0228197dfca949db476aac1879e4`, UI `c8841f190f7a9d96071c8f281dfb552ed09eeb58`.
-- Final Editor/PlayMode candidate: Settings `526efcb975019881f5a72f9af049ab2292003a23`, God `5ede4ef54c5f5d3d77fd0d2d233f4aa798ef53f2`, UI `3273db9bb3d1aff5d10d010b0e0b6ebed21a256f`.
-- The later Settings changes affect Editor authoring/preview and test fixtures; the player runtime is unchanged. Later God/UI changes are documentation only. Publication commits additionally contain evidence and documentation.
-- Optional matrix: God `5ede4ef`, Settings `dcab1ea`, UI `3273db9`; final Settings changes fix Editor preview-window creation and its tests. Settings-without-UI never creates that window.
+- Final integrated candidates: Settings `68b36e5a1ac51ff9a2194c55d32c5c030ac79f2d`, God `0734e642573a27983693cd5175db4ca460d9226f`, UI `a236923df42b6c1603c4c3ef0553a51cde7db2a3`.
+- God incorporates upstream `4a8484b` (released 0.29.0 Commandments integration); this feature uses the new 0.30.0 version. Documentation retains the concurrent Commandments 0.41.0 ownership migration and its newer BigBang release. The combined source passed the final checks below.
+- Optional-combination checks used the same God/UI and Settings `1a961d2` (before the test-only dependency assertion correction). Each exited 0.
+- Earlier complete candidates passed 242 Editor / 42 Play Mode tests and the same Windows player assertions. Earlier prototype or failed runs remain historical; they are not substitutes for the final integrated evidence below.
+- Publication commits after these candidates add evidence and documentation only. The source diff is checked before release; test results are not relabelled as executions of a different runtime implementation.
 
 Current evidence is in `Documentation~/Evidence/SettingsUX-0.5.0/`. Full local build/import logs remain in `C:/Users/david/Documents/GitHub/GeurtsGameForge/.local/SettingsUXImplementation/Validation/Evidence`. Reproduction helpers and instructions are in `Tools~/Validation`; no licensed assets are redistributed.
 
@@ -19,12 +20,13 @@ Current evidence is in `Documentation~/Evidence/SettingsUX-0.5.0/`. Full local b
 |---|---|---|
 | Full fixture Edit Mode suites (Settings 112, UI 130) | 242/242 passed, no skips; process exit 0 | `EditMode.xml` |
 | Relevant Settings + UI Play Mode suites | 42/42 passed, no skips; process exit 0 | `PlayMode.xml` |
-| Windows Mono | Build succeeded, 0 errors / 0 warnings; 43 runtime assertions and 24 fresh-process assertions passed; both exits 0 | `Mono/` |
+| Windows Mono | Build succeeded, 0 errors / 12 warnings; 43 runtime assertions and 24 fresh-process assertions passed; both exits 0 | `Mono/` |
 | Windows IL2CPP, Medium stripping | Build succeeded, 0 errors / 15 warnings; same 43 + 24 assertions passed; both exits 0 | `IL2CPP-Medium/` |
 | Windows IL2CPP, High stripping | Build succeeded, 0 errors / 3 warnings; same 43 + 24 assertions passed; both exits 0 | `IL2CPP-High/` |
+| God embedded/standalone menu ownership after upstream integration | 6/6 passed, no skips; exit 0 | `GodMenus.xml` |
 | God-only, Settings without UI, UI without Settings | All compiled and reported the correct absent-module eligibility | `Optional-*.txt` |
 
-The Medium build warnings include existing licensed Quantum Console API deprecations. All three High build warnings are TextMeshPro IL2CPP code-generation size diagnostics; the retained UI Document path also logs its expected compatibility notice. No build error is waived. Players execute hidden batch processes with a graphics device so both real panel hosts run; they never inject OS input or change display configuration. The build helper assigns a fresh fixture product name, and the second process verifies only that fixture's saved data.
+Mono and Medium warnings include existing licensed Quantum Console API deprecations. All three High build warnings are TextMeshPro IL2CPP code-generation size diagnostics; the retained UI Document path also logs its expected compatibility notice. No build error is waived. Players execute hidden batch processes with a graphics device so both real panel hosts run; they never inject OS input or change display configuration. The build helper assigns a fresh fixture product name, and the second process verifies only that fixture's saved data.
 
 Earlier failed runs are retained locally and are not counted as passes. They exposed and corrected fixture serialization across domain reload, a missing dependency in the acceptance fixture, and a real preview-window VisualElement constructor error. The final complete Editor and Play Mode regression runs passed after these corrections.
 

@@ -3,4 +3,4 @@ Unity=6000.6.3f1
 Eligibility=module_unavailable: Settings System isn't installed.
 Settings=False
 UI=False
-com.geurts.gameforge.god 0.29.0 com.geurts.gameforge.god@https://github.com/Geurtsy/com.geurts.gameforge.god.git#5ede4ef54c5f5d3d77fd0d2d233f4aa798ef53f2
+com.geurts.gameforge.god 0.30.0 com.geurts.gameforge.god@https://github.com/Geurtsy/com.geurts.gameforge.god.git#0734e642573a27983693cd5175db4ca460d9226f
