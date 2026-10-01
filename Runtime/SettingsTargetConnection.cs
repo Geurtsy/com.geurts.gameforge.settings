@@ -42,6 +42,7 @@ namespace Geurts.GameForge.Settings
         private readonly List<Action> _restoreReferences = new List<Action>();
         private readonly List<OwnedProvider> _providers = new List<OwnedProvider>();
         private readonly List<Action> _releaseLeases = new List<Action>();
+        private readonly Dictionary<SettingsConsumerBinding, SettingsFieldPath> _consumerPaths = new Dictionary<SettingsConsumerBinding, SettingsFieldPath>();
         private static readonly Dictionary<(UnityEngine.Object, string), SettingsTargetConnection> Writers = new Dictionary<(UnityEngine.Object, string), SettingsTargetConnection>();
         public UnityEngine.Object Source => _target;
         public UnityEngine.Object RuntimeTarget => _runtimeTarget;
@@ -121,12 +122,13 @@ namespace Geurts.GameForge.Settings
                     if (!consumer.Consumer.gameObject.scene.IsValid() || consumer.Consumer.gameObject.scene != gameObject.scene) throw new InvalidOperationException("The selected consumer belongs to another runtime scope.");
                     var path = SettingsFieldPath.Resolve(consumer.Consumer.GetType(), consumer.Path, true);
                     if (!ReferenceEquals(path.ReadObject(consumer.Consumer), _target)) throw new InvalidOperationException("The consumer no longer reads the selected source. Review this connection.");
+                    _consumerPaths.Add(consumer, path);
                     Lease(consumer.Consumer, consumer.Path);
                 }
                 _runtimeTarget = Instantiate(_target); _runtimeTarget.name = _target.name + " (Settings runtime)"; _runtimeTarget.hideFlags = HideFlags.DontSave;
                 foreach (var consumer in _consumers)
                 {
-                    var path = SettingsFieldPath.Resolve(consumer.Consumer.GetType(), consumer.Path, true); var clone = _runtimeTarget; var source = _target;
+                    var path = _consumerPaths[consumer]; var clone = _runtimeTarget; var source = _target;
                     path.WriteObject(consumer.Consumer, clone);
                     _restoreReferences.Add(() => { if (consumer.Consumer != null && ReferenceEquals(path.ReadObject(consumer.Consumer), clone)) path.WriteObject(consumer.Consumer, source); });
                 }
@@ -139,7 +141,18 @@ namespace Geurts.GameForge.Settings
         {
             ValidateConfiguration(); var provider = new OwnedProvider(this); _providers.Add(provider); return provider;
         }
-        private string Unavailable() => !isActiveAndEnabled || _runtimeTarget == null ? Status : null;
+        private string Unavailable()
+        {
+            if (!isActiveAndEnabled) return "This target connection is disabled.";
+            if (_runtimeTarget == null) return "The selected runtime target is missing or unloaded. Reconnect its owner.";
+            foreach (var consumer in _consumers)
+            {
+                if (consumer.Consumer == null) return "A selected consumer is missing or unloaded.";
+                try { if (!_consumerPaths.TryGetValue(consumer, out var path) || !ReferenceEquals(path.ReadObject(consumer.Consumer), _runtimeTarget)) return "A consumer replaced this runtime reference. Review and reconnect its owner before applying."; }
+                catch (Exception error) { return error.Message; }
+            }
+            return null;
+        }
         private sealed class OwnedProvider : IForgeSettingsProvider, IDisposable
         {
             private readonly SettingsTargetConnection _connection;
@@ -154,7 +167,12 @@ namespace Geurts.GameForge.Settings
                 foreach (var binding in connection._bindings)
                 {
                     var path = SettingsFieldPath.Resolve(connection._target.GetType(), binding.Path); ForgeSettingValue original = null, last = null; UnityEngine.Object ownedTarget = null;
-                    Func<string> available = () => _disposed ? "This provider was released." : connection.Unavailable();
+                    Func<string> available = () =>
+                    {
+                        if (_disposed) return "This provider was released.";
+                        string issue = connection.Unavailable(); if (issue != null) return issue;
+                        try { path.Read(connection._runtimeTarget); return null; } catch (Exception error) { return error.Message; }
+                    };
                     var adapter = new SettingsValueAdapter(() => path.Read(connection._runtimeTarget), value =>
                     {
                         if (available() != null) throw new InvalidOperationException(available());
@@ -181,6 +199,7 @@ namespace Geurts.GameForge.Settings
             foreach (var provider in _providers.ToArray()) provider.Dispose();
             for (int i = _restoreReferences.Count - 1; i >= 0; i--) try { _restoreReferences[i](); } catch (Exception error) { ForgeLog.Warning("Settings reference cleanup: " + error.Message, FORGE_AUDIENCE.DEVELOPER, this, "Settings"); }
             _restoreReferences.Clear();
+            _consumerPaths.Clear();
             if (_runtimeTarget is ScriptableObject && !ReferenceEquals(_runtimeTarget, _target)) Destroy(_runtimeTarget);
             _runtimeTarget = null;
             foreach (var release in _releaseLeases) release(); _releaseLeases.Clear(); Status = "Runtime target is not active.";

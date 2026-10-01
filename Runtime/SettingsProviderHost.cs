@@ -26,9 +26,11 @@ namespace Geurts.GameForge.Settings
         private SettingsProviderSource[] _sources = Array.Empty<SettingsProviderSource>();
         private readonly List<IDisposable> _registrations = new List<IDisposable>();
         private readonly List<IDisposable> _owned = new List<IDisposable>();
+        private readonly Dictionary<SettingsProviderSource, IForgeSettingsProvider> _providers = new Dictionary<SettingsProviderSource, IForgeSettingsProvider>();
         private BrickRegistry _registry;
         private IForgeSettingsProviderRegistry _service;
         private bool _connecting;
+        private bool _sourcesChanged;
         private double _nextCheck;
         public IReadOnlyList<SettingsProviderSource> Sources => Array.AsReadOnly(_sources);
         [ShowInInspector, ReadOnly] public string Status { get; private set; } = "Waiting for Play Mode.";
@@ -39,7 +41,7 @@ namespace Geurts.GameForge.Settings
         { if (_service != null) throw new InvalidOperationException("Disable the provider host before reconfiguring."); _sources = (SettingsProviderSource[])sources.Clone(); }
         private void OnEnable()
         { foreach (var source in _sources.Where(source => source != null).Distinct()) source.ConnectionChanged += SourcesChanged; if (Application.isPlaying) Reconnect(); }
-        private void SourcesChanged() { Release(); if (Application.isPlaying) Reconnect(); }
+        private void SourcesChanged() { _sourcesChanged = true; if (Application.isPlaying) Reconnect(); }
         private void Start() { if (Application.isPlaying) Reconnect(); }
         private void Update()
         {
@@ -59,18 +61,24 @@ namespace Geurts.GameForge.Settings
                 if (_registry != null) _registry.Changed += Reconnect;
             }
             IForgeSettingsProviderRegistry service = null; _registry?.TryGet(out service);
-            if (ReferenceEquals(service, _service)) return;
+            bool sameService = ReferenceEquals(service, _service);
+            if (sameService && !_sourcesChanged) return;
             _connecting = true;
             try
             {
-                Release();
+                if (sameService) ReleaseRegistrations(); else Release();
+                _sourcesChanged = false;
                 if (service == null) { Status = "Settings provider is unavailable."; return; }
+                foreach (var source in _providers.Keys.Where(source => source == null || !source.isActiveAndEnabled || !_sources.Contains(source)).ToArray())
+                { if (_providers[source] is IDisposable owned) { ReleaseOne(owned); _owned.Remove(owned); } _providers.Remove(source); }
                 var providers = new List<IForgeSettingsProvider>();
-                foreach (var source in _sources)
+                foreach (var source in _sources.Distinct())
                 {
-                    if (source == null || !source.isActiveAndEnabled) throw new InvalidOperationException("Assign enabled adapter sources before connecting.");
-                    var provider = source.CreateProvider(); providers.Add(provider);
-                    if (provider is IDisposable owned) _owned.Add(owned);
+                    if (source == null) throw new InvalidOperationException("A required adapter source is missing. Repair the provider host's selected sources.");
+                    if (!source.isActiveAndEnabled) continue;
+                    if (!_providers.TryGetValue(source, out var provider))
+                    { provider = source.CreateProvider(); _providers.Add(source, provider); if (provider is IDisposable owned) _owned.Add(owned); }
+                    providers.Add(provider);
                 }
                 foreach (var group in providers.GroupBy(provider => provider.Owner))
                     _registrations.Add(service.Register(new SettingsProvider(group.Key, group.SelectMany(provider => provider.Settings))));
@@ -83,12 +91,12 @@ namespace Geurts.GameForge.Settings
         }
         private void Release()
         {
-            _service = null;
-            for (int index = _registrations.Count - 1; index >= 0; index--) ReleaseOne(_registrations[index]);
-            _registrations.Clear();
+            ReleaseRegistrations();
             for (int index = _owned.Count - 1; index >= 0; index--) ReleaseOne(_owned[index]);
-            _owned.Clear();
+            _owned.Clear(); _providers.Clear();
         }
+        private void ReleaseRegistrations()
+        { _service = null; for (int index = _registrations.Count - 1; index >= 0; index--) ReleaseOne(_registrations[index]); _registrations.Clear(); }
         private void ReleaseOne(IDisposable resource)
         { try { resource.Dispose(); } catch (Exception error) { ForgeLog.Warning("Settings owner teardown failed: " + error.Message, FORGE_AUDIENCE.DEVELOPER, this, "Settings"); } }
         private void OnDisable()

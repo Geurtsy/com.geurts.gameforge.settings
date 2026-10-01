@@ -24,15 +24,15 @@ namespace Geurts.GameForge.Settings.Tests
         [SetUp] public void Setup()
         {
             _folder = "Assets/_Project/Testing/Fixtures/settings_setup_" + Guid.NewGuid().ToString("N");
-            _prior = SceneManager.GetActiveScene(); _scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive); SceneManager.SetActiveScene(_scene);
-            _scope = new GameObject("test_scope"); _target = _scope.AddComponent<SettingsSetupTestTarget>();
+            _prior = SceneManager.GetActiveScene(); _scene = EditorSceneManager.NewPreviewScene();
+            _scope = new GameObject("test_scope"); SceneManager.MoveGameObjectToScene(_scope, _scene); _target = _scope.AddComponent<SettingsSetupTestTarget>();
             _draft = new SettingsSetupDraft { DefinitionPath = _folder + "/speed.asset", CataloguePath = _folder + "/Resources/catalogue.asset", Scope = _scope, Target = _target, MemberPath = "Speed" };
             _draft.Definition.Configure("game.tests.speed", "game.tests", "Speed", "Test speed", ForgeSettingValue.Float(5), SettingsTargetConnection.AdapterKey, 0, 30);
         }
         [TearDown] public void Teardown()
         {
             typeof(SettingsAuthoring).GetField("CommitCheckpoint", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, null);
-            _draft.Dispose(); if (_scene.IsValid()) EditorSceneManager.CloseScene(_scene, true); if (_prior.IsValid()) SceneManager.SetActiveScene(_prior);
+            _draft?.Dispose(); if (_scene.IsValid()) EditorSceneManager.ClosePreviewScene(_scene); if (_prior.IsValid()) SceneManager.SetActiveScene(_prior);
             if (AssetDatabase.IsValidFolder(_folder)) AssetDatabase.DeleteAsset(_folder); Undo.ClearAll();
         }
         private SettingsSetupReview Review()

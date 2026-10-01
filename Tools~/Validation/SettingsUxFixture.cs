@@ -15,6 +15,7 @@ internal static class SettingsUxFixture
         if (!File.Exists(Path.Combine(Path.GetDirectoryName(Application.dataPath), ".geurts-settings-validation-fixture"))) return;
         EditorBuildSettings.scenes = EditorBuildSettings.scenes.Where(scene => File.Exists(scene.path)).ToArray();
         const string folder = "Assets/_Project/Settings/Rendering";
+        Directory.CreateDirectory("Assets/_Project/UI");
         Directory.CreateDirectory(folder); AssetDatabase.Refresh();
         var renderer = AssetDatabase.LoadAssetAtPath<Renderer2DData>(folder + "/SettingsUxRenderer.asset");
         if (renderer == null) { renderer = ScriptableObject.CreateInstance<Renderer2DData>(); AssetDatabase.CreateAsset(renderer, folder + "/SettingsUxRenderer.asset"); }
