@@ -36,7 +36,7 @@ namespace Geurts.GameForge.Settings
             if (captureSeconds <= 0 || captureSeconds > 300 || double.IsNaN(captureSeconds) || double.IsInfinity(captureSeconds)) throw new ArgumentOutOfRangeException(nameof(captureSeconds));
             _captureSeconds = captureSeconds;
             _simultaneousMaps = new HashSet<string>(simultaneousMaps ?? Array.Empty<string>(), StringComparer.Ordinal);
-            Owner = owner; RuntimeActions = UnityEngine.Object.Instantiate(source); RuntimeActions.name = source.name + " (Settings runtime)"; RuntimeActions.Disable();
+            Owner = owner; RuntimeActions = UnityEngine.Object.Instantiate(source); RuntimeActions.name = source.name; RuntimeActions.Disable();
             try
             {
                 var maps = gameplayMaps.Select(name => RuntimeActions.FindActionMap(name, true)).Distinct().ToArray();

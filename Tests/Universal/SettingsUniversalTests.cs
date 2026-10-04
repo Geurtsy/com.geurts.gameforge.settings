@@ -31,6 +31,7 @@ namespace Geurts.GameForge.Settings.Tests
                     service.Stage(definition.Id, ForgeSettingValue.Float(2)); await service.ApplyAsync();
                     Assert.That(service.HasPending, Is.False); Assert.That(volume.sharedProfile, Is.Not.SameAs(profile));
                     Assert.That(volume.sharedProfile, Is.Not.Null, "The provider must keep an assigned private profile after applying the setting.");
+                    Assert.That(volume.sharedProfile.name, Is.EqualTo(profile.name));
                     Assert.That(volume.sharedProfile.TryGet<Bloom>(out var clone), Is.True,
                         "Private profile components: " + string.Join(", ", volume.sharedProfile.components.Select(component => component == null ? "null" : component.GetType().FullName)));
                     Assert.That(clone, Is.Not.SameAs(bloom)); Assert.That(clone.intensity.value, Is.EqualTo(2));
@@ -56,7 +57,7 @@ namespace Geurts.GameForge.Settings.Tests
                     service.Register(provider); Assert.That(QualitySettings.renderPipeline, Is.SameAs(originalQuality));
                     float proposed = source.renderScale == 1 ? 0.8f : 1; service.Stage(definition.Id, ForgeSettingValue.Float(proposed));
                     await service.ApplyAsync(); var active = (QualitySettings.renderPipeline != null ? QualitySettings.renderPipeline : GraphicsSettings.defaultRenderPipeline) as UniversalRenderPipelineAsset;
-                    Assert.That(active, Is.Not.SameAs(source)); Assert.That(active.renderScale, Is.EqualTo(proposed));
+                    Assert.That(active, Is.Not.SameAs(source)); Assert.That(active.name, Is.EqualTo(source.name)); Assert.That(active.renderScale, Is.EqualTo(proposed));
                     Assert.That(service.Snapshot().Single().Effective, Is.EqualTo(ForgeSettingValue.Float(proposed))); Assert.That(JsonUtility.ToJson(source), Is.EqualTo(authored));
                 }
                 Assert.That(QualitySettings.renderPipeline, Is.SameAs(originalQuality)); Assert.That(GraphicsSettings.defaultRenderPipeline, Is.SameAs(originalGlobal));

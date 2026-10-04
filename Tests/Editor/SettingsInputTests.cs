@@ -32,7 +32,7 @@ namespace Geurts.GameForge.Settings.Tests
         /// <summary>Staging is inert; Apply updates only the adopted runtime clone and preserves authored JSON exactly.</summary>
         [Test] public async Task StageThenApplyChangesRuntimeCloneOnly()
         {
-            string authored = _source.ToJson(); var registration = _provider.Settings[0]; var action = _provider.RuntimeActions.FindAction("Jump", true);
+            string authored = _source.ToJson(); Assert.That(_provider.RuntimeActions.name, Is.EqualTo(_source.name)); var registration = _provider.Settings[0]; var action = _provider.RuntimeActions.FindAction("Jump", true);
             var value = SettingsInputProvider.Encode(action.id, action.bindings[0].id, "<Keyboard>/q", "", "");
             _service.Stage(registration.Definition.Id, value); Assert.That(action.bindings[0].effectivePath, Is.EqualTo("<Keyboard>/space"));
             await _service.ApplyAsync(); Assert.That(action.bindings[0].effectivePath, Is.EqualTo("<Keyboard>/q")); Assert.That(_source.ToJson(), Is.EqualTo(authored));

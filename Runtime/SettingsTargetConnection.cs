@@ -133,7 +133,7 @@ namespace Geurts.GameForge.Settings
                     _consumerPaths.Add(consumer, path);
                     Lease(consumer.Consumer, consumer.Path);
                 }
-                _runtimeTarget = Instantiate(_target); _runtimeTarget.name = _target.name + " (Settings runtime)"; _runtimeTarget.hideFlags = HideFlags.DontSave;
+                _runtimeTarget = Instantiate(_target); _runtimeTarget.name = _target.name; _runtimeTarget.hideFlags = HideFlags.DontSave;
                 foreach (var consumer in _consumers)
                 {
                     var path = _consumerPaths[consumer]; var clone = _runtimeTarget; var source = _target;

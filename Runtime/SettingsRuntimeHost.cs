@@ -45,7 +45,7 @@ namespace Geurts.GameForge.Settings
                 if (registrations.Count > 0) _providers.Add(service.Register(new SettingsProvider(owner.Key, registrations)));
             }
             foreach (var prefab in catalogues.Select(catalogue => catalogue.ProviderPrefab).Where(prefab => prefab != null).Distinct())
-            { var instance = Instantiate(prefab, transform); instance.name = prefab.name + " (Settings runtime)"; _providerObjects.Add(instance); }
+            { var instance = Instantiate(prefab, transform); instance.name = prefab.name; _providerObjects.Add(instance); }
         }
         private async void Start()
         {

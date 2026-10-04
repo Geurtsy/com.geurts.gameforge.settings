@@ -48,7 +48,7 @@ namespace Geurts.GameForge.Settings.Universal
         private void EnsureClone()
         {
             string reason = Availability(); if (reason != null) throw new InvalidOperationException(reason);
-            if (_clone == null) { _clone = UnityEngine.Object.Instantiate(_source); _clone.name = _source.name + " (Settings runtime)"; _clone.hideFlags = HideFlags.DontSave; }
+            if (_clone == null) { _clone = UnityEngine.Object.Instantiate(_source); _clone.name = _source.name; _clone.hideFlags = HideFlags.DontSave; }
             if (_qualityOverride) QualitySettings.renderPipeline = _clone; else GraphicsSettings.defaultRenderPipeline = _clone;
         }
         private IForgeSettingAdapter Create(string key)

@@ -51,7 +51,7 @@ namespace Geurts.GameForge.Settings.Universal
         private void EnsureClone()
         {
             if (_clone != null) return;
-            _clone = ScriptableObject.CreateInstance<VolumeProfile>(); _clone.name = _source.name + " (Settings runtime)"; _clone.hideFlags = HideFlags.HideAndDontSave;
+            _clone = ScriptableObject.CreateInstance<VolumeProfile>(); _clone.name = _source.name; _clone.hideFlags = HideFlags.HideAndDontSave;
             foreach (var source in _source.components)
             { var component = UnityEngine.Object.Instantiate(source); component.hideFlags = HideFlags.HideAndDontSave; _clone.components.Add(component); }
             _volume.sharedProfile = _clone;

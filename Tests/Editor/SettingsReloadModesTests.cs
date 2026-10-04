@@ -54,7 +54,7 @@ namespace Geurts.GameForge.Settings.Tests
                     Assert.That(Activated(service, id), Is.True, "id=" + id + "; " + currentConnection.Status + "; " + currentScope.GetComponent<SettingsProviderHost>().Status + "; " + (service == null ? "No service" : string.Join(" | ", service.Snapshot().Select(state => state.Definition.Id + ": available=" + state.Available + "; effective=" + state.Effective?.Text + "; " + state.Message))));
                     var authored = AssetDatabase.LoadAssetAtPath<SettingsSetupTestConfiguration>(root + "/source.asset");
                     Assert.That(currentConsumer.Configuration, Is.SameAs(currentConnection.RuntimeTarget)); Assert.That(currentConsumer.Configuration, Is.Not.SameAs(authored)); Assert.That(authored.Speed, Is.EqualTo(4));
-                    var clone = currentConnection.RuntimeTarget; currentConnection.enabled = false; yield return null;
+                    var clone = currentConnection.RuntimeTarget; Assert.That(clone.name, Is.EqualTo(authored.name)); currentConnection.enabled = false; yield return null;
                     Assert.That(currentConsumer.Configuration, Is.SameAs(authored)); Assert.That(clone == null, Is.True);
                     currentConnection.enabled = true; yield return null;
                     yield return new ExitPlayMode(); yield return null;
