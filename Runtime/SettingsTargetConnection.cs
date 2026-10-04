@@ -90,7 +90,7 @@ namespace Geurts.GameForge.Settings
                 }
             }
         }
-        private void OnEnable() { if (Application.isPlaying) { ReconnectRuntime(); NotifyConnectionChanged(); } }
+        private void OnEnable() { if (Application.isPlaying) { ReconnectRuntime(); if (_runtimeTarget == null) NotifyConnectionChanged(); } }
         private void Awake() { if (Application.isPlaying) ReconnectRuntime(); }
         private void Update() { if (Application.isPlaying && !ReferenceEquals(_registry, BrickHost.Current)) ReconnectRuntime(); }
         private void ReconnectRuntime()
@@ -99,7 +99,10 @@ namespace Geurts.GameForge.Settings
             { if (_registry != null) _registry.Changed -= ReconnectRuntime; _registry = BrickHost.Current; if (_registry != null) _registry.Changed += ReconnectRuntime; }
             if (_registry == null || !_registry.TryGet<IForgeSettingsProviderRegistry>(out _)) { ReleaseRuntime(); return; }
             if (_runtimeTarget != null) return;
-            try { PrepareRuntime(); }
+            // Publish readiness only after the runtime copy, consumers and writer leases exist.
+            // The host may have registered while this connection was still waiting for God;
+            // re-registering its inert provider schedules accepted-value activation through Settings.
+            try { PrepareRuntime(); NotifyConnectionChanged(); }
             catch (Exception error) { ReleaseRuntime(); Status = error.Message; ForgeLog.Warning("Settings connection: " + error.Message, FORGE_AUDIENCE.DEVELOPER, this, "Settings"); }
         }
         private void Lease(UnityEngine.Object target, string path)
