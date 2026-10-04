@@ -1,4 +1,8 @@
-# Current validation — 0.5.0 (Preview)
+# Current validation — 0.6.0 (Preview)
+
+Native Settings/UI Editor249/249 and Play42/42, separate UI-absent114/0/2 and Play1/1, active URP3D2/0/1 and2D3/3, scoped God-embedded28/28 and final real Editor/WindowsMonoLow/IL2CPPHigh84/84 passed. Exact sources, hashes, failed attempts, scoped reuse and remaining native/physical limits are in the [authoring acceptance record](AuthoringValidation.md) and [evidence](AuthoringValidationEvidence.json). Users install updates manually; the live consumer was untouched.
+
+# Historical validation — 0.5.0 (Preview)
 
 See [Settings UX 0.5.0 validation](SettingsUXValidation.md) for the current sources, automated evidence and native acceptance boundary. The records below are historical and are not claims about 0.5.0.
 

@@ -1,0 +1,933 @@
+{
+  "harness": {
+    "Assets\\Editor\\SettingsBootstrapValidation.cs": "869042a9da51d2a2d9cb219e9420f2a9b4fd0087b179ff2906683eeb09359502",
+    "Assets\\PeersBootstrapProbe.cs": "522c61af86f8db30f54046d979c0ab494a0b7ec68aa97537aef1e374d1accd43",
+    "Assets\\SettingsLifecycleProbe.cs": "fed1a7dd68512e582544257f5f13f3f399d6ad95c7c2047af566aef37f46d50b",
+    "Assets\\Editor\\SettingsEmbeddedValidation.cs": "864f1c575234723930312b1308493a5d5dd3708d66d0c350bacbf6e9fca4d53e"
+  },
+  "priorAttempts": [
+    {
+      "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04",
+      "path": "C:\\gf\\cmp\\p\\Evidence\\SettingsSourceV1Prepare.exit.txt"
+    },
+    {
+      "sha256": "cfc44d568c2cb024fbe8b59fa6ed564b4ab8bf9076f7f315602a8be61d10ed19",
+      "path": "C:\\gf\\cmp\\p\\Evidence\\SettingsSourceV1Prepare.log"
+    },
+    {
+      "sha256": "df4e26a04a444901b95afef44e4a96cfae34690fff2ad2c66389c70079cdff2b",
+      "path": "C:\\gf\\cmp\\p\\Evidence\\SettingsSourceV2Editor.exit.txt"
+    },
+    {
+      "sha256": "2dc6bdbe868ccc9373991cc2cda947b1a3b7a5a0b74d616ac518c60619a3b9e3",
+      "path": "C:\\gf\\cmp\\p\\Evidence\\SettingsSourceV2Editor.log"
+    },
+    {
+      "path": "C:\\gf\\cmp\\p\\Evidence\\SettingsSourceV2Editor.xml",
+      "result": {
+        "selected": 249,
+        "passed": 242,
+        "failed": 7,
+        "skipped": 0
+      },
+      "sha256": "91b7c3f1d897e9534a04a7acbb7b5787d6ce031f8c2347ecadb648f401d96505"
+    },
+    {
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "path": "C:\\gf\\cmp\\p\\Evidence\\SettingsSourceV2Prepare.exit.txt"
+    },
+    {
+      "sha256": "a0ca688288531de0cceabaded341983b508281c67bfc257275257b78f823fb3b",
+      "path": "C:\\gf\\cmp\\p\\Evidence\\SettingsSourceV2Prepare.log"
+    },
+    {
+      "sha256": "df4e26a04a444901b95afef44e4a96cfae34690fff2ad2c66389c70079cdff2b",
+      "path": "C:\\gf\\cmp\\p\\Evidence\\SettingsSourceV3Editor.exit.txt"
+    },
+    {
+      "sha256": "49d8d6556ac11b136d01a3e2e6a5b1642a8b07dea0bc090afa0b8e8ac5fd81d5",
+      "path": "C:\\gf\\cmp\\p\\Evidence\\SettingsSourceV3Editor.log"
+    },
+    {
+      "path": "C:\\gf\\cmp\\p\\Evidence\\SettingsSourceV3Editor.xml",
+      "result": {
+        "selected": 249,
+        "passed": 245,
+        "failed": 4,
+        "skipped": 0
+      },
+      "sha256": "f7ca79f44e9da11dea3e4bce8620bde0b8310d3c6a396145781b965ed037397d"
+    },
+    {
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "path": "C:\\gf\\cmp\\p\\Evidence\\SettingsSourceV3Prepare.exit.txt"
+    },
+    {
+      "sha256": "aec7cd5696e631798dc39870dbd0b53271c8f9e1726904cbd56f0b129739f97f",
+      "path": "C:\\gf\\cmp\\p\\Evidence\\SettingsSourceV3Prepare.log"
+    },
+    {
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "path": "C:\\gf\\cmp\\p\\Evidence\\SettingsSourceV4Editor.exit.txt"
+    },
+    {
+      "sha256": "513b84884978f1e9c27ee498046d1ccd399f9ac4fc4ca4d2ee84615e74583121",
+      "path": "C:\\gf\\cmp\\p\\Evidence\\SettingsSourceV4Editor.log"
+    },
+    {
+      "path": "C:\\gf\\cmp\\p\\Evidence\\SettingsSourceV4Editor.xml",
+      "result": {
+        "selected": 249,
+        "passed": 249,
+        "failed": 0,
+        "skipped": 0
+      },
+      "sha256": "697fc394b8b1f84e522f181f9bda7fa7c4c8fc498c8cfc05e0c3ca81ff2774c0"
+    },
+    {
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "path": "C:\\gf\\cmp\\p\\Evidence\\SettingsSourceV4Play.exit.txt"
+    },
+    {
+      "sha256": "21ebf27f0b414c743f8359ad2a770c6525ab8914c57d138ee626d0ba464635c2",
+      "path": "C:\\gf\\cmp\\p\\Evidence\\SettingsSourceV4Play.log"
+    },
+    {
+      "path": "C:\\gf\\cmp\\p\\Evidence\\SettingsSourceV4Play.xml",
+      "result": {
+        "selected": 42,
+        "passed": 42,
+        "failed": 0,
+        "skipped": 0
+      },
+      "sha256": "30507b19bfac1d7a4f055aadb02c74fac9fccbf7f5cbd09c7d6441eeab886f51"
+    },
+    {
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "path": "C:\\gf\\cmp\\p\\Evidence\\SettingsSourceV4Prepare.exit.txt"
+    },
+    {
+      "sha256": "f0f20c0efd4e72bd761333a2950fcc7fb42226a7f8e256f1357bc19544712da2",
+      "path": "C:\\gf\\cmp\\p\\Evidence\\SettingsSourceV4Prepare.log"
+    },
+    {
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "path": "C:\\gf\\cmp\\p\\Evidence\\SettingsSourceV5Editor.exit.txt"
+    },
+    {
+      "sha256": "19ec3f8d2b81dcb3b64a2211a5e6a54ea6de907fc0499477532d12b0f4572969",
+      "path": "C:\\gf\\cmp\\p\\Evidence\\SettingsSourceV5Editor.log"
+    },
+    {
+      "path": "C:\\gf\\cmp\\p\\Evidence\\SettingsSourceV5Editor.xml",
+      "result": {
+        "selected": 249,
+        "passed": 249,
+        "failed": 0,
+        "skipped": 0
+      },
+      "sha256": "66f2f6d311fbc6045b6f9d2f17299db34e06af16c1a7d1866025f08693997c1f"
+    },
+    {
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "path": "C:\\gf\\cmp\\p\\Evidence\\SettingsSourceV5Play.exit.txt"
+    },
+    {
+      "sha256": "bc919ae1edb260430267b7d52f45ca9f048067d7bfb585f767ff9447d02d60c4",
+      "path": "C:\\gf\\cmp\\p\\Evidence\\SettingsSourceV5Play.log"
+    },
+    {
+      "path": "C:\\gf\\cmp\\p\\Evidence\\SettingsSourceV5Play.xml",
+      "result": {
+        "selected": 42,
+        "passed": 42,
+        "failed": 0,
+        "skipped": 0
+      },
+      "sha256": "339d88ed1e920a9b650bacb51817e3a284b7d6bced67e5a8d1525d9d68e5e358"
+    },
+    {
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "path": "C:\\gf\\cmp\\p\\Evidence\\SettingsSourceV5Prepare.exit.txt"
+    },
+    {
+      "sha256": "4a01fb425f4b1a18faaac5aeb4e4706d21d11672352160ab7d521b1600b5781f",
+      "path": "C:\\gf\\cmp\\p\\Evidence\\SettingsSourceV5Prepare.log"
+    },
+    {
+      "sha256": "df4e26a04a444901b95afef44e4a96cfae34690fff2ad2c66389c70079cdff2b",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsAbsentV1Editor.exit.txt"
+    },
+    {
+      "sha256": "746a6c3e9729a8a61726018b7a308509178af2747f2e672cba79026b83fdb454",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsAbsentV1Editor.log"
+    },
+    {
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsAbsentV1Editor.xml",
+      "result": {
+        "selected": 116,
+        "passed": 107,
+        "failed": 7,
+        "skipped": 2
+      },
+      "sha256": "d29f58a85946d93db2ae8284046e5281d62e1929bf905436a1d9f476dfc54c49"
+    },
+    {
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsAbsentV1Prepare.exit.txt"
+    },
+    {
+      "sha256": "2489e7dffaa80457e0c5052b179ebe4ee1c73f8dd693f04e1a89c9f9dcbd3282",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsAbsentV1Prepare.log"
+    },
+    {
+      "sha256": "df4e26a04a444901b95afef44e4a96cfae34690fff2ad2c66389c70079cdff2b",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsAbsentV2Editor.exit.txt"
+    },
+    {
+      "sha256": "e88bf56d1e98695789e3169270967f1ea11a328d14d5ec0985f0d950f57d157a",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsAbsentV2Editor.log"
+    },
+    {
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsAbsentV2Editor.xml",
+      "result": {
+        "selected": 116,
+        "passed": 110,
+        "failed": 4,
+        "skipped": 2
+      },
+      "sha256": "f4ed7243725cfe5ea69cb4a613ca781db0a88ed34b3373a86faf32a0b90de56a"
+    },
+    {
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsAbsentV2Prepare.exit.txt"
+    },
+    {
+      "sha256": "506bd06087067ed72364229193db89e63fff3827c62155b1da5f2dde628ca577",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsAbsentV2Prepare.log"
+    },
+    {
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsAbsentV3Editor.exit.txt"
+    },
+    {
+      "sha256": "987a6e1829fab0964ae7d2f8bfb92536383734e7f95af430c2dd4ee673f2d1b1",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsAbsentV3Editor.log"
+    },
+    {
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsAbsentV3Editor.xml",
+      "result": {
+        "selected": 116,
+        "passed": 114,
+        "failed": 0,
+        "skipped": 2
+      },
+      "sha256": "358bd9058e491467a358ba3363541ec0415df35284e448585acfe0bce46c11d1"
+    },
+    {
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsAbsentV3Play.exit.txt"
+    },
+    {
+      "sha256": "a41b22750b1da98a341e95e7abeb699614100228c4138e1c23fbbcc744c243e8",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsAbsentV3Play.log"
+    },
+    {
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsAbsentV3Play.xml",
+      "result": {
+        "selected": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "sha256": "ea37887290e1311a766f010f91e0fe9e59a343fc62e90c4c490a016b868012db"
+    },
+    {
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsAbsentV3Prepare.exit.txt"
+    },
+    {
+      "sha256": "e0807e9da33450bc8644eca00dc38ceaee7590b51562bbb1e3ff09fc8301c2c6",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsAbsentV3Prepare.log"
+    },
+    {
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsAbsentV4Editor.exit.txt"
+    },
+    {
+      "sha256": "389376ebfdd0d17fbab76b390028a7fa4d9a2ff1e990ec7c500f93c10f05116b",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsAbsentV4Editor.log"
+    },
+    {
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsAbsentV4Editor.xml",
+      "result": {
+        "selected": 116,
+        "passed": 114,
+        "failed": 0,
+        "skipped": 2
+      },
+      "sha256": "370f235f0667907d7f940bacc1006526fd381a9a370f07aeaa8dd92dd7844043"
+    },
+    {
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsAbsentV4Play.exit.txt"
+    },
+    {
+      "sha256": "f1c03e8992de6b868dddcd8932a6cb2bbf85f54242ab9266bedf440a7ee23d21",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsAbsentV4Play.log"
+    },
+    {
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsAbsentV4Play.xml",
+      "result": {
+        "selected": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "sha256": "af650ab5146e957b9cdc9d5c9ae4ffa0dfd092291e5acddd927f96181ed3deca"
+    },
+    {
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsAbsentV4Prepare.exit.txt"
+    },
+    {
+      "sha256": "d3435ea8097063b651724213686d888b1bc63a21f382a8bdd801c5f08732ea2d",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsAbsentV4Prepare.log"
+    },
+    {
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsUrp2DEditor.exit.txt"
+    },
+    {
+      "sha256": "6b2466951975b8431e296db522f6fc6d244f444f04b9f6a66d50285387802379",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsUrp2DEditor.log"
+    },
+    {
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsUrp2DEditor.xml",
+      "result": {
+        "selected": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "sha256": "8b1e590f2edec4fb3c8f4b371e401f03d8abf01f0820997d66dacdc1d0b3316f"
+    },
+    {
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsUrp2DPrepare.exit.txt"
+    },
+    {
+      "sha256": "6d83f5cd73f71c9536643439ce4c5d8c1d3b93b8004ea5487d9c4cbf80148e45",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsUrp2DPrepare.log"
+    },
+    {
+      "sha256": "d697b08cab72e1007e1cd76eaee8d8b75e6ebd3e0f4d1f0a893f59770e3c0912",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsUrp2DSetup.txt"
+    },
+    {
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsUrp3DEditor.exit.txt"
+    },
+    {
+      "sha256": "b5fb1f8e712e67c991f4ad65195efd85730f9b5431e9433d5b35ca7be99add85",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsUrp3DEditor.log"
+    },
+    {
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsUrp3DEditor.xml",
+      "result": {
+        "selected": 3,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 1
+      },
+      "sha256": "4a51461f91847df1887909e3cad86d16f9f65792c3cd913977c429cbd218f54c"
+    },
+    {
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsUrp3DPrepare.exit.txt"
+    },
+    {
+      "sha256": "56e829fce8aeef7df6c208ea16e6a8a30be3b4ef98477af0627b7a69b50c97da",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsUrp3DPrepare.log"
+    },
+    {
+      "sha256": "6ae3960d67b0691d637001ff92f55a16f60090943e1abd48a9e27d7505d62889",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsUrp3DSetup.txt"
+    },
+    {
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsUrpNaming2DEditor.exit.txt"
+    },
+    {
+      "sha256": "787f0faf6a4dc797841aa9fcc4307323a8297fb2e7774497c13b723ea309bc70",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsUrpNaming2DEditor.log"
+    },
+    {
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsUrpNaming2DEditor.xml",
+      "result": {
+        "selected": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "sha256": "b59afed2b9bf66ad8b99a8c2cf271a992132c8ec658a1fb470442e6ee9390e76"
+    },
+    {
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsUrpNaming2DPrepare.exit.txt"
+    },
+    {
+      "sha256": "ab25cd37dd91c7782d9ed662c90850306e17c144f051f6295a2b1a2d1d5ae902",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsUrpNaming2DPrepare.log"
+    },
+    {
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsUrpNaming3DEditor.exit.txt"
+    },
+    {
+      "sha256": "3aa431bec91ea0ebc00ed96e710cbf458dae11128b6ded1571f4245a40a68a9f",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsUrpNaming3DEditor.log"
+    },
+    {
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsUrpNaming3DEditor.xml",
+      "result": {
+        "selected": 3,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 1
+      },
+      "sha256": "797f2db6b461c4468d7eb55ef9ffdd52eec7f0c0a17ec160c6d02dfa1c91e0b1"
+    },
+    {
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsUrpNaming3DPrepare.exit.txt"
+    },
+    {
+      "sha256": "cd77825c369e97d393d091641cce795449f6cea1ec722e414de1bd4360479a3f",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsUrpNaming3DPrepare.log"
+    },
+    {
+      "sha256": "df4e26a04a444901b95afef44e4a96cfae34690fff2ad2c66389c70079cdff2b",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsUrpV1Editor.exit.txt"
+    },
+    {
+      "sha256": "33bdb93ff1d5db29e8d27c73e58ee806e045e8eb51ee5983cf6528e174d49d73",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsUrpV1Editor.log"
+    },
+    {
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsUrpV1Editor.xml",
+      "result": {
+        "selected": 3,
+        "passed": 0,
+        "failed": 1,
+        "skipped": 2
+      },
+      "sha256": "7f7d2e5f6e35c136cde85d6cb52c4f143bd45c319d5885f1e5c49cf447b37bd5"
+    },
+    {
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsUrpV1Prepare.exit.txt"
+    },
+    {
+      "sha256": "d720d76e57a259b16be59e1771b79070e8e56639467d515eab766353d1e567c5",
+      "path": "C:\\gf\\cmp\\q\\Evidence\\SettingsUrpV1Prepare.log"
+    }
+  ],
+  "attemptInterpretation": [
+    "Initial source00e52 compiler required God.Editor using in the owning Connections file. Corrected a9bb; no installed-cache or vendor patch.",
+    "SourceV2 a9bb:249selected242passed7failed. The new factory probe was an Editor-assembly MonoBehaviour unavailable to AddComponent, package.json was still0.5, and four existing reload-mode cases reproduced a real activation-readiness gap.",
+    "Source651 fixed package.json and moved the factory probe with its .meta identity to its already-referenced PlayMode assembly. All seven new regressions passed; four existing reload tests still failed in both peer-present and UI-absent fixtures.",
+    "F15 source8dc signals the existing provider host only after the field connection is ready, allowing its existing activation lifecycle to retry. All249present/114absent Editor checks and both Play suites passed. Earlier84-case Editor/players retained; final naming change required fresh players.",
+    "URP V1 installed17.6 but had no active pipeline: one unavailable-Bloom failure and two explicit fixture skips. Native3D/2D assets were then authored using public SDK Create and ResourceReloader initialization, without vendor code patches or weakened assertions.",
+    "Final982 preserves authored names on private prefab/configuration/input/pipeline/profile copies, removes the generated suffix and extends actual source-readback assertions. Complete final native suites,3D/2D conditional checks and real Editor/both Windows players rerun with distinct output/private identities.",
+    "Embedded28-case probe runs at8dc with identical final Editor tree; runtime-copy name changes do not affect its EditMode-only operations. That exact scoped reuse is explicit rather than relabeling the probe."
+  ],
+  "version": "0.6.0",
+  "environment": {
+    "ugui": "2.6.0",
+    "revision": "45d8eee7de74",
+    "quantumConsole": "2.6.7",
+    "unity": "6000.6.3f1",
+    "isolatedOnly": true,
+    "inputSystem": "1.20.0",
+    "platform": "Windows",
+    "odin": "4.0.2.4"
+  },
+  "embedded": {
+    "exitCode": 0,
+    "probeSha256": "51de0b774516de2a7e05b9a1927f86b53b3f118c20c3cb15bf68cfe0ad386f85",
+    "sourceReuse": "The embedded probe uses 8dc03d5. Final 982f42e changes only runtime-copy names and name assertions; the Editor tree and embedded view implementation are identical. Native final Editor compilation/workflows and fresh real Editor/player probes were rerun. Embedded evidence is scoped to its recorded native Editor operations, not final runtime-copy checks.",
+    "passed": true,
+    "checksPerformed": [
+      "Native installed source is Settings0.6",
+      "God owns an independent hidden Settings authoring window",
+      "God Back is pinned outside Settings scrolling",
+      "Actual native action is available: create_setting",
+      "Native Create Setting creates one unsaved editable source",
+      "Standalone and God embedded drafts have independent owner identities",
+      "Closed native Your Settings carries cached evidence and severity icon",
+      "Closed native Your Settings carries cached evidence and severity icon",
+      "Closed native Your Settings/Advanced carries cached evidence and severity icon",
+      "Closed native Connections carries cached evidence and severity icon",
+      "Closed native Auto Settings Menu carries cached evidence and severity icon",
+      "Closed native Auto Settings Menu/Advanced carries cached evidence and severity icon",
+      "Closed native Auto Settings Menu/Preview carries cached evidence and severity icon",
+      "Pinned native review_setup remains available outside scrolling/collapse",
+      "Pinned native cancel_setup remains available outside scrolling/collapse",
+      "Actual native action is available: settings_area_2",
+      "Inactive Your Settings tab exposes actual invalid metadata severity icon",
+      "Native tab navigation retains the same hidden control and unsaved draft",
+      "Native tree reconstruction retains actual draft controls and values",
+      "Actual native action is available: settings_area_1",
+      "Actual native action is available: review_setup",
+      "Explicit invalid review remains pinned, shows reasons and cannot commit",
+      "Actual native action is available: cancel_setup",
+      "Native Cancel releases only the embedded temporary source and inspector",
+      "Native Settings navigation/review/cancel preserves scene arrangement, dirty flags and objects",
+      "Native read-only authoring preserves developer-policy bytes",
+      "Actual native action is available: brick_panel_back",
+      "Actual God Back disposes its draft/inspector and preserves the standalone owner"
+    ],
+    "candidate": "8dc03d5be7d91642878f83f3a15c47d9a17301c0",
+    "checks": 28,
+    "probe": "C:\\gf\\cmp\\p\\Evidence\\SettingsEmbeddedGodProbe.json",
+    "packages": null,
+    "editorTree": "942a27651bbdac8f0218975d00b604f19f4d13e1"
+  },
+  "playMode": {
+    "exitCode": 0,
+    "selected": 42,
+    "failed": 0,
+    "skipped": 0,
+    "xml": "C:\\gf\\cmp\\p\\Evidence\\SettingsSourceV5Play.xml",
+    "logSha256": "bc919ae1edb260430267b7d52f45ca9f048067d7bfb585f767ff9447d02d60c4",
+    "passed": 42,
+    "xmlSha256": "339d88ed1e920a9b650bacb51817e3a284b7d6bced67e5a8d1525d9d68e5e358"
+  },
+  "limitations": [
+    "Full rendered appearance/scale/skin/small-window acceptance is unverified.",
+    "Physical input, display/HDR/multi-monitor, device-loss, audible audio, IME and gamepad acceptance are unverified. Native scripted events and configuration readback do not establish these observations.",
+    "The Windows84 checks are scoped integration acceptance with the recorded immutable peers, not a whole-framework verdict. Optional URP is tested natively but absent from these players; FMOD-present validation remains separate.",
+    "Existing authored names/GUIDs/keys/custom destinations and fixed resource/template contracts are retained. Private copies inherit source names, including legacy-name preservation exceptions; no consumer migration was performed.",
+    "No live consumer manifest/lockfile/package/project-local Commandments or open Unity state was changed. Users install published updates manually. BigBang remains exempt from dependency compliance; its adoption and remaining integration/final-guidance work are unfinished."
+  ],
+  "validatedCandidate": "982f42e26169d180b982dd9f12b482a7e19c1ff2",
+  "immutableFixturePins": {
+    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#b42012288c26e3b7a3ab72834f37026859b6f925",
+    "com.geurts.gameforge.settings": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#982f42e26169d180b982dd9f12b482a7e19c1ff2",
+    "com.geurts.gameforge.audio": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#a83d5a4fd76bc30ffed706274292421707249819",
+    "com.geurts.gameforge.objectpooling": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#3e50267f7e9a879b7ad191b29186cc1352f54091",
+    "com.geurts.gameforge.diagnostics": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics.git#a026ca76f49df8ea039fa720ce7310df217e2070",
+    "com.geurts.gameforge.saveload": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#1c4a6bc445d27c8b7983d102c5532b85b26f0412",
+    "com.geurts.gameforge.sceneloading": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#cf0062d55ff5187edda733d4e8cadcaefb5d02f7",
+    "com.geurts.gameforge.userinterface": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#35c3b29502705d990ccaa9e6b0a98b96cbbf086d"
+  },
+  "finalCandidateValidated": true,
+  "optionalUrp": {
+    "threeDimensional": {
+      "exitCode": 0,
+      "selected": 3,
+      "failed": 0,
+      "skipped": 1,
+      "xml": "C:\\gf\\cmp\\q\\Evidence\\SettingsUrpNaming3DEditor.xml",
+      "logSha256": "3aa431bec91ea0ebc00ed96e710cbf458dae11128b6ded1571f4245a40a68a9f",
+      "passed": 2,
+      "xmlSha256": "797f2db6b461c4468d7eb55ef9ffdd52eec7f0c0a17ec160c6d02dfa1c91e0b1"
+    },
+    "note": "Actual native SDK pipeline/profile clones, readback, assignment restoration and source serialization; 3D run skips its inapplicable 2D-shadow assertion. 2D run passes all three. No rendered postprocessing or URP Windows-player claim.",
+    "twoDimensional": {
+      "exitCode": 0,
+      "selected": 3,
+      "failed": 0,
+      "skipped": 0,
+      "xml": "C:\\gf\\cmp\\q\\Evidence\\SettingsUrpNaming2DEditor.xml",
+      "logSha256": "787f0faf6a4dc797841aa9fcc4307323a8297fb2e7774497c13b723ea309bc70",
+      "passed": 3,
+      "xmlSha256": "b59afed2b9bf66ad8b99a8c2cf271a992132c8ec658a1fb470442e6ee9390e76"
+    },
+    "version": "17.6.0"
+  },
+  "optionalUiAbsent": {
+    "note": "Two UI-preview tests skip explicitly. All pass in the present fixture. UI/Diagnostics/SceneLoading/SaveLoad/FMOD absent; Audio/Pooling retained but disabled. Final q run has URP17.6.0; final p has no URP. Earlier q URP-absent 8dc results remain separately recorded.",
+    "editor": {
+      "exitCode": 0,
+      "selected": 116,
+      "failed": 0,
+      "skipped": 2,
+      "xml": "C:\\gf\\cmp\\q\\Evidence\\SettingsAbsentV4Editor.xml",
+      "logSha256": "389376ebfdd0d17fbab76b390028a7fa4d9a2ff1e990ec7c500f93c10f05116b",
+      "passed": 114,
+      "xmlSha256": "370f235f0667907d7f940bacc1006526fd381a9a370f07aeaa8dd92dd7844043"
+    },
+    "inventory": {
+      "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#b42012288c26e3b7a3ab72834f37026859b6f925",
+      "com.geurts.gameforge.objectpooling": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#3e50267f7e9a879b7ad191b29186cc1352f54091",
+      "com.geurts.gameforge.audio": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#c8622e75bb9a5b5cb6f3c89eff093e541ee0fc46",
+      "com.unity.test-framework": "1.8.0",
+      "com.unity.modules.audio": "1.0.0",
+      "com.unity.modules.imgui": "1.0.0",
+      "com.unity.modules.physics": "1.0.0",
+      "com.unity.modules.uielements": "1.0.0",
+      "com.unity.modules.screencapture": "1.0.0",
+      "com.geurts.gameforge.settings": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#982f42e26169d180b982dd9f12b482a7e19c1ff2",
+      "com.unity.render-pipelines.universal": "17.6.0"
+    },
+    "play": {
+      "exitCode": 0,
+      "selected": 1,
+      "failed": 0,
+      "skipped": 0,
+      "xml": "C:\\gf\\cmp\\q\\Evidence\\SettingsAbsentV4Play.xml",
+      "logSha256": "f1c03e8992de6b868dddcd8932a6cb2bbf85f54242ab9266bedf440a7ee23d21",
+      "passed": 1,
+      "xmlSha256": "af650ab5146e957b9cdc9d5c9ae4ffa0dfd092291e5acddd927f96181ed3deca"
+    }
+  },
+  "actualEditorPlay": {
+    "exitCode": 0,
+    "probeSha256": "93de4b72b496b2b8725652aaedfe599dc51bc3c1a9eb60a6e5321b1fb2c3a753",
+    "passed": true,
+    "checksPerformed": [
+      "Native optional startup reaches configured content while retaining bootstrap",
+      "Exactly one running registration: com.geurts.gameforge.god",
+      "Exactly one running registration: com.geurts.gameforge.diagnostics",
+      "Exactly one running registration: com.geurts.gameforge.objectpooling",
+      "Exactly one running registration: com.geurts.gameforge.sceneloading",
+      "Exactly one preserved informational SaveLoad0.3 registration is running in the actual player/Editor",
+      "Unreferenced Audio0.7 is also preserved and discovered through the installed-brick registry",
+      "Diagnostics pump belongs to ordinary bootstrap",
+      "Pool scheduler belongs to ordinary bootstrap",
+      "Scene Loading host belongs to ordinary bootstrap",
+      "Configured console remains in ordinary bootstrap",
+      "Diagnostics attaches to the scene-owned console without vendor singleton",
+      "Supported legacy log sink resolves configured console",
+      "Optional Diagnostics capture is available",
+      "Direct authored scene-local pool API spawns",
+      "Scene-local lease belongs to requested content",
+      "Direct authored persistent pool API spawns",
+      "Persistent clone belongs to bootstrap even while content is active",
+      "Native startup and Editor scene restoration finish before new request admission",
+      "Saved Panel Renderer host attaches its real native main view",
+      "Authored UI host uses the ordinary bootstrap and supported Panel Renderer",
+      "Actual UI0.12 brick is discovered and running",
+      "Supported host API opens the ordered Settings demo above Main",
+      "Real native demo Slider hydrates its authored local default",
+      "Native reset submission restores local values without real game channel callbacks",
+      "Native Settings closes to its caller through the supported API",
+      "Real authored controls screen opens without a mandatory Settings/Audio peer",
+      "Public hydration updates native control without firing the persisted listener",
+      "Native Slider change reaches the persisted typed scene listener exactly once",
+      "Native button submission reaches the persisted action listener exactly once",
+      "Authored controls popup closes and releases bindings",
+      "Released native control cannot keep updating the channel or listener",
+      "Disabling the authored host releases its navigator synchronously",
+      "Host re-enable acquires one fresh native navigator",
+      "Shared Appearance opens and closes through the same native host",
+      "Actual configured developer console is active with its persistence singleton disabled",
+      "Native pause callback respects the active configured console without relying on its disabled singleton",
+      "Explicit host navigation still constructs native content while the configured console is active",
+      "Actual shared EventSystem is available for console/UI recipient cooperation",
+      "Native initial-panel recipient retry yields to the configured developer console even without a selected recipient",
+      "The same real pause callback opens the authored popup when the configured console is inactive",
+      "Supported resume/navigation restores Main after the console-cooperation check",
+      "Real authored Settings lifecycle probe is present",
+      "Saved native Settings field target/definition/connection belongs to ordinary bootstrap",
+      "Exactly discovered Settings0.6 is running in the actual player",
+      "After actual provider readiness, startup establishes known effective field state",
+      "Settings runtime host uses a registered name under the ordinary bootstrap",
+      "Initial accepted authored default reaches the real serialized field without changing its definition",
+      "Invalid public API edit stays local and cannot change the real field",
+      "Valid staging changes pending state while the real field stays unchanged",
+      "Public Cancel clears pending state without an effect",
+      "A corrected value can be staged again",
+      "Real public Apply completes within the bound",
+      "Real Apply, readback and private player persistence agree on the actual field",
+      "Runtime staging/apply never overwrites the saved authored definition",
+      "Probe restores its accepted private value through the public operation",
+      "God Stop synchronously withdraws the Settings capability",
+      "Settings Stop releases its runtime host and restores the owned component field",
+      "God restart reacquires a fresh service and actual field readiness without duplicate providers",
+      "Real public scene destination API completes within probe deadline",
+      "Real public scene destination API completes replacement and readiness: ",
+      "Coordinated native content unload releases scene-local clone",
+      "Persistent stock and lease survive native content replacement",
+      "All three service hosts survive content replacement",
+      "Actual content replacement retains the ordinary Settings service and explicit bootstrap target",
+      "Content replacement retains exactly one Settings host, accepted value and authored definition",
+      "Authored UI survives real content replacement in ordinary bootstrap",
+      "God disabling UI releases its attached native host",
+      "God re-enable reacquires the native host after content replacement",
+      "Installed optional Settings6 is preserved and discovered in this player scope",
+      "Disabling informational SaveLoad after content replacement creates or destroys no scene objects",
+      "Re-enabling informational SaveLoad retains one registration without creating gameplay resources",
+      "Console and Diagnostics connection survive replacement",
+      "Caller can return retained persistent lease",
+      "Returned generation stops granting gameplay access",
+      "Disabling Diagnostics withdraws capture and service synchronously",
+      "Diagnostics releases its owned pump",
+      "Diagnostics restart reacquires ordinary bootstrap pump and preserves application history",
+      "Disabling Pooling withdraws capability synchronously",
+      "Pool Stop releases scheduler and all retained stock",
+      "Pool restart reacquires a fresh bootstrap-owned service",
+      "Scene Loading Stop drains and releases its ordinary host",
+      "Runtime pooling without an enabled bootstrap rejects before leaking objects",
+      "God and configured console remain available with peers stopped"
+    ],
+    "candidate": "982f42e26169d180b982dd9f12b482a7e19c1ff2",
+    "checks": 84,
+    "probe": "C:\\gf\\cmp\\p\\Evidence\\SettingsAuthoringV2EditorProbe.json",
+    "packages": [
+      "com.geurts.gameforge.god@0.33.1",
+      "com.geurts.gameforge.objectpooling@0.6.0",
+      "com.geurts.gameforge.userinterface@0.12.0",
+      "com.geurts.gameforge.diagnostics@0.9.0",
+      "com.geurts.gameforge.sceneloading@0.6.0",
+      "com.geurts.gameforge.settings@0.6.0",
+      "com.geurts.gameforge.audio@0.7.0",
+      "com.geurts.gameforge.saveload@0.3.0"
+    ]
+  },
+  "finalTrees": {
+    "Tests": "09491a932a02005153a34d44bbd1d2d3a54815b6",
+    "Runtime": "93809fb254309f8ad3169b22c74336ef90f34e29",
+    "manifest": "a50f6a6d9d26ffd733bde2593264d657ed218729",
+    "Editor": "942a27651bbdac8f0218975d00b604f19f4d13e1"
+  },
+  "players": {
+    "Mono": {
+      "exitCode": 0,
+      "probeSha256": "93de4b72b496b2b8725652aaedfe599dc51bc3c1a9eb60a6e5321b1fb2c3a753",
+      "passed": true,
+      "checksPerformed": [
+        "Native optional startup reaches configured content while retaining bootstrap",
+        "Exactly one running registration: com.geurts.gameforge.god",
+        "Exactly one running registration: com.geurts.gameforge.diagnostics",
+        "Exactly one running registration: com.geurts.gameforge.objectpooling",
+        "Exactly one running registration: com.geurts.gameforge.sceneloading",
+        "Exactly one preserved informational SaveLoad0.3 registration is running in the actual player/Editor",
+        "Unreferenced Audio0.7 is also preserved and discovered through the installed-brick registry",
+        "Diagnostics pump belongs to ordinary bootstrap",
+        "Pool scheduler belongs to ordinary bootstrap",
+        "Scene Loading host belongs to ordinary bootstrap",
+        "Configured console remains in ordinary bootstrap",
+        "Diagnostics attaches to the scene-owned console without vendor singleton",
+        "Supported legacy log sink resolves configured console",
+        "Optional Diagnostics capture is available",
+        "Direct authored scene-local pool API spawns",
+        "Scene-local lease belongs to requested content",
+        "Direct authored persistent pool API spawns",
+        "Persistent clone belongs to bootstrap even while content is active",
+        "Native startup and Editor scene restoration finish before new request admission",
+        "Saved Panel Renderer host attaches its real native main view",
+        "Authored UI host uses the ordinary bootstrap and supported Panel Renderer",
+        "Actual UI0.12 brick is discovered and running",
+        "Supported host API opens the ordered Settings demo above Main",
+        "Real native demo Slider hydrates its authored local default",
+        "Native reset submission restores local values without real game channel callbacks",
+        "Native Settings closes to its caller through the supported API",
+        "Real authored controls screen opens without a mandatory Settings/Audio peer",
+        "Public hydration updates native control without firing the persisted listener",
+        "Native Slider change reaches the persisted typed scene listener exactly once",
+        "Native button submission reaches the persisted action listener exactly once",
+        "Authored controls popup closes and releases bindings",
+        "Released native control cannot keep updating the channel or listener",
+        "Disabling the authored host releases its navigator synchronously",
+        "Host re-enable acquires one fresh native navigator",
+        "Shared Appearance opens and closes through the same native host",
+        "Actual configured developer console is active with its persistence singleton disabled",
+        "Native pause callback respects the active configured console without relying on its disabled singleton",
+        "Explicit host navigation still constructs native content while the configured console is active",
+        "Actual shared EventSystem is available for console/UI recipient cooperation",
+        "Native initial-panel recipient retry yields to the configured developer console even without a selected recipient",
+        "The same real pause callback opens the authored popup when the configured console is inactive",
+        "Supported resume/navigation restores Main after the console-cooperation check",
+        "Real authored Settings lifecycle probe is present",
+        "Saved native Settings field target/definition/connection belongs to ordinary bootstrap",
+        "Exactly discovered Settings0.6 is running in the actual player",
+        "After actual provider readiness, startup establishes known effective field state",
+        "Settings runtime host uses a registered name under the ordinary bootstrap",
+        "Initial accepted authored default reaches the real serialized field without changing its definition",
+        "Invalid public API edit stays local and cannot change the real field",
+        "Valid staging changes pending state while the real field stays unchanged",
+        "Public Cancel clears pending state without an effect",
+        "A corrected value can be staged again",
+        "Real public Apply completes within the bound",
+        "Real Apply, readback and private player persistence agree on the actual field",
+        "Runtime staging/apply never overwrites the saved authored definition",
+        "Probe restores its accepted private value through the public operation",
+        "God Stop synchronously withdraws the Settings capability",
+        "Settings Stop releases its runtime host and restores the owned component field",
+        "God restart reacquires a fresh service and actual field readiness without duplicate providers",
+        "Real public scene destination API completes within probe deadline",
+        "Real public scene destination API completes replacement and readiness: ",
+        "Coordinated native content unload releases scene-local clone",
+        "Persistent stock and lease survive native content replacement",
+        "All three service hosts survive content replacement",
+        "Actual content replacement retains the ordinary Settings service and explicit bootstrap target",
+        "Content replacement retains exactly one Settings host, accepted value and authored definition",
+        "Authored UI survives real content replacement in ordinary bootstrap",
+        "God disabling UI releases its attached native host",
+        "God re-enable reacquires the native host after content replacement",
+        "Installed optional Settings6 is preserved and discovered in this player scope",
+        "Disabling informational SaveLoad after content replacement creates or destroys no scene objects",
+        "Re-enabling informational SaveLoad retains one registration without creating gameplay resources",
+        "Console and Diagnostics connection survive replacement",
+        "Caller can return retained persistent lease",
+        "Returned generation stops granting gameplay access",
+        "Disabling Diagnostics withdraws capture and service synchronously",
+        "Diagnostics releases its owned pump",
+        "Diagnostics restart reacquires ordinary bootstrap pump and preserves application history",
+        "Disabling Pooling withdraws capability synchronously",
+        "Pool Stop releases scheduler and all retained stock",
+        "Pool restart reacquires a fresh bootstrap-owned service",
+        "Scene Loading Stop drains and releases its ordinary host",
+        "Runtime pooling without an enabled bootstrap rejects before leaking objects",
+        "God and configured console remain available with peers stopped"
+      ],
+      "candidate": "982f42e26169d180b982dd9f12b482a7e19c1ff2",
+      "checks": 84,
+      "stripping": "Low",
+      "build": "Succeeded\nerrors=0\nwarnings=15\nunity=6000.6.3f1",
+      "playerLogSha256": "84dfdc0d3d501ec5f2ef8c98b01d83dd8552e66b2c8b842c45afe684db4b1963",
+      "executableSha256": "96b492cb271111251fe42b8646e65370a1b7b566773a1e35b34c3f2d1ae70873",
+      "buildLogSha256": "c7e708ca4fc713fa0dcba0a636d93d1c9e3e2f001726da3e4f3d80749f8d446a",
+      "backend": "Mono",
+      "probe": "C:\\gf\\cmp\\p\\Evidence\\SettingsAuthoringV2PeersMono\\probe.json",
+      "packages": [
+        "com.geurts.gameforge.god@0.33.1",
+        "com.geurts.gameforge.objectpooling@0.6.0",
+        "com.geurts.gameforge.userinterface@0.12.0",
+        "com.geurts.gameforge.diagnostics@0.9.0",
+        "com.geurts.gameforge.sceneloading@0.6.0",
+        "com.geurts.gameforge.settings@0.6.0",
+        "com.geurts.gameforge.audio@0.7.0",
+        "com.geurts.gameforge.saveload@0.3.0"
+      ]
+    },
+    "IL2CPP": {
+      "exitCode": 0,
+      "probeSha256": "37006c5651a72d3bf1b12694e268f832caacd3f4a9c3c5c17e7393186fd6db4a",
+      "passed": true,
+      "checksPerformed": [
+        "Native optional startup reaches configured content while retaining bootstrap",
+        "Exactly one running registration: com.geurts.gameforge.god",
+        "Exactly one running registration: com.geurts.gameforge.diagnostics",
+        "Exactly one running registration: com.geurts.gameforge.objectpooling",
+        "Exactly one running registration: com.geurts.gameforge.sceneloading",
+        "Exactly one preserved informational SaveLoad0.3 registration is running in the actual player/Editor",
+        "Unreferenced Audio0.7 is also preserved and discovered through the installed-brick registry",
+        "Diagnostics pump belongs to ordinary bootstrap",
+        "Pool scheduler belongs to ordinary bootstrap",
+        "Scene Loading host belongs to ordinary bootstrap",
+        "Configured console remains in ordinary bootstrap",
+        "Diagnostics attaches to the scene-owned console without vendor singleton",
+        "Supported legacy log sink resolves configured console",
+        "Optional Diagnostics capture is available",
+        "Direct authored scene-local pool API spawns",
+        "Scene-local lease belongs to requested content",
+        "Direct authored persistent pool API spawns",
+        "Persistent clone belongs to bootstrap even while content is active",
+        "Native startup and Editor scene restoration finish before new request admission",
+        "Saved Panel Renderer host attaches its real native main view",
+        "Authored UI host uses the ordinary bootstrap and supported Panel Renderer",
+        "Actual UI0.12 brick is discovered and running",
+        "Supported host API opens the ordered Settings demo above Main",
+        "Real native demo Slider hydrates its authored local default",
+        "Native reset submission restores local values without real game channel callbacks",
+        "Native Settings closes to its caller through the supported API",
+        "Real authored controls screen opens without a mandatory Settings/Audio peer",
+        "Public hydration updates native control without firing the persisted listener",
+        "Native Slider change reaches the persisted typed scene listener exactly once",
+        "Native button submission reaches the persisted action listener exactly once",
+        "Authored controls popup closes and releases bindings",
+        "Released native control cannot keep updating the channel or listener",
+        "Disabling the authored host releases its navigator synchronously",
+        "Host re-enable acquires one fresh native navigator",
+        "Shared Appearance opens and closes through the same native host",
+        "Actual configured developer console is active with its persistence singleton disabled",
+        "Native pause callback respects the active configured console without relying on its disabled singleton",
+        "Explicit host navigation still constructs native content while the configured console is active",
+        "Actual shared EventSystem is available for console/UI recipient cooperation",
+        "Native initial-panel recipient retry yields to the configured developer console even without a selected recipient",
+        "The same real pause callback opens the authored popup when the configured console is inactive",
+        "Supported resume/navigation restores Main after the console-cooperation check",
+        "Real authored Settings lifecycle probe is present",
+        "Saved native Settings field target/definition/connection belongs to ordinary bootstrap",
+        "Exactly discovered Settings0.6 is running in the actual player",
+        "After actual provider readiness, startup establishes known effective field state",
+        "Settings runtime host uses a registered name under the ordinary bootstrap",
+        "Initial accepted authored default reaches the real serialized field without changing its definition",
+        "Invalid public API edit stays local and cannot change the real field",
+        "Valid staging changes pending state while the real field stays unchanged",
+        "Public Cancel clears pending state without an effect",
+        "A corrected value can be staged again",
+        "Real public Apply completes within the bound",
+        "Real Apply, readback and private player persistence agree on the actual field",
+        "Runtime staging/apply never overwrites the saved authored definition",
+        "Probe restores its accepted private value through the public operation",
+        "God Stop synchronously withdraws the Settings capability",
+        "Settings Stop releases its runtime host and restores the owned component field",
+        "God restart reacquires a fresh service and actual field readiness without duplicate providers",
+        "Real public scene destination API completes within probe deadline",
+        "Real public scene destination API completes replacement and readiness: ",
+        "Coordinated native content unload releases scene-local clone",
+        "Persistent stock and lease survive native content replacement",
+        "All three service hosts survive content replacement",
+        "Actual content replacement retains the ordinary Settings service and explicit bootstrap target",
+        "Content replacement retains exactly one Settings host, accepted value and authored definition",
+        "Authored UI survives real content replacement in ordinary bootstrap",
+        "God disabling UI releases its attached native host",
+        "God re-enable reacquires the native host after content replacement",
+        "Installed optional Settings6 is preserved and discovered in this player scope",
+        "Disabling informational SaveLoad after content replacement creates or destroys no scene objects",
+        "Re-enabling informational SaveLoad retains one registration without creating gameplay resources",
+        "Console and Diagnostics connection survive replacement",
+        "Caller can return retained persistent lease",
+        "Returned generation stops granting gameplay access",
+        "Disabling Diagnostics withdraws capture and service synchronously",
+        "Diagnostics releases its owned pump",
+        "Diagnostics restart reacquires ordinary bootstrap pump and preserves application history",
+        "Disabling Pooling withdraws capability synchronously",
+        "Pool Stop releases scheduler and all retained stock",
+        "Pool restart reacquires a fresh bootstrap-owned service",
+        "Scene Loading Stop drains and releases its ordinary host",
+        "Runtime pooling without an enabled bootstrap rejects before leaking objects",
+        "God and configured console remain available with peers stopped"
+      ],
+      "candidate": "982f42e26169d180b982dd9f12b482a7e19c1ff2",
+      "checks": 84,
+      "stripping": "High",
+      "build": "Succeeded\nerrors=0\nwarnings=18\nunity=6000.6.3f1",
+      "playerLogSha256": "9305f9487c1c95ba4b0884cdcd504950721d2ddfb418adb452b7286727898d5e",
+      "executableSha256": "46e56c95ed56a47bcac9baa7dc7ea450aba0ce0998f6ad48db31680fc1d223a1",
+      "buildLogSha256": "098ceb26188f34d3a02c31f8c256b8977761cca86b2c8cb4c466d1a696004c92",
+      "backend": "IL2CPP",
+      "probe": "C:\\gf\\cmp\\p\\Evidence\\SettingsAuthoringV2PeersIL2CPP\\probe.json",
+      "packages": [
+        "com.geurts.gameforge.god@0.33.1",
+        "com.geurts.gameforge.settings@0.6.0",
+        "com.geurts.gameforge.userinterface@0.12.0",
+        "com.geurts.gameforge.diagnostics@0.9.0",
+        "com.geurts.gameforge.sceneloading@0.6.0",
+        "com.geurts.gameforge.audio@0.7.0",
+        "com.geurts.gameforge.objectpooling@0.6.0",
+        "com.geurts.gameforge.saveload@0.3.0"
+      ]
+    }
+  },
+  "auditedMain": "f88fd1d90a628a80bdbaa7cb44ffefc304204307",
+  "nativeEditor": {
+    "exitCode": 0,
+    "selected": 249,
+    "failed": 0,
+    "skipped": 0,
+    "xml": "C:\\gf\\cmp\\p\\Evidence\\SettingsSourceV5Editor.xml",
+    "logSha256": "19ec3f8d2b81dcb3b64a2211a5e6a54ea6de907fc0499477532d12b0f4572969",
+    "passed": 249,
+    "xmlSha256": "66f2f6d311fbc6045b6f9d2f17299db34e06af16c1a7d1866025f08693997c1f"
+  },
+  "baseline": {
+    "version": "0.44.10",
+    "commit": "ae23422ed7079f598d9da1c5f1bcde35e951441c"
+  }
+}

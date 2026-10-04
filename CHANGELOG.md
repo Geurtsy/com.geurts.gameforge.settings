@@ -6,6 +6,7 @@
 - Retain actual controls and preview width across tabs/tree rebuilds; pin review/save/cancel/results outside the main form scroll. Dispose owned inspectors/previews/cache before reload and shutdown.
 - Keep provider factories behind explicit operations. Automatic metadata review shares existing admission without provider leases or a commit fingerprint. Preserve runtime admission thresholds and authored defaults.
 - Use registered names for new defaults/dedicated objects, retain authored IDs/GUIDs/custom destinations and bound full output paths below260. Require God0.33.1 and add the source CRLF policy.
+- Preserve authored names on private runtime copies. Notify the provider host after field connections become ready so accepted startup activation retries through the existing lifecycle; all repeated-Play modes retain source/reference restoration.
 - Existing workflows remain available; rendered/physical input acceptance requires separate evidence.
 
 ## 0.5.0 - 2026-10-01 (Preview)

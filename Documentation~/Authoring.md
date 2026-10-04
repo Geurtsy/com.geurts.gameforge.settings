@@ -70,7 +70,7 @@ using (var draft = new SettingsSetupDraft())
     draft.Definition.Configure("game.settings.ball_speed", "game.settings",
         "Ball speed", "Movement speed after Apply", ForgeSettingValue.Float(5),
         SettingsTargetConnection.AdapterKey, 0, 30);
-    draft.DefinitionPath = "Assets/_Project/Settings/Settings/ball_speed.asset";
+    draft.DefinitionPath = "Assets/_Project/Settings/Settings/DATA_Settings_BallSpeed.asset";
     draft.Catalogue = selectedCatalogue;
     draft.Scope = selectedSceneScope;
     draft.Target = selectedConfigurationAsset;

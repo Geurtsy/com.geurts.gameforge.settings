@@ -49,6 +49,6 @@ Adapters must finish cancellation before returning and provide truthful readback
 
 ## Validation
 
-See [Validation](Documentation~/Validation.md) for the repeatable checks and the distinction between static review, Unity tests and rendered UI evidence. Independently publish each new version with matching package.json, runtime version and changelog, then pin its published immutable commit in the authoritative catalogue.
+See the current [authoring and lifecycle acceptance record](Documentation~/AuthoringValidation.md), its [exact evidence](Documentation~/AuthoringValidationEvidence.json) and [historical validation](Documentation~/Validation.md) for tested sources and remaining rendered/physical limits. Independently publish each new version with matching package.json, runtime version and changelog, then pin its published immutable commit in the authoritative catalogue.
 
 Use [Authoring](Documentation~/Authoring.md) for the Editor-only setup workflow and [Storage and API](Documentation~/StorageAndApi.md) for schema, state and recovery contracts. The copied input specification remains unchanged; implementation evidence lives beside it.
