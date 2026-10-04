@@ -1,6 +1,6 @@
 {
   "name": "com.geurts.gameforge.settings",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "displayName": "Geurts Game Forge Settings System",
   "description": "Transactional local game settings with authored definitions, optional providers, staged edits and bounded XML persistence. Requires separately licensed Odin Inspector and Quantum Console.",
   "unity": "6000.6",
@@ -23,7 +23,7 @@
     }
   ],
   "dependencies": {
-    "com.geurts.gameforge.god": "0.30.0",
+    "com.geurts.gameforge.god": "0.33.1",
     "com.unity.modules.uielements": "1.0.0",
     "com.unity.modules.terrain": "1.0.0",
     "com.unity.inputsystem": "1.20.0"
