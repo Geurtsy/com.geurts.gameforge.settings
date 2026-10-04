@@ -1,6 +1,6 @@
 # Settings Panel and Auto Settings Menu
 
-Version 0.5.0 preview. Requires God 0.30.0. Auto Settings Menu authoring and preview additionally require UI Foundations 0.11.0. Native layout, scaling, focus and physical-input acceptance remain unverified.
+Version 0.6.0 preview. Requires God 0.33.1. Auto Settings Menu authoring and preview additionally require UI Foundations 0.11.0. Native layout, scaling, focus and physical-input acceptance remain unverified.
 
 ## Quick start
 
@@ -15,7 +15,7 @@ Open **Tools > Geurts Game Forge > Settings System**, or choose Settings in God'
 
 Cancel setup creates nothing. Moving between areas preserves the draft. Existing definitions use **Save Changes and Connect**; the source is unchanged until that action. Undo groups the authored changes. An exact repeat creates no duplicate definitions, providers, catalogue entries or callbacks. A changed selection, source/reference, asset, callback or unavailable module invalidates a prior review.
 
-A new custom name proposes a lowercase saved key and filename. Advanced configuration retains the original key of an existing definition. A collision is an error with an explicit correction; setup never appends an arbitrary suffix or overwrites another owner's asset.
+A new custom name proposes a lowercase saved key and a DATA_Settings PascalCase filename. Explicit custom destinations and existing authored identities remain unchanged. Advanced configuration retains the original key of an existing definition. A collision is an error with an explicit correction; setup never appends an arbitrary suffix or overwrites another owner's asset.
 
 ## Supported targets
 
@@ -26,7 +26,7 @@ A new custom name proposes a lowercase saved key and filename. Advanced configur
 | Enum | Declared member names are stable identities. Numeric backing values are retained; unknown values, flags, aliases and other backing types are rejected. |
 | Component | Explicit actual scene instance or the component inside the instantiated dedicated provider prefab. Selecting a prefab asset alone is insufficient; open it in Prefab Mode to author its instance wiring. |
 | ScriptableObject | Saved source asset plus explicit consumer reference fields. One connection owns one copy per selected source/scope and shares it across the selected consumers. |
-| Existing Provider | Actual provider metadata and ownership, including its default, constraints, dependencies and application timing. Select its saved definition; an owner without an authored definition must expose one through its existing extension API. |
+| Existing Provider | Actual provider metadata and ownership, including its default, constraints, dependencies and application timing. Select Review provider settings explicitly, then select its saved definition; an owner without an authored definition must expose one through its existing extension API. |
 | Properties/custom behavior | Require an existing owner adapter with validation, readback, restoration and AOT support. Arbitrary getters/setters are never called during discovery or preview. A supported serialized auto-property backing field is treated as a field. |
 | Unsupported | Static/constant/read-only fields, collections/elements, managed-reference or polymorphic paths, cycles, nested Unity object writes, lossy type changes and implicit display-risky/linked transactions. The panel gives a reason and the Existing Provider route. |
 

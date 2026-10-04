@@ -108,21 +108,27 @@ namespace Geurts.GameForge.Settings.Editor
         private static bool AuthoredActive(Transform target)
         { for (var current = target; current != null; current = current.parent) if (!current.gameObject.activeSelf) return false; return true; }
     }
+    /// <summary>Preserves Odin's serialized/Undo workflow while evaluating every selected source through actual metadata rules.</summary>
+    public abstract class SettingsAuthoringEditor : ForgeThemedEditor
+    {
+        protected override IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring()
+        { foreach (var item in targets) yield return SettingsAuthoringRules.Source(item); }
+    }
     /// <summary>Uses the canonical themed Odin inspector without duplicating its property/Undo workflow.</summary>
     [CustomEditor(typeof(SettingDefinition)), CanEditMultipleObjects]
-    public sealed class SettingDefinitionInspector : ForgeThemedEditor { }
+    public sealed class SettingDefinitionInspector : SettingsAuthoringEditor { }
     /// <summary>Uses the same canonical themed Odin inspector for catalogue references.</summary>
     [CustomEditor(typeof(SettingsCatalogue)), CanEditMultipleObjects]
-    public sealed class SettingsCatalogueInspector : ForgeThemedEditor { }
+    public sealed class SettingsCatalogueInspector : SettingsAuthoringEditor { }
     /// <summary>Uses the canonical themed Odin inspector for shared validation rules.</summary>
     [CustomEditor(typeof(SettingsRuleDefinition)), CanEditMultipleObjects]
-    public sealed class SettingsRuleDefinitionInspector : ForgeThemedEditor { }
+    public sealed class SettingsRuleDefinitionInspector : SettingsAuthoringEditor { }
     /// <summary>Provides the shared Forge theme for reusable categories.</summary>
-    [CustomEditor(typeof(SettingsCategory))] public sealed class SettingsCategoryInspector : ForgeThemedEditor { }
+    [CustomEditor(typeof(SettingsCategory)), CanEditMultipleObjects] public sealed class SettingsCategoryInspector : SettingsAuthoringEditor { }
     /// <summary>Provides the shared Forge theme for reusable linked groups.</summary>
-    [CustomEditor(typeof(SettingsLinkedGroup))] public sealed class SettingsLinkedGroupInspector : ForgeThemedEditor { }
+    [CustomEditor(typeof(SettingsLinkedGroup)), CanEditMultipleObjects] public sealed class SettingsLinkedGroupInspector : SettingsAuthoringEditor { }
     /// <summary>Provides the shared Forge theme for explicit scene adapter sources.</summary>
-    [CustomEditor(typeof(SettingsProviderSource), true)] public sealed class SettingsProviderSourceInspector : ForgeThemedEditor { }
+    [CustomEditor(typeof(SettingsProviderSource), true), CanEditMultipleObjects] public sealed class SettingsProviderSourceInspector : SettingsAuthoringEditor { }
     /// <summary>Provides the shared Forge theme for the provider host.</summary>
-    [CustomEditor(typeof(SettingsProviderHost))] public sealed class SettingsProviderHostInspector : ForgeThemedEditor { }
+    [CustomEditor(typeof(SettingsProviderHost)), CanEditMultipleObjects] public sealed class SettingsProviderHostInspector : SettingsAuthoringEditor { }
 }

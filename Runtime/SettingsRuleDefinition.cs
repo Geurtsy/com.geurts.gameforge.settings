@@ -9,24 +9,24 @@ using UnityEngine;
 namespace Geurts.GameForge.Settings
 {
     /// <summary>Editor-authored common dependency rules using the same pure runtime validator.</summary>
-    [CreateAssetMenu(menuName = "Geurts Game Forge/Settings/Rule", fileName = "SettingsRule")]
+    [CreateAssetMenu(menuName = "Geurts Game Forge/Settings/Rule", fileName = "DATA_Settings_Rule")]
     public sealed class SettingsRuleDefinition : ScriptableObject
     {
-        [SerializeField, Tooltip("Safe built-in rule operation."), BoxGroup("Rule")]
+        [SerializeField, Tooltip("Safe built-in rule operation."), ForgeSection("Rule"), BoxGroup("Rule/Values", false)]
         private SETTINGS_RULE_KIND _kind;
-        [SerializeField, Tooltip("First participating setting."), Required, BoxGroup("Rule")]
+        [SerializeField, Tooltip("First participating setting."), Required, ForgeSection("Rule"), BoxGroup("Rule/Values", false)]
         private SettingDefinition _left;
-        [SerializeField, Tooltip("Second participating setting."), Required, BoxGroup("Rule")]
+        [SerializeField, Tooltip("Second participating setting."), Required, ForgeSection("Rule"), BoxGroup("Rule/Values", false)]
         private SettingDefinition _right;
-        [SerializeField, Tooltip("Invariant first-setting value that activates Requires or Incompatible With."), BoxGroup("Rule")]
+        [SerializeField, Tooltip("Invariant first-setting value that activates Requires or Incompatible With."), ForgeSection("Rule"), BoxGroup("Rule/Values", false)]
         private string _when = "true";
-        [SerializeField, Tooltip("Required or incompatible second-setting value."), BoxGroup("Rule")]
+        [SerializeField, Tooltip("Required or incompatible second-setting value."), ForgeSection("Rule"), BoxGroup("Rule/Values", false)]
         private string _comparison = "true";
-        [SerializeField, Tooltip("Player-facing explanation naming both choices and why they conflict."), Required, TextArea, BoxGroup("Rule")]
+        [SerializeField, Tooltip("Player-facing explanation naming both choices and why they conflict."), Required, TextArea, ForgeSection("Rule"), BoxGroup("Rule/Values", false)]
         private string _reason = "These choices cannot be used together.";
-        [SerializeField, Tooltip("Additional typed activation conditions. At most sixteen; no code expressions are evaluated."), BoxGroup("Conditions")]
+        [SerializeField, Tooltip("Additional typed activation conditions. At most sixteen; no code expressions are evaluated."), ForgeSection("Conditions"), BoxGroup("Conditions/Values", false)]
         private Condition[] _conditions = Array.Empty<Condition>();
-        [SerializeField, Tooltip("Any condition, including the first setting's When value, activates the rule. Otherwise all must match."), BoxGroup("Conditions")]
+        [SerializeField, Tooltip("Any condition, including the first setting's When value, activates the rule. Otherwise all must match."), ForgeSection("Conditions"), BoxGroup("Conditions/Values", false)]
         private bool _anyCondition;
         [Serializable]
         public sealed class Condition

@@ -14,7 +14,7 @@ namespace Geurts.GameForge.Settings.Editor
         private string _targetKind = "ScriptableObject";
         private void BuildConnections()
         {
-            var area = _areas[1]; area.Clear(); var card = Card(area); card.Add(Text("Connections", "forge-eyebrow"));
+            var area = ClearArea(1); var card = Section(area, 1, "Target and provider", "Connections"); card.Add(Text("Connections", "forge-eyebrow"));
             if (_draft == null) { card.Add(Text("Create or select a setting in Your Settings first.")); card.Add(new Button(() => ShowArea(0)) { text = "Your Settings" }); return; }
             var draft = _draft;
             var eligibility = Text(SetupEligibility()?.ToString() ?? "Settings authoring is available.", "forge-secondary"); eligibility.name = "setup_eligibility"; card.Add(eligibility);
@@ -38,9 +38,7 @@ namespace Geurts.GameForge.Settings.Editor
                 var replace = new Toggle("Replace Selected Binding") { value = draft.ReplaceBinding }; replace.RegisterValueChangedCallback(change => { draft.ReplaceBinding = change.newValue; Changed(); }); card.Add(replace);
             }
             CatalogueFields(card);
-            card.Add(new Button(ReviewSetup) { text = "Review setup", name = "review_setup" });
             card.Add(new Button(CheckConnection) { text = "Check Connection", name = "check_connection" });
-            _reviewRoot = Card(area); _reviewRoot.name = "setup_review";
             if (_review != null) DrawReview();
         }
         private void BuildMembers(VisualElement parent)
@@ -117,6 +115,13 @@ namespace Geurts.GameForge.Settings.Editor
         {
             ObjectField(parent, "Existing provider", typeof(SettingsProviderSource), _draft.ExistingProvider, value => { _draft.ExistingProvider = value as SettingsProviderSource; Changed(); BuildConnections(); }, true, "existing_provider");
             if (_draft.ExistingProvider == null) return;
+            parent.Add(ForgeAuthoringPresentation.Callout("Provider operation not checked", "Review provider settings explicitly to inspect this owner's supported definitions. Switching tabs and routine feedback do not create provider leases.", FORGE_AUTHORING_SEVERITY.INFORMATION));
+            var results = new VisualElement(); parent.Add(results);
+            parent.Add(new Button(() => { results.Clear(); DrawProviderMetadata(results); }) { text = "Review provider settings", name = "review_provider_settings" });
+        }
+        private void DrawProviderMetadata(VisualElement parent)
+        {
+            if (_draft?.ExistingProvider == null) return;
             try
             {
                 var provider = _draft.ExistingProvider.CreateProvider();
@@ -138,13 +143,14 @@ namespace Geurts.GameForge.Settings.Editor
             }
             catch (Exception error) { parent.Add(Text("Provider metadata unavailable: " + error.Message)); }
         }
-        public void ReviewSetup() { if (_draft == null) return; _review = SettingsAuthoring.Review(_draft); DrawReview(); }
+        public void ReviewSetup() { if (_draft == null) return; _review = SettingsAuthoring.Review(_draft); _validation.Invalidate(); DrawReview(); }
         private void DrawReview()
         {
             if (_reviewRoot == null) return; _reviewRoot.Clear(); _reviewRoot.Add(Text("3. Review, then create and connect.", "forge-eyebrow"));
-            foreach (string change in _review.Changes) _reviewRoot.Add(Text(change));
-            foreach (var issue in _review.Issues) _reviewRoot.Add(Text(issue.Severity + ": " + issue.Message + " " + issue.Action));
-            var details = new Foldout { text = "Technical details", value = false }; _reviewRoot.Add(details); string report = string.Join("\n", _review.Issues.Select(issue => issue.Code + ": " + issue));
+            var body = new ScrollView { name = "setup-review-details" }; body.style.maxHeight = 160; _reviewRoot.Add(body);
+            foreach (string change in _review.Changes) body.Add(Text(change));
+            foreach (var issue in _review.Issues) body.Add(ForgeAuthoringPresentation.Callout(issue.Code, issue.Message + " " + issue.Action, issue.Severity));
+            var details = new Foldout { text = "Technical details", value = false }; body.Add(details); string report = string.Join("\n", _review.Issues.Select(issue => issue.Code + ": " + issue));
             details.Add(Text(report)); details.Add(new Button(() => EditorGUIUtility.systemCopyBuffer = report) { text = "Copy details" });
             var commit = new Button(CommitSetup) { text = _draft.ExistingDefinition != null ? "Save Changes and Connect" : "Create and Connect", name = "create_and_connect" }; commit.SetEnabled(_review.CanCommit); _reviewRoot.Add(commit);
         }

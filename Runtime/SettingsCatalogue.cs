@@ -9,14 +9,14 @@ using UnityEngine;
 namespace Geurts.GameForge.Settings
 {
     /// <summary>Explicit project selection of definitions exported by normal Unity asset references.</summary>
-    [CreateAssetMenu(menuName = "Geurts Game Forge/Settings/Catalogue", fileName = "GeurtsSettingsCatalogue")]
+    [CreateAssetMenu(menuName = "Geurts Game Forge/Settings/Catalogue", fileName = "DATA_Settings_Catalogue")]
     public sealed class SettingsCatalogue : ScriptableObject, IForgeSettingsCatalogue
     {
-        [SerializeField, Tooltip("Definitions included in this game's settings. No player value is written here."), Required, ListDrawerSettings(DefaultExpandedState = true)]
+        [SerializeField, ForgeSection("Authoring"), BoxGroup("Authoring/Values", false), Tooltip("Definitions included in this game's settings. No player value is written here."), Required, ListDrawerSettings(DefaultExpandedState = true)]
         private SettingDefinition[] _definitions = Array.Empty<SettingDefinition>();
-        [SerializeField, Tooltip("Pure rules checked by menus, presets, loaded files and Apply.")]
+        [SerializeField, ForgeSection("Authoring"), BoxGroup("Authoring/Values", false), Tooltip("Pure rules checked by menus, presets, loaded files and Apply.")]
         private SettingsRuleDefinition[] _rules = Array.Empty<SettingsRuleDefinition>();
-        [SerializeField, Tooltip("Optional dedicated runtime provider prefab. Created once by Settings; reference explicit scene owners through a scene host instead when required.")]
+        [SerializeField, ForgeSection("Authoring"), BoxGroup("Authoring/Values", false), Tooltip("Optional dedicated runtime provider prefab. Created once by Settings; reference explicit scene owners through a scene host instead when required.")]
         private GameObject _providerPrefab;
         public GameObject ProviderPrefab => _providerPrefab;
         public IReadOnlyList<SettingDefinition> Definitions => Array.AsReadOnly(_definitions);

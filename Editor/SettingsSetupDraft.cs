@@ -12,7 +12,7 @@ namespace Geurts.GameForge.Settings.Editor
     {
         public SettingDefinition Definition { get; private set; }
         public SettingDefinition ExistingDefinition { get; private set; }
-        public string DefinitionPath = "Assets/_Project/Settings/Settings/setting.asset";
+        public string DefinitionPath = "Assets/_Project/Settings/Settings/DATA_Settings_CustomSetting.asset";
         public SettingsCatalogue Catalogue;
         public string CataloguePath = "";
         public GameObject Scope;
@@ -41,6 +41,6 @@ namespace Geurts.GameForge.Settings.Editor
         public string Fingerprint { get; internal set; }
         public readonly List<string> Changes = new List<string>();
         public readonly List<ForgeAuthoringIssue> Issues = new List<ForgeAuthoringIssue>();
-        public bool CanCommit => !Issues.Exists(issue => issue.Severity == FORGE_AUTHORING_SEVERITY.ERROR);
+        public bool CanCommit => !string.IsNullOrEmpty(Fingerprint) && !Issues.Exists(issue => issue.Severity == FORGE_AUTHORING_SEVERITY.ERROR);
     }
 }

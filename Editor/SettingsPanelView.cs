@@ -28,24 +28,47 @@ namespace Geurts.GameForge.Settings.Editor
         private bool _disposed;
         private double _nextCheck;
         private int _area;
+        private readonly ForgeAuthoringValidation _validation;
+        private readonly List<ForgeAuthoringSection>[] _sections = { new List<ForgeAuthoringSection>(), new List<ForgeAuthoringSection>(), new List<ForgeAuthoringSection>() };
+        private readonly Label[] _tabSummaries = new Label[3];
+        private readonly Image[] _tabIcons = new Image[3];
+        private IVisualElementScheduledItem _feedbackWork;
+        private bool _refreshingFeedback;
+        private string _lastSetupEligibility;
+        private static readonly string[] AreaNames = { "Your Settings", "Connections", "Auto Settings Menu" };
         public SettingsPanelView()
         {
+            _validation = new ForgeAuthoringValidation(EvaluateAuthoring);
+            _validation.Invalidated += ScheduleFeedback;
             Root.style.flexGrow = 1;
-            var scroll = new ScrollView { name = "settings-content" }; scroll.style.flexGrow = 1; Root.Add(scroll);
-            var header = Card(scroll); header.Add(Text("Settings System", "forge-title"));
+            var header = Card(Root); header.name = "settings-header"; header.Add(Text("Settings System", "forge-title"));
             header.Add(Text("Create a setting, connect what it controls, then add it to your menu."));
             _status.name = "authoring-status"; header.Add(_status);
             var tabs = new VisualElement(); tabs.style.flexDirection = FlexDirection.Row; tabs.style.flexWrap = Wrap.Wrap; header.Add(tabs);
-            string[] names = { "Your Settings", "Connections", "Auto Settings Menu" };
-            for (int index = 0; index < names.Length; index++) { int selected = index; tabs.Add(new Button(() => ShowArea(selected)) { text = names[index], name = "settings_area_" + index }); scroll.Add(_areas[index]); }
+            var scroll = new ScrollView { name = "settings-content" }; scroll.style.flexGrow = 1; Root.Add(scroll);
+            for (int index = 0; index < AreaNames.Length; index++)
+            {
+                int selected = index; var button = new Button(() => ShowArea(selected)) { text = AreaNames[index], name = "settings_area_" + index };
+                _tabIcons[index] = new Image(); _tabIcons[index].style.width = 16; _tabIcons[index].style.height = 16; button.Add(_tabIcons[index]);
+                _tabSummaries[index] = Text(""); button.Add(_tabSummaries[index]); tabs.Add(button); scroll.Add(_areas[index]);
+            }
+            var critical = Card(Root); critical.name = "settings-critical-controls";
+            critical.Add(Text("Review creates no setup. Save and Connect runs only after an explicit current review.", "forge-secondary"));
+            critical.Add(new Button(ReviewSetup) { text = "Review setup", name = "review_setup" });
+            critical.Add(new Button(CancelDraft) { text = "Cancel setup", name = "cancel_setup" });
+            _reviewRoot = new VisualElement { name = "setup_review" }; critical.Add(_reviewRoot);
+            _menuReviewRoot = new VisualElement { name = "menu_review" }; critical.Add(_menuReviewRoot);
             BuildDefinitions(); BuildConnections(); BuildMenu(); ShowArea(0);
             EditorApplication.update += Poll; EditorApplication.projectChanged += ProjectChanged;
+            AssemblyReloadEvents.beforeAssemblyReload += Dispose; EditorApplication.quitting += Dispose;
+            RefreshFeedback();
         }
         public void ShowArea(int area)
         {
             int next = Mathf.Clamp(area, 0, 2);
-            if (next != _area) { if (next == 0) BuildDefinitions(); else if (next == 1) BuildConnections(); }
             _area = next; for (int i = 0; i < _areas.Length; i++) _areas[i].style.display = i == _area ? DisplayStyle.Flex : DisplayStyle.None;
+            if (_reviewRoot != null) _reviewRoot.style.display = _area == 2 ? DisplayStyle.None : DisplayStyle.Flex;
+            if (_menuReviewRoot != null) _menuReviewRoot.style.display = _area == 2 ? DisplayStyle.Flex : DisplayStyle.None;
         }
         public void BeginDraft(SettingDefinition existing = null)
         {
@@ -57,7 +80,7 @@ namespace Geurts.GameForge.Settings.Editor
             }
             if (Selection.activeGameObject != null) _draft.Scope = Selection.activeGameObject;
             if (existing != null) LoadExistingConnection(existing);
-            _review = null; BuildDefinitions(); BuildConnections(); ShowArea(0);
+            Changed(); BuildDefinitions(); BuildConnections(); ShowArea(0);
             Status(existing != null ? "Edit the draft, then review and Save Changes. The source stays unchanged until you save." : "1. Choose a starting setting. Set its type and Authored Default, then continue to Connections.");
         }
         private void LoadExistingConnection(SettingDefinition definition)
@@ -70,11 +93,11 @@ namespace Geurts.GameForge.Settings.Editor
         }
         private void BuildDefinitions()
         {
-            ReleaseInspector(); var area = _areas[0]; area.Clear(); var browser = Card(area); browser.Add(Text("Your Settings", "forge-eyebrow"));
+            ReleaseInspector(); var area = ClearArea(0); var browser = Section(area, 0, "Choose a setting", "Your Settings"); browser.Add(Text("Your Settings", "forge-eyebrow"));
             browser.Add(new Button(() => BeginDraft()) { text = "Create Setting", name = "create_setting" });
             ObjectField(browser, "Edit an existing setting", typeof(SettingDefinition), _draft?.ExistingDefinition, value => { if (value != null) BeginDraft((SettingDefinition)value); }, false, "definition_selection");
             if (_draft == null) { browser.Add(Text("Start with a built-in setting, or create a custom setting for a game object.")); return; }
-            var draft = _draft; _serialized = new SerializedObject(draft.Definition); var details = Card(area); details.name = "setting_details";
+            var draft = _draft; _serialized = new SerializedObject(draft.Definition); var details = Section(area, 0, "Setting and catalogue", "Your Settings"); details.name = "setting_details";
             if (draft.ExistingDefinition == null)
             {
                 var choices = new List<string> { "Custom Setting", "Frame rate limit", "Run while unfocused" };
@@ -96,7 +119,7 @@ namespace Geurts.GameForge.Settings.Editor
                 {
                     string suffix = Slug(value); var id = _serialized.FindProperty("_id");
                     if (id.stringValue == "game.settings." + previous) id.stringValue = "game.settings." + suffix;
-                    if (draft.DefinitionPath == "Assets/_Project/Settings/Settings/setting.asset" || draft.DefinitionPath == "Assets/_Project/Settings/Settings/" + previous + ".asset") draft.DefinitionPath = "Assets/_Project/Settings/Settings/" + suffix + ".asset";
+                    if (draft.DefinitionPath == "Assets/_Project/Settings/Settings/DATA_Settings_CustomSetting.asset" || draft.DefinitionPath == SettingsAssetNaming.DefinitionPath(previous)) draft.DefinitionPath = SettingsAssetNaming.DefinitionPath(suffix);
                 }
                 _serialized.ApplyModifiedProperties(); Changed();
             }, "setting_name"); Property(details, "_description", "What it changes");
@@ -113,7 +136,7 @@ namespace Geurts.GameForge.Settings.Editor
             if (type == FORGE_SETTING_TYPE.STRING) Property(details, "_maximumLength", "Maximum characters");
             if (type == FORGE_SETTING_TYPE.CHOICE) details.Add(Text("Connect an enum field to use its declared choice names. Changing an existing enum contract requires a saved-value migration."));
             Property(details, "_categoryAsset", "Category asset (optional)"); Property(details, "_category", "Category name"); Property(details, "_order", "Order in category"); Property(details, "_exposed", "Show in Auto Settings Menu");
-            var advanced = new Foldout { text = "Advanced configuration", value = false }; details.Add(advanced);
+            var advanced = Section(details, 0, "Advanced configuration", "Your Settings/Advanced", false);
             advanced.Add(Text("Keep existing saved keys. New keys use the owner prefix and lowercase words joined with underscores."));
             Property(advanced, "_id", "Saved key"); Property(advanced, "_owner", "Provider owner");
             if (draft.ExistingDefinition == null) StringField(advanced, "Definition asset path", draft.DefinitionPath, value => { draft.DefinitionPath = value; Changed(); });
@@ -122,7 +145,6 @@ namespace Geurts.GameForge.Settings.Editor
             details.Bind(_serialized); details.TrackSerializedObjectValue(_serialized, _ => Changed());
             CatalogueFields(details);
             details.Add(new Button(() => { BuildConnections(); ShowArea(1); }) { text = "Next: Connect Target", name = "connect_target" });
-            details.Add(new Button(() => { ReleaseInspector(); _draft?.Dispose(); _draft = null; _review = null; BuildDefinitions(); BuildConnections(); Status("Draft discarded. No setup was created."); }) { text = "Cancel setup", name = "cancel_setup" });
         }
         private void BuildDefault(VisualElement parent, FORGE_SETTING_TYPE type)
         {
@@ -159,28 +181,57 @@ namespace Geurts.GameForge.Settings.Editor
             parent.Add(Text("Use one runtime catalogue for related settings. Add to an existing catalogue whenever possible.", "forge-secondary"));
             ObjectField(parent, "Runtime catalogue", typeof(SettingsCatalogue), _draft.Catalogue, value => { _draft.Catalogue = value as SettingsCatalogue; Changed(); }, false, "setup_catalogue");
             StringField(parent, "New catalogue path (only if none selected)", _draft.CataloguePath, value => { _draft.CataloguePath = value; Changed(); }, "catalogue_path");
-            parent.Add(new Button(() => { _draft.Catalogue = null; _draft.CataloguePath = "Assets/_Project/Settings/Settings/Resources/catalogue.asset"; BuildDefinitions(); BuildConnections(); }) { text = "Prepare a new runtime catalogue" });
+            parent.Add(new Button(() => { _draft.Catalogue = null; _draft.CataloguePath = "Assets/_Project/Settings/Settings/Resources/DATA_Settings_Catalogue.asset"; Changed(); BuildDefinitions(); BuildConnections(); }) { text = "Prepare a new runtime catalogue" });
         }
         private void Property(VisualElement parent, string property, string label) { parent.Add(new PropertyField(_serialized.FindProperty(property), label)); }
         private void Changed()
         {
             _review = null;
+            _reviewRoot?.Clear();
+            _validation.Invalidate();
             _reviewRoot?.Q<Button>("create_and_connect")?.SetEnabled(false);
             if (_preview?.Session != null) { _previewWork?.Pause(); _previewWork = Root.schedule.Execute(RefreshPreview).StartingIn(350); }
         }
-        private void ProjectChanged() { if (!_disposed && _preview?.Session != null) { _previewWork?.Pause(); _previewWork = Root.schedule.Execute(RefreshPreview).StartingIn(350); } }
+        private void ProjectChanged() { if (_disposed) return; _review = null; _reviewRoot?.Clear(); _validation.Invalidate(); if (_preview?.Session != null) { _previewWork?.Pause(); _previewWork = Root.schedule.Execute(RefreshPreview).StartingIn(350); } }
         private void Poll()
         {
             if (_disposed || EditorApplication.timeSinceStartup < _nextCheck) return; _nextCheck = EditorApplication.timeSinceStartup + 0.5;
             RefreshEligibility();
             var issue = SetupEligibility(); _reviewRoot?.Q<Button>("create_and_connect")?.SetEnabled(issue == null && _review?.CanCommit == true);
+            string setup = issue?.ToString(); if (setup != _lastSetupEligibility) { _lastSetupEligibility = setup; _validation.Invalidate(); }
+            RefreshFeedback();
             var label = _areas[1].Q<Label>("setup_eligibility"); if (label != null) label.text = issue?.ToString() ?? "Settings authoring is available.";
         }
         private static ForgeAuthoringIssue SetupEligibility() => ForgeSettingsAuthoring.MutationIssue() ?? ForgeSettingsAuthoring.ModuleIssue(SettingsBrick.PackageId, new Version(0, 5, 0));
         private void ReleaseInspector() { _areas[0].Unbind(); _serialized?.Dispose(); _serialized = null; if (_inspector != null) UnityEngine.Object.DestroyImmediate(_inspector); _inspector = null; }
         private void Status(string message) { _status.text = message; _status.style.color = ForgeEditorTheme.Text; }
+        private void CancelDraft() { ReleaseInspector(); _draft?.Dispose(); _draft = null; Changed(); BuildDefinitions(); BuildConnections(); Status("Draft discarded. No setup was created."); }
+        private VisualElement ClearArea(int index) { foreach (var section in _sections[index]) section.Dispose(); _sections[index].Clear(); _areas[index].Clear(); return _areas[index]; }
+        private VisualElement Section(VisualElement parent, int area, string title, string scope, bool expanded = true)
+        { var section = new ForgeAuthoringSection(title, scope, _validation, expanded); _sections[area].Add(section); parent.Add(section.Root); return section.Controls; }
+        private IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring()
+        {
+            foreach (var result in SettingsAuthoringRules.Draft(_draft)) yield return result;
+            var issue = ForgeSettingsAuthoring.MenuEligibility(out _);
+            var findings = new List<ForgeAuthoringFinding>();
+            if (issue != null) findings.Add(ForgeAuthoringFinding.FromIssue("Auto Settings Menu", "Availability", issue));
+            if (_menuReview != null) findings.AddRange(_menuReview.Issues.Select(problem => ForgeAuthoringFinding.FromIssue("Auto Settings Menu/Advanced", problem.Code, problem)));
+            if (_menuRequest.Catalogue) findings.AddRange(SettingsAuthoringRules.Source(_menuRequest.Catalogue).Findings.Select(problem => new ForgeAuthoringFinding("Auto Settings Menu", problem.Field, problem.Message, problem.Severity)));
+            yield return new ForgeAuthoringObjectResult("Menu authoring", FORGE_AUTHORING_STATE.CHECKED, findings, "Menu connections and previews require explicit review. Source metadata does not certify runtime effects or input.");
+        }
+        private void ScheduleFeedback() { if (_disposed || _feedbackWork != null || _refreshingFeedback) return; _feedbackWork = Root.schedule.Execute(() => { _feedbackWork = null; RefreshFeedback(); }); }
+        private void RefreshFeedback()
+        {
+            if (_disposed || _refreshingFeedback) return; _refreshingFeedback = true;
+            try
+            {
+                for (int i = 0; i < AreaNames.Length; i++) { var summary = _validation.Summary(AreaNames[i]); _tabSummaries[i].text = summary.Text; _tabIcons[i].image = ForgeAuthoringPresentation.Icon(summary.Severity); }
+                foreach (var sections in _sections) foreach (var section in sections) section.Refresh();
+            }
+            finally { _refreshingFeedback = false; }
+        }
         public void Dispose()
-        { if (_disposed) return; _disposed = true; EditorApplication.update -= Poll; EditorApplication.projectChanged -= ProjectChanged; _previewWork?.Pause(); _preview?.Dispose(); ReleaseInspector(); _draft?.Dispose(); _draft = null; Root.RemoveFromHierarchy(); }
+        { if (_disposed) return; _disposed = true; EditorApplication.update -= Poll; EditorApplication.projectChanged -= ProjectChanged; AssemblyReloadEvents.beforeAssemblyReload -= Dispose; EditorApplication.quitting -= Dispose; _previewWork?.Pause(); _feedbackWork?.Pause(); _preview?.Dispose(); ReleaseInspector(); foreach (var sections in _sections) foreach (var section in sections) section.Dispose(); _validation.Invalidated -= ScheduleFeedback; _validation.Dispose(); _draft?.Dispose(); _draft = null; Root.RemoveFromHierarchy(); }
         private static VisualElement Card(VisualElement parent) { var card = new VisualElement(); card.AddToClassList("forge-card"); parent.Add(card); return card; }
         private static Label Text(string text, string style = null) { var label = new Label(text); label.style.whiteSpace = WhiteSpace.Normal; if (style != null) label.AddToClassList(style); return label; }
         private static ObjectField ObjectField(VisualElement parent, string label, Type type, UnityEngine.Object value, Action<UnityEngine.Object> changed, bool scene = true, string name = null)

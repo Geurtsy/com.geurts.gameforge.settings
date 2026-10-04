@@ -22,7 +22,7 @@ namespace Geurts.GameForge.Settings.Editor
         private void BuildMenu()
         {
             _preview?.Dispose(); _preview = null; _menuActions.Clear();
-            var area = _areas[2]; area.Clear(); var card = Card(area); card.Add(Text("Auto Settings Menu", "forge-eyebrow"));
+            var area = ClearArea(2); var card = Section(area, 2, "Menu connection", "Auto Settings Menu"); card.Add(Text("Auto Settings Menu", "forge-eyebrow"));
             card.Add(Text("4. Choose the runtime catalogue and your existing menu. Preview it here, then review Connect to My Menu."));
             var issue = ForgeSettingsAuthoring.MenuEligibility(out _bridge);
             _menuEligibility = Text(issue?.ToString() ?? "Settings and UI Foundations are ready for menu authoring."); card.Add(_menuEligibility);
@@ -41,12 +41,12 @@ namespace Geurts.GameForge.Settings.Editor
             button.RegisterValueChangedCallback(change => { int index = names.IndexOf(change.newValue) - 1; _menuRequest.Screen = index < 0 ? null : controls[index].Screen; _menuRequest.ControlName = index < 0 ? null : controls[index].Name; MenuChanged(); });
             var replace = new Toggle("Replace Selected Route") { value = _menuRequest.ReplaceSelectedRoute, name = "replace_selected_route" }; replace.RegisterValueChangedCallback(change => { _menuRequest.ReplaceSelectedRoute = change.newValue; MenuChanged(); }); card.Add(replace);
             card.Add(Text("Replacement applies only to the reviewed navigation for this selection. Other callbacks and Settings Demo assets stay intact.", "forge-secondary"));
-            var advanced = new Foldout { text = "Advanced menu connection", value = false }; card.Add(advanced);
+            var advanced = Section(card, 2, "Advanced menu connection", "Auto Settings Menu/Advanced", false);
             StringField(advanced, "New menu screen ID", _menuRequest.ScreenId, value => { _menuRequest.ScreenId = value; MenuChanged(); }, "menu_screen_id");
             ObjectField(advanced, "Action instead of a button (optional)", typeof(ScriptableObject), _menuRequest.Action, value => { _menuRequest.Action = value as ScriptableObject; _menuRequest.Screen = null; _menuRequest.ControlName = null; MenuChanged(); }, false, "menu_action");
             AddMenuAction(card, "Review Connect to My Menu", ReviewMenu, "review_menu");
-            _menuReviewRoot = Card(area); _menuReviewRoot.name = "menu_review";
-            var preview = Card(area); preview.Add(Text("Preview", "forge-eyebrow"));
+            _menuReviewRoot.Clear();
+            var preview = Section(area, 2, "Isolated preview", "Auto Settings Menu/Preview"); preview.Add(Text("Preview", "forge-eyebrow"));
             _previewStatus = Text("Select a catalogue, then Refresh Preview. Preview values are separate from your game."); preview.Add(_previewStatus);
             var width = new DropdownField("Preview width", new List<string> { "Normal · 720", "Narrow · 360" }, 0); preview.Add(width);
             _previewRoot = new VisualElement { name = "inline_preview" }; _previewRoot.style.width = 720; _previewRoot.style.maxWidth = Length.Percent(100); _previewRoot.style.minHeight = 460;
@@ -59,12 +59,13 @@ namespace Geurts.GameForge.Settings.Editor
         private void AddMenuAction(VisualElement parent, string text, Action action, string name)
         { var button = new Button(action) { text = text, name = name }; parent.Add(button); _menuActions.Add(button); }
         private void MenuChanged()
-        { _menuReview = null; _menuReviewRoot?.Clear(); if (_preview?.Session != null) { _previewWork?.Pause(); _previewWork = Root.schedule.Execute(RefreshPreview).StartingIn(350); } }
+        { _menuReview = null; _menuReviewRoot?.Clear(); _validation.Invalidate(); if (_preview?.Session != null) { _previewWork?.Pause(); _previewWork = Root.schedule.Execute(RefreshPreview).StartingIn(350); } }
         private void RefreshEligibility()
         {
             var issue = ForgeSettingsAuthoring.MenuEligibility(out var bridge); string reason = issue?.ToString();
             if ((bridge == null) != (_bridge == null)) { _bridge = bridge; BuildMenu(); return; }
             _bridge = bridge; if (_menuEligibility != null) _menuEligibility.text = reason ?? "Settings and UI Foundations are ready for menu authoring.";
+            if (reason != _lastEligibility) _validation.Invalidate();
             foreach (var action in _menuActions) action.SetEnabled(issue == null);
             _menuReviewRoot?.Q<Button>("connect_to_my_menu")?.SetEnabled(issue == null && _menuReview?.CanCommit == true);
             if (reason != null && reason != _lastEligibility) _preview?.Suspend(reason);
@@ -74,8 +75,10 @@ namespace Geurts.GameForge.Settings.Editor
         {
             var issue = ForgeSettingsAuthoring.MenuEligibility(out _bridge); if (issue != null) { Status(issue.ToString()); RefreshEligibility(); return; }
             _menuReview = _bridge.Inspect(_menuRequest); _menuReviewRoot.Clear();
-            foreach (var change in _menuReview.Changes) _menuReviewRoot.Add(Text(change));
-            foreach (var problem in _menuReview.Issues) _menuReviewRoot.Add(Text(problem.Severity + ": " + problem));
+            _validation.Invalidate();
+            var body = new ScrollView { name = "menu-review-details" }; body.style.maxHeight = 160; _menuReviewRoot.Add(body);
+            foreach (var change in _menuReview.Changes) body.Add(Text(change));
+            foreach (var problem in _menuReview.Issues) body.Add(ForgeAuthoringPresentation.Callout(problem.Code, problem.ToString(), problem.Severity));
             var commit = new Button(() =>
             {
                 var eligibility = ForgeSettingsAuthoring.MenuEligibility(out var bridge); if (eligibility != null) { Status(eligibility.ToString()); return; }

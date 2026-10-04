@@ -6,12 +6,12 @@ using UnityEngine;
 namespace Geurts.GameForge.Settings
 {
     /// <summary>Reusable linked transaction identity and activation boundary. Each member still needs verified restoration.</summary>
-    [CreateAssetMenu(menuName = "Geurts Game Forge/Settings/Linked Group", fileName = "SettingsLinkedGroup")]
+    [CreateAssetMenu(menuName = "Geurts Game Forge/Settings/Linked Group", fileName = "DATA_Settings_LinkedGroup")]
     public sealed class SettingsLinkedGroup : ScriptableObject
     {
-        [SerializeField, Required, Tooltip("Stable linked transaction identity. All members restore together when an application fails.")]
+        [SerializeField, ForgeSection("Authoring"), BoxGroup("Authoring/Values", false), Required, Tooltip("Stable linked transaction identity. All members restore together when an application fails.")]
         private string _id = "game.linked";
-        [SerializeField, Tooltip("Shared activation timing. Mixed timings are rejected.")]
+        [SerializeField, ForgeSection("Authoring"), BoxGroup("Authoring/Values", false), Tooltip("Shared activation timing. Mixed timings are rejected.")]
         private FORGE_SETTING_TIMING _timing;
         public string Id => _id;
         public FORGE_SETTING_TIMING Timing => _timing;

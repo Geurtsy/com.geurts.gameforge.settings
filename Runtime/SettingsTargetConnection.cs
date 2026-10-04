@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Geurts.GameForge.God;
+using Sirenix.OdinInspector;
 using UnityEngine;
 
 namespace Geurts.GameForge.Settings
@@ -33,10 +34,10 @@ namespace Geurts.GameForge.Settings
     public sealed class SettingsTargetConnection : SettingsProviderSource
     {
         public const string AdapterKey = "game.serialized_field";
-        [SerializeField] private UnityEngine.Object _target;
-        [SerializeField] private SettingsFieldBinding[] _bindings = Array.Empty<SettingsFieldBinding>();
-        [SerializeField] private SettingsConsumerBinding[] _consumers = Array.Empty<SettingsConsumerBinding>();
-        [SerializeField] private bool _consumersReadLive;
+        [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false)] private UnityEngine.Object _target;
+        [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false)] private SettingsFieldBinding[] _bindings = Array.Empty<SettingsFieldBinding>();
+        [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false)] private SettingsConsumerBinding[] _consumers = Array.Empty<SettingsConsumerBinding>();
+        [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false)] private bool _consumersReadLive;
         private UnityEngine.Object _runtimeTarget;
         private BrickRegistry _registry;
         private readonly List<Action> _restoreReferences = new List<Action>();

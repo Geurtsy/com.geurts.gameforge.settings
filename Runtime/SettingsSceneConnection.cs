@@ -9,11 +9,11 @@ namespace Geurts.GameForge.Settings
     /// <summary>Inspector wiring for existing camera and terrain adapters; the host owns connection and restoration.</summary>
     public sealed class SettingsSceneConnection : SettingsProviderSource
     {
-        [SerializeField, Required, Tooltip("Definitions sharing one owner and supported camera or terrain adapter keys.")]
+        [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false), Required, Tooltip("Definitions sharing one owner and supported camera or terrain adapter keys.")]
         private SettingDefinition[] _definitions = Array.Empty<SettingDefinition>();
-        [SerializeField, Tooltip("Explicit scene camera. No camera is searched for or created.")]
+        [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false), Tooltip("Explicit scene camera. No camera is searched for or created.")]
         private Camera _camera;
-        [SerializeField, Tooltip("Explicit scene terrain. Its authored TerrainData is never modified.")]
+        [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false), Tooltip("Explicit scene terrain. Its authored TerrainData is never modified.")]
         private Terrain _terrain;
         /// <summary>Creates inert adapters for the selected scene targets.</summary>
         /// <returns>An inert provider whose registration does not apply effects.</returns>

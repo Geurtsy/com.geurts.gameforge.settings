@@ -13,7 +13,7 @@ namespace Geurts.GameForge.Settings
         /// <summary>The stable Unity Package Manager identity.</summary>
         public const string PackageId = "com.geurts.gameforge.settings";
         /// <summary>The version shared by the package manifest and God registration.</summary>
-        public const string PackageVersion = "0.5.0";
+        public const string PackageVersion = "0.6.0";
         private SettingsService _service;
         private SettingsRuntimeHost _host;
         private SettingsOptions _runtimeOptions;
@@ -64,7 +64,7 @@ namespace Geurts.GameForge.Settings
             if (_host != null || _service == null || !scene.isLoaded) return;
             var bootstrap = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<ForgeBootstrap>(true)).FirstOrDefault();
             if (bootstrap == null) return;
-            var gameObject = new UnityEngine.GameObject("Geurts Settings Runtime");
+            var gameObject = new UnityEngine.GameObject("CTRL_Settings_Runtime");
             SceneManager.MoveGameObjectToScene(gameObject, scene);
             gameObject.transform.SetParent(bootstrap.transform, false);
             _host = gameObject.AddComponent<SettingsRuntimeHost>();

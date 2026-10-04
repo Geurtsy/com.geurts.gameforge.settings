@@ -18,6 +18,11 @@ namespace Geurts.GameForge.Settings.Editor
         /// <summary>Test seam for rollback assertions; absent in ordinary execution.</summary>
         internal static Action<string> CommitCheckpoint;
         public static SettingsSetupReview Review(SettingsSetupDraft draft)
+            => Review(draft, true);
+        /// <summary>Shared metadata admission for automatic feedback. Provider factories and operation fingerprints require explicit Review.</summary>
+        public static SettingsSetupReview ReviewMetadata(SettingsSetupDraft draft)
+            => Review(draft, false);
+        private static SettingsSetupReview Review(SettingsSetupDraft draft, bool inspectProviders)
         {
             var review = new SettingsSetupReview();
             void Issue(string code, string message, string action, UnityEngine.Object context = null) => review.Issues.Add(new ForgeAuthoringIssue(code, message, action, context));
@@ -45,6 +50,8 @@ namespace Geurts.GameForge.Settings.Editor
                 review.Changes.Add("Include in catalogue: " + (draft.Catalogue != null ? AssetDatabase.GetAssetPath(draft.Catalogue) : draft.CataloguePath));
                 if (draft.ExistingProvider != null)
                 {
+                    if (inspectProviders)
+                    {
                     var provider = draft.ExistingProvider.CreateProvider();
                     try
                     {
@@ -53,11 +60,12 @@ namespace Geurts.GameForge.Settings.Editor
                             Issue("provider_mismatch", "The selected provider does not own this exact setting contract.", "Select one of that provider's supported definitions.", draft.ExistingProvider);
                     }
                     finally { (provider as IDisposable)?.Dispose(); }
-                    ValidateScope(draft, review); review.Changes.Add("Register existing provider: " + draft.ExistingProvider.name);
+                    }
+                    ValidateScope(draft, review, inspectProviders); review.Changes.Add("Register existing provider: " + draft.ExistingProvider.name);
                 }
                 else if (draft.Definition.Adapter == SettingsTargetConnection.AdapterKey)
                 {
-                    ValidateScope(draft, review);
+                    ValidateScope(draft, review, inspectProviders);
                     if (draft.Target == null) Issue("target_missing", metadata.Label + " isn't connected yet.", "Choose a ScriptableObject or Component target.");
                     else
                     {
@@ -127,17 +135,17 @@ namespace Geurts.GameForge.Settings.Editor
                     review.Changes.Add("Include provider prefab: " + stage.assetPath + ". Save its Prefab Mode edits before building.");
                 }
                 if (draft.ExistingDefinition != null && Json(draft.ExistingDefinition) != Json(draft.Definition)) review.Changes.Add("Save reviewed definition changes; preserve its GUID and saved key.");
-                review.Fingerprint = Fingerprint(draft);
+                if (inspectProviders) review.Fingerprint = Fingerprint(draft);
             }
             catch (Exception error) { Issue("setup_invalid", error.Message, "Correct the selected fields, then review again.", draft.Target); }
             return review;
         }
-        private static void ValidateScope(SettingsSetupDraft draft, SettingsSetupReview review)
+        private static void ValidateScope(SettingsSetupDraft draft, SettingsSetupReview review, bool inspectProviders)
         {
             if (draft.Scope == null || EditorUtility.IsPersistent(draft.Scope) || !draft.Scope.scene.IsValid()) review.Issues.Add(new ForgeAuthoringIssue("scope_missing", "Choose a scene object or an object in an open provider prefab stage.", "Select where this provider belongs."));
             if (draft.Host != null && (draft.Scope == null || draft.Host.gameObject.scene != draft.Scope.scene)) review.Issues.Add(new ForgeAuthoringIssue("host_scope", "The provider host belongs to another scene.", "Select a host in the same scope.", draft.Host));
             if (draft.ExistingProvider != null && (draft.Scope == null || draft.ExistingProvider.gameObject.scene != draft.Scope.scene)) review.Issues.Add(new ForgeAuthoringIssue("provider_scope", "The selected provider belongs to another scope.", "Select its scene or open prefab-stage scope."));
-            if (draft.Scope == null || !draft.Scope.scene.IsValid()) return;
+            if (!inspectProviders || draft.Scope == null || !draft.Scope.scene.IsValid()) return;
             string owner = draft.Definition.Describe().Owner;
             foreach (var host in draft.Scope.scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<SettingsProviderHost>(true)))
             {
@@ -155,6 +163,8 @@ namespace Geurts.GameForge.Settings.Editor
             if (string.IsNullOrWhiteSpace(path) || !path.StartsWith("Assets/_Project/", StringComparison.Ordinal) || !path.EndsWith(".asset", StringComparison.OrdinalIgnoreCase) || path.Contains("..") || path.Contains('\\'))
                 review.Issues.Add(new ForgeAuthoringIssue("asset_path_invalid", "Choose a first-party .asset path under Assets/_Project using forward slashes.", "Edit the destination path."));
             else if (AssetDatabase.LoadMainAssetAtPath(path) != null || File.Exists(path)) review.Issues.Add(new ForgeAuthoringIssue("asset_path_occupied", "The destination is already occupied: " + path, "Select the existing asset or choose another path."));
+            if (!string.IsNullOrWhiteSpace(path) && Path.GetFullPath(path + ".meta").Length >= 260)
+                review.Issues.Add(new ForgeAuthoringIssue("asset_path_length", "The full asset or metadata path reaches the Windows 260-character limit.", "Choose a shorter destination."));
             if (catalogue && (path == null || !path.Contains("/Resources/", StringComparison.Ordinal))) review.Issues.Add(new ForgeAuthoringIssue("catalogue_not_included", "A new runtime catalogue must be in a Resources folder.", "Choose the Settings Resources destination."));
         }
         private static SettingDefinition Existing(SettingsSetupDraft draft) => draft.ExistingDefinition != null ? draft.ExistingDefinition :
@@ -238,7 +248,7 @@ namespace Geurts.GameForge.Settings.Editor
                     }
                     if (connection == null)
                     {
-                        var owner = new GameObject("settings_connection"); Undo.RegisterCreatedObjectUndo(owner, "Create setting connection"); Undo.SetTransformParent(owner.transform, draft.Scope.transform, "Set provider scope");
+                        var owner = new GameObject("CTRL_Settings_TargetConnection"); Undo.RegisterCreatedObjectUndo(owner, "Create setting connection"); Undo.SetTransformParent(owner.transform, draft.Scope.transform, "Set provider scope");
                         connection = Undo.AddComponent<SettingsTargetConnection>(owner); result.Created.Add(owner); result.Created.Add(connection);
                         connection.Configure(draft.Target, new[] { new SettingsFieldBinding(definition, draft.MemberPath) }, draft.Consumers, draft.ConsumersReadLive);
                     }

@@ -7,69 +7,69 @@ using UnityEngine;
 namespace Geurts.GameForge.Settings
 {
     /// <summary>Project-owned authoring data. Runtime edits are held by SettingsService, never these fields.</summary>
-    [CreateAssetMenu(menuName = "Geurts Game Forge/Settings/Definition", fileName = "SettingDefinition")]
+    [CreateAssetMenu(menuName = "Geurts Game Forge/Settings/Definition", fileName = "DATA_Settings_Definition")]
     public sealed class SettingDefinition : ScriptableObject, IForgeSettingReference
     {
-        [SerializeField, Tooltip("Stable owner-qualified identity. Label changes never rename this saved key."), BoxGroup("Identity"), Required]
+        [SerializeField, Tooltip("Stable owner-qualified identity. Label changes never rename this saved key."), ForgeSection("Identity"), BoxGroup("Identity/Values", false), Required]
         private string _id = "geurts.performance.foregroundFrameRateLimit";
-        [SerializeField, Tooltip("Exact provider identity responsible for the effect."), BoxGroup("Identity"), Required]
+        [SerializeField, Tooltip("Exact provider identity responsible for the effect."), ForgeSection("Identity"), BoxGroup("Identity/Values", false), Required]
         private string _owner = "com.geurts.gameforge.settings";
-        [SerializeField, Tooltip("Human-readable player label."), BoxGroup("Identity"), Required]
+        [SerializeField, Tooltip("Human-readable player label."), ForgeSection("Identity"), BoxGroup("Identity/Values", false), Required]
         private string _label = "Frame rate limit";
-        [SerializeField, Tooltip("Explains what this setting changes."), BoxGroup("Identity"), Required, TextArea]
+        [SerializeField, Tooltip("Explains what this setting changes."), ForgeSection("Identity"), BoxGroup("Identity/Values", false), Required, TextArea]
         private string _description = "Maximum foreground frame rate. Use -1 for unlimited; vertical sync overrides this cap.";
-        [SerializeField, Tooltip("Version of this definition's saved-value contract."), BoxGroup("Identity"), MinValue(1)]
+        [SerializeField, Tooltip("Version of this definition's saved-value contract."), ForgeSection("Identity"), BoxGroup("Identity/Values", false), MinValue(1)]
         private int _version = 1;
-        [SerializeField, Tooltip("Stable category used by generated menus and preset selection."), BoxGroup("Presentation")]
+        [SerializeField, Tooltip("Stable category used by generated menus and preset selection."), ForgeSection("Presentation"), BoxGroup("Presentation/Values", false)]
         private string _category = "General";
-        [SerializeField, Tooltip("Optional reusable category. Its stable identity overrides the legacy category text."), BoxGroup("Presentation")]
+        [SerializeField, Tooltip("Optional reusable category. Its stable identity overrides the legacy category text."), ForgeSection("Presentation"), BoxGroup("Presentation/Values", false)]
         private SettingsCategory _categoryAsset;
-        [SerializeField, Tooltip("Additional searchable words, separate from identity."), BoxGroup("Presentation")]
+        [SerializeField, Tooltip("Additional searchable words, separate from identity."), ForgeSection("Presentation"), BoxGroup("Presentation/Values", false)]
         private string _searchTerms = "";
-        [SerializeField, Tooltip("Preferred representation: empty for automatic, or slider for a bounded numeric setting."), BoxGroup("Presentation")]
+        [SerializeField, Tooltip("Preferred representation: empty for automatic, or slider for a bounded numeric setting."), ForgeSection("Presentation"), BoxGroup("Presentation/Values", false)]
         private string _uiHint = "";
-        [SerializeField, Tooltip("Hide from normal player menus outside a development build."), BoxGroup("Presentation")]
+        [SerializeField, Tooltip("Hide from normal player menus outside a development build."), ForgeSection("Presentation"), BoxGroup("Presentation/Values", false)]
         private bool _developerOnly;
-        [SerializeField, Tooltip("Maximum permitted plain-text length."), BoxGroup("Value"), Range(1, 32768)]
+        [SerializeField, Tooltip("Maximum permitted plain-text length."), ForgeSection("Value"), BoxGroup("Value/Values", false), Range(1, 32768)]
         private int _maximumLength = 32768;
-        [SerializeField, Tooltip("Position within the category."), BoxGroup("Presentation")]
+        [SerializeField, Tooltip("Position within the category."), ForgeSection("Presentation"), BoxGroup("Presentation/Values", false)]
         private int _order;
-        [SerializeField, Tooltip("Unit suffix displayed next to numeric controls."), BoxGroup("Presentation")]
+        [SerializeField, Tooltip("Unit suffix displayed next to numeric controls."), ForgeSection("Presentation"), BoxGroup("Presentation/Values", false)]
         private string _units = "";
-        [SerializeField, LabelText("Show in Auto Settings Menu"), Tooltip("Include in Auto Settings Menu. Hidden settings remain registered and validated."), BoxGroup("Presentation")]
+        [SerializeField, LabelText("Show in Auto Settings Menu"), Tooltip("Include in Auto Settings Menu. Hidden settings remain registered and validated."), ForgeSection("Presentation"), BoxGroup("Presentation/Values", false)]
         private bool _exposed = true;
-        [SerializeField, Tooltip("Hide unavailable controls; otherwise disable them with the reason."), BoxGroup("Presentation")]
+        [SerializeField, Tooltip("Hide unavailable controls; otherwise disable them with the reason."), ForgeSection("Presentation"), BoxGroup("Presentation/Values", false)]
         private bool _hideUnavailable;
-        [SerializeField, Tooltip("Allow inclusion in custom user presets."), BoxGroup("Presentation")]
+        [SerializeField, Tooltip("Allow inclusion in custom user presets."), ForgeSection("Presentation"), BoxGroup("Presentation/Values", false)]
         private bool _presetEligible = true;
-        [SerializeField, Tooltip("Closed primitive type or an explicitly supported structured codec."), BoxGroup("Value")]
+        [SerializeField, Tooltip("Closed primitive type or an explicitly supported structured codec."), ForgeSection("Value"), BoxGroup("Value/Values", false)]
         private FORGE_SETTING_TYPE _type = FORGE_SETTING_TYPE.INTEGER;
-        [SerializeField, Tooltip("Invariant default text. Capture a baseline explicitly; opening this asset never captures it."), BoxGroup("Value")]
+        [SerializeField, Tooltip("Invariant default text. Capture a baseline explicitly; opening this asset never captures it."), ForgeSection("Value"), BoxGroup("Value/Values", false)]
         private string _defaultValue = "-1";
-        [SerializeField, Tooltip("Codec identity for STRUCTURED values only."), BoxGroup("Value"), ShowIf("IsStructured")]
+        [SerializeField, Tooltip("Codec identity for STRUCTURED values only."), ForgeSection("Value"), BoxGroup("Value/Values", false), ShowIf("IsStructured")]
         private string _codec = "";
-        [SerializeField, Tooltip("Minimum numeric value."), BoxGroup("Value")]
+        [SerializeField, Tooltip("Minimum numeric value."), ForgeSection("Value"), BoxGroup("Value/Values", false)]
         private double _minimum = -1;
-        [SerializeField, Tooltip("Maximum numeric value."), BoxGroup("Value")]
+        [SerializeField, Tooltip("Maximum numeric value."), ForgeSection("Value"), BoxGroup("Value/Values", false)]
         private double _maximum = 1000;
-        [SerializeField, Tooltip("Numeric step. Zero permits any finite value within range."), BoxGroup("Value"), MinValue(0)]
+        [SerializeField, Tooltip("Numeric step. Zero permits any finite value within range."), ForgeSection("Value"), BoxGroup("Value/Values", false), MinValue(0)]
         private double _step;
-        [SerializeField, Tooltip("Stable, non-localized choice identities."), BoxGroup("Value")]
+        [SerializeField, Tooltip("Stable, non-localized choice identities."), ForgeSection("Value"), BoxGroup("Value/Values", false)]
         private string[] _choices = Array.Empty<string>();
-        [SerializeField, Tooltip("Explicit owner activation boundary."), BoxGroup("Application")]
+        [SerializeField, Tooltip("Explicit owner activation boundary."), ForgeSection("Application"), BoxGroup("Application/Values", false)]
         private FORGE_SETTING_TIMING _timing;
-        [SerializeField, Tooltip("Optional disjoint linked group. Members must use one timing and support restoration."), BoxGroup("Application")]
+        [SerializeField, Tooltip("Optional disjoint linked group. Members must use one timing and support restoration."), ForgeSection("Application"), BoxGroup("Application/Values", false)]
         private string _group = "";
-        [SerializeField, Tooltip("Optional reusable linked transaction. Its identity and timing override the inline fields."), BoxGroup("Application")]
+        [SerializeField, Tooltip("Optional reusable linked transaction. Its identity and timing override the inline fields."), ForgeSection("Application"), BoxGroup("Application/Values", false)]
         private SettingsLinkedGroup _groupAsset;
-        [SerializeField, Tooltip("External adapters must be explicitly acknowledged. Required providers must be included by the game's provider host."), BoxGroup("Application")]
+        [SerializeField, Tooltip("External adapters must be explicitly acknowledged. Required providers must be included by the game's provider host."), ForgeSection("Application"), BoxGroup("Application/Values", false)]
         private bool _optionalProvider;
         public bool OptionalProvider => _optionalProvider;
-        [SerializeField, Tooltip("Prerequisite setting identities applied before this setting."), BoxGroup("Application")]
+        [SerializeField, Tooltip("Prerequisite setting identities applied before this setting."), ForgeSection("Application"), BoxGroup("Application/Values", false)]
         private string[] _dependencies = Array.Empty<string>();
-        [SerializeField, Tooltip("Requires real display readback and explicit Keep/Revert confirmation."), BoxGroup("Application")]
+        [SerializeField, Tooltip("Requires real display readback and explicit Keep/Revert confirmation."), ForgeSection("Application"), BoxGroup("Application/Values", false)]
         private bool _displayRisky;
-        [SerializeField, Tooltip("Stable, code-registered adapter key. This is not a method name or reflection expression."), BoxGroup("Application"), Required]
+        [SerializeField, Tooltip("Stable, code-registered adapter key. This is not a method name or reflection expression."), ForgeSection("Application"), BoxGroup("Application/Values", false), Required]
         private string _adapter = "performance.foregroundFrameRateLimit";
         public string Id => _id;
         public string Adapter => _adapter;

@@ -22,7 +22,7 @@ namespace Geurts.GameForge.Settings
     [DisallowMultipleComponent]
     public sealed class SettingsProviderHost : MonoBehaviour
     {
-        [SerializeField, Required, Tooltip("Explicit adapter sources. Same-owner sources are registered together; no scene search occurs.")]
+        [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false), Required, Tooltip("Explicit adapter sources. Same-owner sources are registered together; no scene search occurs.")]
         private SettingsProviderSource[] _sources = Array.Empty<SettingsProviderSource>();
         private readonly List<IDisposable> _registrations = new List<IDisposable>();
         private readonly List<IDisposable> _owned = new List<IDisposable>();

@@ -14,17 +14,17 @@ namespace Geurts.GameForge.Settings
     /// <summary>Explicit runtime action adoption for a game-owned PlayerInput. UI and emergency navigation maps stay outside this provider.</summary>
     public sealed class SettingsInputConnection : SettingsProviderSource
     {
-        [SerializeField, Required, Tooltip("Stable owner identity for action and binding GUIDs.")]
+        [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false), Required, Tooltip("Stable owner identity for action and binding GUIDs.")]
         private string _owner = "game.controls";
-        [SerializeField, Required, Tooltip("The explicit gameplay PlayerInput owner that adopts the private runtime clone.")]
+        [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false), Required, Tooltip("The explicit gameplay PlayerInput owner that adopts the private runtime clone.")]
         private PlayerInput _player;
-        [SerializeField, Required, Tooltip("Authored action source. Never modified by player rebinding.")]
+        [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false), Required, Tooltip("Authored action source. Never modified by player rebinding.")]
         private InputActionAsset _source;
-        [SerializeField, Tooltip("Gameplay maps eligible for rebinding. Do not include the separate UI/emergency navigation maps.")]
+        [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false), Tooltip("Gameplay maps eligible for rebinding. Do not include the separate UI/emergency navigation maps.")]
         private string[] _gameplayMaps = Array.Empty<string>();
-        [SerializeField, Tooltip("Maps that the game may enable simultaneously. Cross-map duplicate detection uses these plus currently enabled maps.")]
+        [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false), Tooltip("Maps that the game may enable simultaneously. Cross-map duplicate detection uses these plus currently enabled maps.")]
         private string[] _simultaneousMaps = Array.Empty<string>();
-        [SerializeField, MinValue(1), Tooltip("Real-time capture deadline; Escape always cancels capture.")]
+        [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false), MinValue(1), Tooltip("Real-time capture deadline; Escape always cancels capture.")]
         private double _captureSeconds = 10;
         /// <summary>Creates an inert provider. The selected PlayerInput adopts its private clone only during accepted application.</summary>
         /// <returns>An inert provider whose registration does not apply effects.</returns>

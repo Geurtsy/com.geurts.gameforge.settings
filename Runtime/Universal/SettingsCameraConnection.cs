@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using Geurts.GameForge.God;
+using Sirenix.OdinInspector;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -11,9 +12,9 @@ namespace Geurts.GameForge.Settings.Universal
     /// <summary>Explicit URP camera anti-aliasing owner. No camera or pipeline asset is searched for or rewritten.</summary>
     public sealed class SettingsCameraConnection : SettingsProviderSource
     {
-        [SerializeField, Tooltip("Explicit scene camera using URP post-processing.")]
+        [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false), Tooltip("Explicit scene camera using URP post-processing.")]
         private UniversalAdditionalCameraData _camera;
-        [SerializeField, Tooltip("Camera definitions sharing one owner, with universal.camera.* adapter keys.")]
+        [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false), Tooltip("Camera definitions sharing one owner, with universal.camera.* adapter keys.")]
         private SettingDefinition[] _definitions = Array.Empty<SettingDefinition>();
         /// <summary>Builds inert owned adapters that restore only assignments they still own.</summary>
         /// <returns>An inert provider whose registration does not apply effects.</returns>

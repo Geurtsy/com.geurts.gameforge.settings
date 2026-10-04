@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0 (Preview)
+
+- Adopt shared cached source/context findings, collapsed-section and inactive-tab severity icons, meaningful Odin groups and multi-object metadata inspection.
+- Retain actual controls and preview width across tabs/tree rebuilds; pin review/save/cancel/results outside the main form scroll. Dispose owned inspectors/previews/cache before reload and shutdown.
+- Keep provider factories behind explicit operations. Automatic metadata review shares existing admission without provider leases or a commit fingerprint. Preserve runtime admission thresholds and authored defaults.
+- Use registered names for new defaults/dedicated objects, retain authored IDs/GUIDs/custom destinations and bound full output paths below260. Require God0.33.1 and add the source CRLF policy.
+- Existing workflows remain available; rendered/physical input acceptance requires separate evidence.
+
 ## 0.5.0 - 2026-10-01 (Preview)
 
 - Replace the initial setup page with Your Settings, Connections and Auto Settings Menu, concise steps, typed drafts and collapsed advanced controls.

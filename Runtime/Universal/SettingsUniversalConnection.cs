@@ -1,6 +1,7 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using Geurts.GameForge.God;
+using Sirenix.OdinInspector;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -10,13 +11,13 @@ namespace Geurts.GameForge.Settings.Universal
     /// <summary>Optional URP Inspector wiring. Pipeline and Volume sources may share an owner through SettingsProviderHost.</summary>
     public sealed class SettingsUniversalConnection : SettingsProviderSource
     {
-        [SerializeField, Tooltip("Enable for Volume settings; otherwise binds active URP asset configuration.")]
+        [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false), Tooltip("Enable for Volume settings; otherwise binds active URP asset configuration.")]
         private bool _volumeSettings;
-        [SerializeField, Tooltip("Explicit definitions with supported URP or Volume adapter keys and one shared owner.")]
+        [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false), Tooltip("Explicit definitions with supported URP or Volume adapter keys and one shared owner.")]
         private SettingDefinition[] _definitions = Array.Empty<SettingDefinition>();
-        [SerializeField, Tooltip("Explicit runtime Volume owner, required for Volume settings.")]
+        [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false), Tooltip("Explicit runtime Volume owner, required for Volume settings.")]
         private Volume _volume;
-        [SerializeField, Tooltip("Explicit URP camera, required for Volume settings.")]
+        [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false), Tooltip("Explicit URP camera, required for Volume settings.")]
         private UniversalAdditionalCameraData _camera;
         /// <summary>Builds inert adapters; runtime clones are created only when an accepted value actually changes.</summary>
         /// <returns>An inert provider whose registration does not apply effects.</returns>
