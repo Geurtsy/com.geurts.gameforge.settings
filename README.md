@@ -1,6 +1,6 @@
 # Geurts Game Forge Settings System
 
-**Version:** 0.6.0 preview · **Package:** com.geurts.gameforge.settings · **Unity:** 6000.6.3f1
+**Version:** 0.7.0 preview · **Package:** com.geurts.gameforge.settings · **Unity:** 6000.6.3f1
 
 ## Implemented scope
 
@@ -52,3 +52,18 @@ Adapters must finish cancellation before returning and provide truthful readback
 See the current [authoring and lifecycle acceptance record](Documentation~/AuthoringValidation.md), its [exact evidence](Documentation~/AuthoringValidationEvidence.json) and [historical validation](Documentation~/Validation.md) for tested sources and remaining rendered/physical limits. Independently publish each new version with matching package.json, runtime version and changelog, then pin its published immutable commit in the authoritative catalogue.
 
 Use [Authoring](Documentation~/Authoring.md) for the Editor-only setup workflow and [Storage and API](Documentation~/StorageAndApi.md) for schema, state and recovery contracts. The copied input specification remains unchanged; implementation evidence lives beside it.
+
+<!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
+```json
+{
+  "packageId": "com.geurts.gameforge.settings",
+  "packageVersion": "0.7.0",
+  "dependencies": {
+    "com.geurts.gameforge.god": "0.35.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.modules.terrain": "1.0.0",
+    "com.unity.inputsystem": "1.20.0"
+  }
+}
+```
+<!-- GEURTS-RELEASE-CONTEXT:END -->

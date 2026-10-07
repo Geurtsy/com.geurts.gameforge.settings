@@ -1,6 +1,6 @@
 # Settings Panel and Auto Settings Menu
 
-Version 0.6.0 preview. Requires God 0.33.1. Auto Settings Menu authoring and preview additionally require UI Foundations 0.11.0. Native layout, scaling, focus and physical-input acceptance remain unverified.
+Version 0.7.0 preview. Requires God 0.33.1. Auto Settings Menu authoring and preview additionally require UI Foundations 0.11.0. Native layout, scaling, focus and physical-input acceptance remain unverified.
 
 ## Quick start
 
@@ -94,3 +94,18 @@ using (var draft = new SettingsSetupDraft())
 - `SettingsBindingLinker` preserves only selected field chains and enum names from included scenes/provider prefabs for stripped IL2CPP builds. Runtime access uses cached field metadata, not Editor serialization or generated code.
 
 Authoring errors have stable codes, human messages, suggested actions and object context. Commit revalidates immediately. On failure it reverts this Undo group, removes only its new assets/objects, and restores only its known writes to existing assets. It preserves earlier unsaved edits. An external write or failed cleanup is reported; there is no broad backup, migration or recovery framework.
+
+<!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
+```json
+{
+  "packageId": "com.geurts.gameforge.settings",
+  "packageVersion": "0.7.0",
+  "dependencies": {
+    "com.geurts.gameforge.god": "0.35.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.modules.terrain": "1.0.0",
+    "com.unity.inputsystem": "1.20.0"
+  }
+}
+```
+<!-- GEURTS-RELEASE-CONTEXT:END -->

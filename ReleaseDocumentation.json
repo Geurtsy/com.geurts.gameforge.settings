@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.settings",
+  "packageVersion": "0.7.0",
+  "previousVersion": "0.6.0",
+  "currentDocuments": [
+    "Documentation~/AIUsability.md",
+    "Documentation~/Authoring.md",
+    "Documentation~/SoundIntegration.md",
+    "Documentation~/StorageAndApi.md",
+    "README.md"
+  ],
+  "historicalDocuments": [
+    "Documentation~/AuthoringValidation.md",
+    "Documentation~/BeginnerInterfaceValidation.md",
+    "Documentation~/SettingsUXValidation.md",
+    "Documentation~/Validation.md"
+  ],
+  "examples": [
+    {
+      "source": "Tools~/Examples/AutomationExample.cs",
+      "symbol": "GeurtsGameForgeSettingsSystemAutomationExample"
+    }
+  ]
+}

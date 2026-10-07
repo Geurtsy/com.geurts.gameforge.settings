@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 - 2026-10-07
+
+- Add versioned AI capability declarations and a documentation/source-evidence release gate.
+- Add structured supported owner operations and read-only inspection, retaining existing APIs, lifecycle and required reviews.
+
+
 ## 0.6.0 (Preview)
 
 - Adopt shared cached source/context findings, collapsed-section and inactive-tab severity icons, meaningful Odin groups and multi-object metadata inspection.

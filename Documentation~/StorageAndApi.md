@@ -1,5 +1,4 @@
-# Storage and API — 0.2.0
-
+# Storage and API — 0.7.0
 `SettingsService` owns one proposal, accepted desired state, effective owner readback and last known persisted state. `Snapshot()` returns immutable facets. `Stage` and `Reset` only edit the proposal; `ApplyAsync` validates the whole proposal, applies ordered independent units and saves accepted values. `Cancel` discards drafts. A successful runtime effect can remain Applied Not Saved after an I/O failure; `RetrySaveAsync` retries storage without replaying the effect.
 
 ## Owner contract
@@ -56,3 +55,18 @@ Writes validate and flush a new file before promotion, check the expected byte f
 Trusted `ISettingsMigration` implementations run on detached supported documents before owner validation, and preserve originals before successful promotion. No implicit rename, type coercion or future-schema downgrade is attempted. Recovery stages a chosen backup, reset or repaired file; only a later successful Apply replaces current settings.
 
 `--geurts-settings-safe-start` requests a conservative managed display window and authored gameplay bindings while preserving saved desired choices. It cannot repair a failure before graphics-device or Settings initialization. F10 emergency access is an explicit UI connection independent of rebindable gameplay maps.
+
+<!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
+```json
+{
+  "packageId": "com.geurts.gameforge.settings",
+  "packageVersion": "0.7.0",
+  "dependencies": {
+    "com.geurts.gameforge.god": "0.35.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.modules.terrain": "1.0.0",
+    "com.unity.inputsystem": "1.20.0"
+  }
+}
+```
+<!-- GEURTS-RELEASE-CONTEXT:END -->

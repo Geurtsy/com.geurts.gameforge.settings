@@ -1,5 +1,4 @@
-# Optional Sound integration - Settings 0.2.1 / Audio 0.3.0
-
+# Optional Sound integration - Settings 0.2.1 / Audio 0.7.0
 Settings owns pending proposals and accepted player configuration. Audio owns the actual FMOD effects. Both depend only on God 0.20.0 or newer; neither requires the other. Install the published Git packages through God. FMOD for Unity remains an independently supplied prerequisite of Audio.
 
 ## Supplied owner contract
@@ -17,3 +16,18 @@ Output devices, speaker layouts, DSP buffers, sample rates, voice capture and vo
 ## Verification boundary
 
 Generic coordinator tests use labelled fake providers for transaction faults and do not prove FMOD integration. The separate opt-in integration fixture exercises the actual Settings and UI services with FMOD's native VCA backend. Consult [Validation](Validation.md) and the Audio package's validation record for the executed versions and results. Headless backend readback does not establish audible playback, physical input, device loss, hardware routing or native rendered acceptance. Those remain unverified under the user's background-only testing constraint.
+
+<!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
+```json
+{
+  "packageId": "com.geurts.gameforge.settings",
+  "packageVersion": "0.7.0",
+  "dependencies": {
+    "com.geurts.gameforge.god": "0.35.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.modules.terrain": "1.0.0",
+    "com.unity.inputsystem": "1.20.0"
+  }
+}
+```
+<!-- GEURTS-RELEASE-CONTEXT:END -->

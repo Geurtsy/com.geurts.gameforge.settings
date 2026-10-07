@@ -21,14 +21,14 @@ namespace Geurts.GameForge.Settings.Editor
             {
                 try { evaluate(); }
                 catch (Exception error) when (error is ArgumentException || error is InvalidOperationException || error is FormatException || error is OverflowException)
-                { findings.Add(new ForgeAuthoringFinding(section, field, error.Message)); }
+                { findings.Add(ForgeAuthoringFinding.Detailed(section, field, error.Message, ruleId: "source_configuration", ownerPackageId: "com.geurts.gameforge.settings", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing.")); }
             }
             if (source is SettingDefinition definition) Check("Identity", "Definition", () => definition.Describe());
             else if (source is SettingsRuleDefinition rule) Check("Rule", "Configuration", () => rule.Compile());
             else if (source is SettingsCategory category) Check("Authoring", "Category", category.Validate);
             else if (source is SettingsLinkedGroup group)
             {
-                if (!ForgeSettingDescriptor.ValidId(group.Id)) findings.Add(new ForgeAuthoringFinding("Authoring", "Id", "Choose a stable linked group identity."));
+                if (!ForgeSettingDescriptor.ValidId(group.Id)) findings.Add(ForgeAuthoringFinding.Detailed("Authoring", "Id", "Choose a stable linked group identity.", ruleId: "linked_group_identity", ownerPackageId: "com.geurts.gameforge.settings", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing."));
             }
             else if (source is SettingsCatalogue catalogue)
             {
@@ -53,25 +53,25 @@ namespace Geurts.GameForge.Settings.Editor
                     });
                 }
                 string path = AssetDatabase.GetAssetPath(catalogue);
-                if (path.Length > 0 && !path.Contains("/Resources/", StringComparison.Ordinal)) findings.Add(new ForgeAuthoringFinding("Authoring", "Runtime inclusion", "Keep the runtime catalogue in a Resources folder. Inspection moves nothing."));
+                if (path.Length > 0 && !path.Contains("/Resources/", StringComparison.Ordinal)) findings.Add(ForgeAuthoringFinding.Detailed("Authoring", "Runtime inclusion", "Keep the runtime catalogue in a Resources folder. Inspection moves nothing.", ruleId: "catalogue_inclusion", ownerPackageId: "com.geurts.gameforge.settings", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing."));
             }
             else if (source is SettingsTargetConnection connection) Check("Authoring source", "Connection", connection.ValidateConfiguration);
             else if (source is SettingsProviderHost host)
             {
                 for (int i = 0; i < host.Sources.Count; i++)
-                    if (!host.Sources[i]) findings.Add(new ForgeAuthoringFinding("Authoring source", "Source " + i, "Assign or remove this missing provider source."));
+                    if (!host.Sources[i]) findings.Add(ForgeAuthoringFinding.Detailed("Authoring source", "Source " + i, "Assign or remove this missing provider source.", ruleId: "provider_source_reference", ownerPackageId: "com.geurts.gameforge.settings", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing."));
             }
             else if (source is SettingsProviderSource) return new ForgeAuthoringObjectResult(source.name, FORGE_AUTHORING_STATE.NOT_CHECKED,
                 detail: "Owner provider factories require explicit Review setup or Check Connection. Automatic inspection never creates a provider or reads game values.");
             else return new ForgeAuthoringObjectResult(source.name, FORGE_AUTHORING_STATE.NOT_CHECKED, detail: "No Settings source rule applies.");
-            return ForgeAuthoringObjectResult.Checked(source, findings.ToArray());
+            return ForgeAuthoringObjectResult.Checked(source, findings.Select(finding => finding.ForObject(source, finding.Field == "Id" ? "_id" : finding.Field)).ToArray());
         }
 
         public static ForgeAuthoringObjectResult Options(SettingsOptions options)
         {
             if (options == null) return new ForgeAuthoringObjectResult("Settings policies", FORGE_AUTHORING_STATE.UNAVAILABLE);
             return new ForgeAuthoringObjectResult("Settings policies", FORGE_AUTHORING_STATE.CHECKED,
-                options.ValidateConfiguration().Select(message => new ForgeAuthoringFinding(message.StartsWith("Display", StringComparison.Ordinal) || message.StartsWith("Adapter", StringComparison.Ordinal) ? "Safety" : "Storage", message.Split(':')[0], message)));
+                options.ValidateConfiguration().Select(message => ForgeAuthoringFinding.Detailed(message.StartsWith("Display", StringComparison.Ordinal) || message.StartsWith("Adapter", StringComparison.Ordinal) ? "Safety" : "Storage", message.Split(':')[0], message, ruleId: "policy_configuration", ownerPackageId: "com.geurts.gameforge.settings", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing.")));
         }
 
         public static IEnumerable<ForgeAuthoringObjectResult> Draft(SettingsSetupDraft draft)
