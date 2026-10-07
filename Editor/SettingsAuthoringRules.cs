@@ -13,6 +13,7 @@ namespace Geurts.GameForge.Settings.Editor
     /// <summary>Actual pure source rules; never starts providers, previews, adapters or player storage.</summary>
     public static class SettingsAuthoringRules
     {
+        /// <summary>Reads the selected authored source and returns owner findings without creating native views or runtime services.</summary>
         public static ForgeAuthoringObjectResult Source(Object source)
         {
             if (!source) return new ForgeAuthoringObjectResult("Missing Settings source", FORGE_AUTHORING_STATE.UNAVAILABLE);
@@ -67,6 +68,7 @@ namespace Geurts.GameForge.Settings.Editor
             return ForgeAuthoringObjectResult.Checked(source, findings.Select(finding => finding.ForObject(source, finding.Field == "Id" ? "_id" : finding.Field)).ToArray());
         }
 
+        /// <summary>Inspects the supplied options source using the owner rules without applying changes.</summary>
         public static ForgeAuthoringObjectResult Options(SettingsOptions options)
         {
             if (options == null) return new ForgeAuthoringObjectResult("Settings policies", FORGE_AUTHORING_STATE.UNAVAILABLE);
@@ -74,6 +76,7 @@ namespace Geurts.GameForge.Settings.Editor
                 options.ValidateConfiguration().Select(message => ForgeAuthoringFinding.Detailed(message.StartsWith("Display", StringComparison.Ordinal) || message.StartsWith("Adapter", StringComparison.Ordinal) ? "Safety" : "Storage", message.Split(':')[0], message, ruleId: "policy_configuration", ownerPackageId: "com.geurts.gameforge.settings", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing.")));
         }
 
+        /// <summary>Inspects the supplied draft source using the owner rules without applying changes.</summary>
         public static IEnumerable<ForgeAuthoringObjectResult> Draft(SettingsSetupDraft draft)
         {
             if (draft == null || draft.IsDisposed) { yield return new ForgeAuthoringObjectResult("Setting draft", FORGE_AUTHORING_STATE.NOT_CHECKED, detail: "Create or select a setting first."); yield break; }
