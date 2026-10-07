@@ -1,5 +1,9 @@
 # Geurts Game Forge Settings System
 
+See [release capabilities and supported AI usage](Documentation~/AIUsability.md) for operation inputs and [this release validation](Documentation~/AIUsabilityValidation.json) for tested scope. Older fixture counts below are historical evidence and do not certify this release.
+
+This release requires **God 0.35.0**. Optional peer integrations retain their existing boundaries.
+
 **Version:** 0.7.0 preview · **Package:** com.geurts.gameforge.settings · **Unity:** 6000.6.3f1
 
 ## Implemented scope
@@ -10,7 +14,7 @@ This implementation provides authored definitions, optional effect providers, sh
 
 ## Install and update
 
-This release requires the accompanying **God 0.33.1** neutral contracts and **Unity Input System 1.20.0**. Import licensed **Odin Inspector** and **Quantum Console** separately through their supported distributions. No vendor assets are redistributed. God is the only required Geurts brick. UI, Audio and Diagnostics remain optional; the URP integration assembly is conditional on URP 17 or later.
+This release requires the accompanying **God 0.35.0** neutral contracts and **Unity Input System 1.20.0**. Import licensed **Odin Inspector** and **Quantum Console** separately through their supported distributions. No vendor assets are redistributed. God is the only required Geurts brick. UI, Audio and Diagnostics remain optional; the URP integration assembly is conditional on URP 17 or later.
 
 Open **Tools > Geurts Game Forge > Game Forge God**, refresh the catalogue and install this brick. To update an installed copy, check for updates and use God's explicit Update action. A catalogue refresh alone does not update installed packages. Install only the verified immutable Git source. Source checkouts are authoring workspaces; push a candidate to Git and pin that commit in an isolated validation project while the consumer keeps its previous published version. Private repository access requires an authenticated Git client.
 
@@ -27,7 +31,7 @@ Collapsed sections and inactive tabs show cached source findings and severity ic
 - Runtime/SettingsBrick.cs publishes neutral service, provider registry, preset, recovery and capture capabilities. In Play, it owns the runtime host and isolated storage lifecycle. Resources catalogues select engine definitions; optional providers can connect before or after startup without a catalogue.
 - Editor/SettingsWindow.cs is the primary UI Toolkit menu, registered with BrickEditorMenu and styled by God's shared ForgeEditorTheme.
 - Tests/Editor verifies transactions, failure retention, recovery, guarded storage, merges, input runtime clones, cancellation and package/lifecycle boundaries.
-- God 0.33.1 supplies the supported build-time linker input for discovered brick types; a package-local link.xml alone is not sufficient for stripped builds.
+- The supported build-time linker input was introduced in God 0.33.1 for discovered brick types; a package-local link.xml alone is not sufficient for stripped builds.
 
 Read the consuming project's exact active Geurts documentation entry and manifest before extending this package. Developer policies remain in God's per-brick store. Player option XML lives under `Application.persistentDataPath/GeurtsGameForge/GameSettings`; Editor Play defaults to the project's `Library/GeurtsGameForge/SettingsPlayData`. Settings does not take over UI Appearance, Diagnostics preferences or game design documentation.
 

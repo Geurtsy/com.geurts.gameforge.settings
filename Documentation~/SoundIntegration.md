@@ -1,5 +1,5 @@
 # Optional Sound integration - Settings 0.2.1 / Audio 0.7.0
-Settings owns pending proposals and accepted player configuration. Audio owns the actual FMOD effects. Both depend only on God 0.20.0 or newer; neither requires the other. Install the published Git packages through God. FMOD for Unity remains an independently supplied prerequisite of Audio.
+Settings owns pending proposals and accepted player configuration. Audio owns the actual FMOD effects. Both current packages depend only on God 0.35.0 or newer as a Geurts brick; neither requires the other. The neutral integration contracts were introduced in God 0.20.0. Install the published Git packages through God. FMOD for Unity remains an independently supplied prerequisite of Audio.
 
 ## Supplied owner contract
 

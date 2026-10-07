@@ -1,6 +1,6 @@
 # Settings Panel and Auto Settings Menu
 
-Version 0.7.0 preview. Requires God 0.33.1. Auto Settings Menu authoring and preview additionally require UI Foundations 0.11.0. Native layout, scaling, focus and physical-input acceptance remain unverified.
+Version 0.7.0 preview. Requires God 0.35.0. Auto Settings Menu authoring and preview additionally require UI Foundations 0.11.0. Native layout, scaling, focus and physical-input acceptance remain unverified.
 
 ## Quick start
 
