@@ -27,6 +27,7 @@ namespace Geurts.GameForge.Settings.Tests
         }
         private static void Folder(string path)
         { if (AssetDatabase.IsValidFolder(path)) return; Folder(Path.GetDirectoryName(path).Replace('\\', '/')); AssetDatabase.CreateFolder(Path.GetDirectoryName(path).Replace('\\', '/'), Path.GetFileName(path)); }
+        /// <summary>Asserts panel Controls Create Numeric Setting And Wire Scriptable Object Without Code using isolated fixture state.</summary>
         [Test] public void PanelControlsCreateNumericSettingAndWireScriptableObjectWithoutCode()
         {
             string folder = "Assets/_Project/Testing/Fixtures/panel_" + Guid.NewGuid().ToString("N"); Folder(folder);
@@ -58,6 +59,8 @@ namespace Geurts.GameForge.Settings.Tests
             }
             finally { Object.DestroyImmediate(window); EditorSceneManager.ClosePreviewScene(scene); AssetDatabase.DeleteAsset(folder); Undo.ClearAll(); }
         }
+        /// <summary>Asserts actual Preview Window Shares Session Reopens And Closes Only With Its Owner using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task ActualPreviewWindowSharesSessionReopensAndClosesOnlyWithItsOwner()
         {
             var issue = Geurts.GameForge.God.Editor.ForgeSettingsAuthoring.MenuEligibility(out _); if (issue != null) Assert.Ignore(issue.ToString());
@@ -94,6 +97,7 @@ namespace Geurts.GameForge.Settings.Tests
             }
             finally { first.Dispose(); second.Dispose(); Object.DestroyImmediate(ownerWindow); AssetDatabase.DeleteAsset(folder); }
         }
+        /// <summary>Asserts three Areas Preserve Draft And Independent Window Ownership using isolated fixture state.</summary>
         [Test] public void ThreeAreasPreserveDraftAndIndependentWindowOwnership()
         {
             var first = ScriptableObject.CreateInstance<SettingsWindow>(); var second = ScriptableObject.CreateInstance<SettingsWindow>();
@@ -110,6 +114,7 @@ namespace Geurts.GameForge.Settings.Tests
             }
             finally { if (first != null) Object.DestroyImmediate(first); if (second != null) Object.DestroyImmediate(second); }
         }
+        /// <summary>Asserts starter Selection And Typed Default Remain Inert Until Commit using isolated fixture state.</summary>
         [Test] public void StarterSelectionAndTypedDefaultRemainInertUntilCommit()
         {
             bool background = Application.runInBackground; string[] before = AssetDatabase.GetAllAssetPaths();
@@ -127,6 +132,7 @@ namespace Geurts.GameForge.Settings.Tests
             }
             finally { Object.DestroyImmediate(window); }
         }
+        /// <summary>Asserts existing Definition Edits Stay In Clone And Missing Target Is Actionable using isolated fixture state.</summary>
         [Test] public void ExistingDefinitionEditsStayInCloneAndMissingTargetIsActionable()
         {
             var definition = ScriptableObject.CreateInstance<SettingDefinition>();

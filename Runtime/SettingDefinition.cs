@@ -109,6 +109,11 @@ namespace Geurts.GameForge.Settings
         /// <param name="category">Reusable authored category, or null to use inline presentation.</param>
         public void ConfigurePresentation(string label, SettingsCategory category) { _label = label; _categoryAsset = category; }
         /// <summary>Configures menu presentation and the explicit plain-text bound without changing serialized identity.</summary>
+        /// <param name="category">Caller-supplied string input selecting the category for this operation.</param>
+        /// <param name="order">Caller-supplied int input selecting the order for this operation.</param>
+        /// <param name="exposed">Caller-supplied bool input selecting the exposed for this operation.</param>
+        /// <param name="units">Caller-supplied string input selecting the units for this operation.</param>
+        /// <param name="maximumLength">Caller-supplied int input selecting the maximum length for this operation.</param>
         public void ConfigureMenu(string category, int order, bool exposed, string units = "", int maximumLength = 32768)
         { _category = category; _order = order; _exposed = exposed; _units = units; _maximumLength = maximumLength; }
         /// <summary>Explicitly adopts a reviewed baseline. Never called by registration or opening an inspector.</summary>

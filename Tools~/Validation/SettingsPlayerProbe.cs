@@ -8,6 +8,7 @@ using Geurts.GameForge.UserInterface;
 using UnityEngine;
 using UnityEngine.UIElements;
 
+/// <summary>Supplies the isolated settings player probe validation workflow; it is not imported as ordinary package functionality.</summary>
 public sealed class SettingsPlayerProbe : MonoBehaviour
 {
     public PanelSettings Panel;

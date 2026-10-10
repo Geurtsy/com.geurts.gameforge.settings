@@ -6,6 +6,7 @@ using Geurts.GameForge.God;
 using Geurts.GameForge.Settings;
 using UnityEngine;
 
+/// <summary>Supplies the isolated settings core probe validation workflow; it is not imported as ordinary package functionality.</summary>
 public sealed class SettingsCoreProbe : MonoBehaviour
 {
     private SettingsService _service;

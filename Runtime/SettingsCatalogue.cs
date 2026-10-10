@@ -21,11 +21,14 @@ namespace Geurts.GameForge.Settings
         public GameObject ProviderPrefab => _providerPrefab;
         public IReadOnlyList<SettingDefinition> Definitions => Array.AsReadOnly(_definitions);
         public IReadOnlyList<SettingsRuleDefinition> Rules => Array.AsReadOnly(_rules);
+        /// <summary>Returns the provider&apos;s current setting descriptors without applying player values.</summary>
+        /// <returns>The IReadOnlyList&lt;ForgeSettingDescriptor&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public IReadOnlyList<ForgeSettingDescriptor> DescribeSettings() => _definitions.Select(definition => definition != null ? definition.Describe() : throw new InvalidOperationException("Remove the missing catalogue definition.")).ToArray();
         /// <summary>Configures an authoring draft; callers own Unity Undo and targeted asset saving.</summary>
         /// <param name="definitions">Explicitly selected authored definitions.</param>
         public void Configure(params SettingDefinition[] definitions) { _definitions = (SettingDefinition[])definitions.Clone(); }
         /// <summary>Chooses the dedicated provider prefab instantiated by Settings. Scene owners do not use this reference.</summary>
+        /// <param name="prefab">Caller-supplied GameObject input selecting the prefab for this operation.</param>
         public void ConfigureProvider(GameObject prefab) { _providerPrefab = prefab; }
     }
 }

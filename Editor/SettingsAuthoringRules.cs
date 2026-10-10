@@ -14,6 +14,8 @@ namespace Geurts.GameForge.Settings.Editor
     public static class SettingsAuthoringRules
     {
         /// <summary>Reads the selected authored source and returns owner findings without creating native views or runtime services.</summary>
+        /// <param name="source">Caller-supplied Object input selecting the source for this operation.</param>
+        /// <returns>The ForgeAuthoringObjectResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static ForgeAuthoringObjectResult Source(Object source)
         {
             if (!source) return new ForgeAuthoringObjectResult("Missing Settings source", FORGE_AUTHORING_STATE.UNAVAILABLE);
@@ -69,6 +71,8 @@ namespace Geurts.GameForge.Settings.Editor
         }
 
         /// <summary>Inspects the supplied options source using the owner rules without applying changes.</summary>
+        /// <param name="options">Caller-supplied SettingsOptions input selecting the options for this operation.</param>
+        /// <returns>The ForgeAuthoringObjectResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static ForgeAuthoringObjectResult Options(SettingsOptions options)
         {
             if (options == null) return new ForgeAuthoringObjectResult("Settings policies", FORGE_AUTHORING_STATE.UNAVAILABLE);
@@ -77,6 +81,8 @@ namespace Geurts.GameForge.Settings.Editor
         }
 
         /// <summary>Inspects the supplied draft source using the owner rules without applying changes.</summary>
+        /// <param name="draft">Caller-supplied SettingsSetupDraft input selecting the draft for this operation.</param>
+        /// <returns>The IEnumerable&lt;ForgeAuthoringObjectResult&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static IEnumerable<ForgeAuthoringObjectResult> Draft(SettingsSetupDraft draft)
         {
             if (draft == null || draft.IsDisposed) { yield return new ForgeAuthoringObjectResult("Setting draft", FORGE_AUTHORING_STATE.NOT_CHECKED, detail: "Create or select a setting first."); yield break; }
@@ -89,8 +95,8 @@ namespace Geurts.GameForge.Settings.Editor
     [InitializeOnLoad]
     internal static class SettingsPoliciesValidation
     {
-        private static IDisposable registration;
-        static SettingsPoliciesValidation() { registration = ForgeSettingsValidationRegistry.Register<SettingsOptions>(SettingsAuthoringRules.Options); AssemblyReloadEvents.beforeAssemblyReload += Dispose; EditorApplication.quitting += Dispose; }
-        private static void Dispose() { AssemblyReloadEvents.beforeAssemblyReload -= Dispose; EditorApplication.quitting -= Dispose; registration?.Dispose(); registration = null; }
+        private static IDisposable _registration;
+        static SettingsPoliciesValidation() { _registration = ForgeSettingsValidationRegistry.Register<SettingsOptions>(SettingsAuthoringRules.Options); AssemblyReloadEvents.beforeAssemblyReload += Dispose; EditorApplication.quitting += Dispose; }
+        private static void Dispose() { AssemblyReloadEvents.beforeAssemblyReload -= Dispose; EditorApplication.quitting -= Dispose; _registration?.Dispose(); _registration = null; }
     }
 }

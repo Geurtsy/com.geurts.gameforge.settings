@@ -8,6 +8,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+/// <summary>Supplies the isolated settings core build validation workflow; it is not imported as ordinary package functionality.</summary>
 public static class SettingsCoreBuild
 {
     /// <summary>Builds only the explicitly marked disposable fixture and records its result.</summary>

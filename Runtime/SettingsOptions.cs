@@ -9,7 +9,7 @@ namespace Geurts.GameForge.Settings
 {
     /// <summary>God-owned developer policies, separate from player option XML and presets.</summary>
     [Serializable]
-    public sealed class SettingsOptions
+    public sealed class SettingsOptions : IValidatedBrickSettings
     {
         [ForgeSection("Safety"), BoxGroup("Safety/Values", false), MinValue(1), Tooltip("Real-time seconds before unconfirmed display changes revert.")]
         public double DisplayConfirmationSeconds = 15;
@@ -29,6 +29,9 @@ namespace Geurts.GameForge.Settings
         public int MaximumFileBytes = 8 * 1024 * 1024;
         [ForgeSection("Storage"), BoxGroup("Storage/Values", false), Tooltip("Stable application identity used to reject another game's settings.")]
         public string GameId = "geurts.game";
+        /// <summary>Checks the owner's scalar policies without repairing fields, touching player files or starting adapters.</summary>
+        /// <returns>The first unsupported configuration reason, or null for valid policies.</returns>
+        public string ValidateSettings() { var findings = ValidateConfiguration(); return findings.Count == 0 ? null : findings[0]; }
         [ForgeSection("Storage"), BoxGroup("Storage/Values", false), Tooltip("Keep Editor Play data separate from distributed player settings.")]
         public bool IsolateEditorData = true;
         /// <summary>Returns a defensive copy for one service lifetime.</summary>
@@ -40,6 +43,7 @@ namespace Geurts.GameForge.Settings
             if (ValidateConfiguration().Count > 0) throw new ArgumentException("Invalid Settings safety or storage policy.");
         }
         /// <summary>The same admission predicates used by Validate, without changing policies, storage or runtime services.</summary>
+        /// <returns>The IReadOnlyList&lt;string&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public IReadOnlyList<string> ValidateConfiguration()
         {
             var issues = new List<string>();

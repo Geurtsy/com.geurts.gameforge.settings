@@ -10,18 +10,20 @@ namespace Geurts.GameForge.Settings.Tests
     {
         public SettingDefinition Definition;
         public int Created, Released, Read, Applied;
+        /// <summary>Creates the isolated test settings provider used to exercise the shared registration contract.</summary>
+        /// <returns>The IForgeSettingsProvider result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public override IForgeSettingsProvider CreateProvider() { Created++; return new Lease(this); }
         private sealed class Lease : IForgeSettingsProvider, IDisposable
         {
-            private readonly SettingsMetadataProbe owner;
+            private readonly SettingsMetadataProbe _owner;
             public string Owner { get; }
             public IReadOnlyList<ForgeSettingRegistration> Settings { get; }
             public Lease(SettingsMetadataProbe probe)
             {
-                owner = probe; var metadata = probe.Definition.Describe(); Owner = metadata.Owner;
+                _owner = probe; var metadata = probe.Definition.Describe(); Owner = metadata.Owner;
                 Settings = new[] { new ForgeSettingRegistration(metadata, new SettingsValueAdapter(() => { probe.Read++; return metadata.Default; }, _ => probe.Applied++)) };
             }
-            public void Dispose() { owner.Released++; }
+            public void Dispose() { _owner.Released++; }
         }
     }
 }

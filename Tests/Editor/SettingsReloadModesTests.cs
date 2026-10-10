@@ -11,11 +11,20 @@ using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 namespace Geurts.GameForge.Settings.Tests
 {
+    /// <summary>Exercises Settings Reload Modes behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class SettingsReloadModesTests
     {
+        /// <summary>Asserts normal Reload using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator NormalReload() => Run(EnterPlayModeOptions.None);
+        /// <summary>Asserts domain Reload Disabled using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator DomainReloadDisabled() => Run(EnterPlayModeOptions.DisableDomainReload);
+        /// <summary>Asserts scene Reload Disabled using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator SceneReloadDisabled() => Run(EnterPlayModeOptions.DisableSceneReload);
+        /// <summary>Asserts both Reloads Disabled using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator BothReloadsDisabled() => Run(EnterPlayModeOptions.DisableDomainReload | EnterPlayModeOptions.DisableSceneReload);
         private IEnumerator Run(EnterPlayModeOptions options)
         {
@@ -83,6 +92,8 @@ namespace Geurts.GameForge.Settings.Tests
         private static void Folder(string path) { if (AssetDatabase.IsValidFolder(path)) return; string parent = System.IO.Path.GetDirectoryName(path).Replace('\\', '/'); Folder(parent); AssetDatabase.CreateFolder(parent, System.IO.Path.GetFileName(path)); }
         private static T Asset<T>(string root, string path) where T : ScriptableObject
         { var asset = AssetDatabase.LoadAssetAtPath<T>(root + "/" + path); if (asset == null) { asset = ScriptableObject.CreateInstance<T>(); AssetDatabase.CreateAsset(asset, root + "/" + path); } return asset; }
+        /// <summary>Restores this test's retained state and removes its owned resources after a failed workflow.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTearDown] public IEnumerator CleanupAfterFailure()
         {
             if (EditorApplication.isPlaying) yield return new ExitPlayMode();

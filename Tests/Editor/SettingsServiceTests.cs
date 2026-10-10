@@ -41,6 +41,7 @@ namespace Geurts.GameForge.Settings.Tests
         private ForgeSettingState State(string id) => _service.Snapshot().Single(state => state.Definition.Id == id);
 
         /// <summary>Preset capture distinguishes pending, accepted deferred and actual applied values, and rejects unknown applied state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task A049_PresetCaptureSeparatesDeferredPendingAndAppliedValues()
         {
             var provider = Register(First(timing: FORGE_SETTING_TIMING.NEXT_RUN), Second());
@@ -67,6 +68,7 @@ namespace Geurts.GameForge.Settings.Tests
 
 
         /// <summary>A registered compatible definition migration preserves the original bytes before activating the renamed value.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task CompatibleMigrationPreservesOriginalAndRenamesIdentity()
         {
             var old = new SettingsDocument { GameId = "geurts.game" }; old.Values["game.old"] = Stored(7);
@@ -84,6 +86,8 @@ namespace Geurts.GameForge.Settings.Tests
         }
 
         /// <summary>Write failures preserve the accepted runtime state and original file; retry saves without repeating effects.</summary>
+        /// <param name="code">Caller-supplied int input selecting the code for this operation.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [TestCase(112)] [TestCase(5)] [TestCase(999)] public async Task StorageFailureRetainsTruthfulUnsavedStateAndRetry(int code)
         {
             _service.Dispose(); _service = new SettingsService(); var storage = new FailingStore(new SettingsFileStore(_root)); _service.ConfigureStorage(storage);
@@ -112,6 +116,7 @@ namespace Geurts.GameForge.Settings.Tests
         }
 
         /// <summary>Default refresh stages a new source default without effects, while explicit equal-valued overrides remain explicit.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task AuthoringRefreshPreservesOverrideProvenanceAndApplyBoundary()
         {
             Register(First()); await _service.InitializeAsync(); int calls = _calls;
@@ -126,6 +131,7 @@ namespace Geurts.GameForge.Settings.Tests
         }
 
         /// <summary>A repaired external write is offered only after equal byte fingerprints span the quiet interval.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task ExternalPartialWriteWaitsForStableValidBytes()
         {
             _service.Dispose(); double clock = 0;
@@ -140,6 +146,7 @@ namespace Geurts.GameForge.Settings.Tests
         }
 
         /// <summary>After a reverted display trial, a successful explicit retry no longer presents the old failure.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task SuccessfulDisplayRetryClearsPreviousFailureNotice()
         {
             Register(Risky()); var choice = FORGE_SETTINGS_CHOICE.REVERT;
@@ -175,6 +182,7 @@ namespace Geurts.GameForge.Settings.Tests
         }
 
         /// <summary>An owner connecting after the file load retains its accepted saved value; registration itself remains inert.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task LateProviderRestoresSavedDesiredAtOwnedActivation()
         {
             var document = new SettingsDocument { GameId = "geurts.game" };
@@ -188,10 +196,12 @@ namespace Geurts.GameForge.Settings.Tests
         private ForgeSettingRegistration Risky() => new ForgeSettingRegistration(new ForgeSettingDescriptor("game.risky", "game.tests", "Risky display test", "Fake display owner for consent semantics only", ForgeSettingValue.Integer(1), displayRisky: true), new SettingsValueAdapter(() => ForgeSettingValue.Integer(_first), value => { _first = value.AsInteger(); _calls++; }));
 
         /// <summary>A risky proposal is rejected before effects when a compatible presenter is absent.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task RiskyApplyWithoutPresenterHasNoEffect()
         { Register(Risky()); _service.Stage("game.risky", ForgeSettingValue.Integer(5)); await _service.ApplyAsync(); Assert.That(_calls, Is.Zero); Assert.That(_service.HasPending, Is.True); }
 
         /// <summary>Revert restores actual state and leaves the unconfirmed proposal out of current XML.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task RiskyRevertRestoresAndNeverSavesCandidate()
         {
             Register(Risky()); _service.AttachPresenter(new Presenter(() => FORGE_SETTINGS_CHOICE.REVERT));
@@ -201,6 +211,7 @@ namespace Geurts.GameForge.Settings.Tests
         }
 
         /// <summary>The candidate becomes durable only after an explicit Keep and successful readback.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task RiskyKeepPersistsOnlyAfterAnswer()
         {
             Register(Risky()); _service.AttachPresenter(new Presenter(() => { Assert.That(File.Exists(Path.Combine(_root, "CurrentSettings.xml")), Is.False); Assert.That(_first, Is.EqualTo(5)); return FORGE_SETTINGS_CHOICE.KEEP; }));
@@ -209,6 +220,7 @@ namespace Geurts.GameForge.Settings.Tests
         }
 
         /// <summary>A stopped provider cannot turn a pending Keep into consent; the captured owner restores the previous effective state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task ProviderWithdrawalDuringConsentRestoresCapturedOwner()
         {
             var provider = Register(Risky()); _service.AttachPresenter(new Presenter(() => { provider.Dispose(); return FORGE_SETTINGS_CHOICE.KEEP; }));
@@ -225,6 +237,7 @@ namespace Geurts.GameForge.Settings.Tests
         }
 
         /// <summary>An owner that ignores cancellation cannot keep Apply busy forever or commit a late candidate.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task NonCooperativeAdapterIsBoundedAndLateEffectRestored()
         {
             _service.Dispose(); _service = new SettingsService(new SettingsOptions { AdapterTimeoutSeconds = 1 });
@@ -252,6 +265,7 @@ namespace Geurts.GameForge.Settings.Tests
         }
 
         /// <summary>Explicit recovery remains staged until Apply, preserves damaged bytes, and then saves accepted defaults.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task RecoveryRequiresApplyAndPreservesOriginal()
         {
             Register(First()); byte[] original = Encoding.UTF8.GetBytes("damaged XML"); string path = Path.Combine(_root, "CurrentSettings.xml"); File.WriteAllBytes(path, original);
@@ -264,6 +278,7 @@ namespace Geurts.GameForge.Settings.Tests
         }
 
         /// <summary>Cancel disarms a recovery proposal and Retry Save cannot replace its damaged source.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task CancelRecoveryKeepsDamagedSource()
         {
             Register(First()); string path = Path.Combine(_root, "CurrentSettings.xml"); File.WriteAllText(path, "damaged");
@@ -272,6 +287,7 @@ namespace Geurts.GameForge.Settings.Tests
         }
 
         /// <summary>A reviewed backup is only a pending proposal until its effects and durable write both succeed.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task BackupRecoveryRestoresSelectedRevision()
         {
             Register(First()); _service.Stage("game.first", ForgeSettingValue.Integer(4)); await _service.ApplyAsync();
@@ -282,6 +298,7 @@ namespace Geurts.GameForge.Settings.Tests
         }
 
         /// <summary>A newer external write invalidates a reviewed merge before any draft is replaced.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task ExternalReviewRejectsStaleDisk()
         {
             Register(First()); _service.Stage("game.first", ForgeSettingValue.Integer(4)); await _service.ApplyAsync();
@@ -293,6 +310,7 @@ namespace Geurts.GameForge.Settings.Tests
         }
 
         /// <summary>Overlapping local and file edits require a choice; accepting file values only stages them.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task ExternalMergeRequiresChoiceAndStagesOnly()
         {
             Register(First()); _service.Stage("game.first", ForgeSettingValue.Integer(4)); await _service.ApplyAsync();
@@ -314,10 +332,12 @@ namespace Geurts.GameForge.Settings.Tests
         { Register(First()); Assert.That(_calls, Is.Zero); _service.Stage("game.first", ForgeSettingValue.Integer(5)); Assert.That(_first, Is.EqualTo(1)); _service.Cancel(); Assert.That(_calls, Is.Zero); Assert.That(_service.HasPending, Is.False); Assert.That(File.Exists(Path.Combine(_root, "CurrentSettings.xml")), Is.False); }
 
         /// <summary>Apply performs one effect and persists it; an empty repeat never replays it.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task A011_A024_ApplySavesExactlyOnce()
         { Register(First()); await _service.InitializeAsync(); _service.Stage("game.first", ForgeSettingValue.Integer(5)); var result = await _service.ApplyAsync(); Assert.That(result.Saved, Is.True); Assert.That(_first, Is.EqualTo(5)); Assert.That(State("game.first").IsSaved, Is.True); await _service.ApplyAsync(); Assert.That(_calls, Is.EqualTo(1)); }
 
         /// <summary>An explicit override equal to Default is distinct from a committed reset.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task A012_DefaultProvenanceSurvivesEqualNumbers()
         { Register(First()); _service.Stage("game.first", ForgeSettingValue.Integer(1)); await _service.ApplyAsync(); Assert.That(State("game.first").FollowsDefault, Is.False); _service.Reset("game.first"); Assert.That(_service.HasPending, Is.True); await _service.ApplyAsync(); Assert.That(State("game.first").FollowsDefault, Is.True); var document = new SettingsXmlCodec().Decode(File.ReadAllBytes(Path.Combine(_root, "CurrentSettings.xml")), "geurts.game"); Assert.That(document.Values, Is.Empty); }
 
@@ -326,26 +346,32 @@ namespace Geurts.GameForge.Settings.Tests
         { Register(First()); Assert.That(_service.Stage("game.first", ForgeSettingValue.Integer(5)), Is.Null); Assert.That(_service.Stage("game.first", ForgeSettingValue.Integer(200)), Is.Not.Null); Assert.That(State("game.first").Pending.AsInteger(), Is.EqualTo(5)); Assert.Throws<ArgumentOutOfRangeException>(() => ForgeSettingValue.Float(double.NaN)); }
 
         /// <summary>The whole candidate is validated before any setter is called.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task A022_ConflictsBlockAllEffects()
         { Register(First(), Second()); _service.RegisterRule(new SettingsRule(SETTINGS_RULE_KIND.LESS_THAN_OR_EQUAL, "game.first", "game.second", "First cannot exceed Second")); _service.Stage("game.first", ForgeSettingValue.Integer(10)); var result = await _service.ApplyAsync(); Assert.That(result.Conflicts.Count, Is.EqualTo(1)); Assert.That(result.Conflicts[0].Settings.Count, Is.EqualTo(2)); Assert.That(_calls, Is.Zero); }
 
         /// <summary>Independent failures retain their proposals while successful values remain durable.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task A023_A024_IndependentSuccessSurvivesFailure()
         { Register(First(), Second(fail: true)); _service.Stage("game.first", ForgeSettingValue.Integer(5)); _service.Stage("game.second", ForgeSettingValue.Integer(6)); await _service.ApplyAsync(); Assert.That(_first, Is.EqualTo(5)); Assert.That(_second, Is.EqualTo(2)); Assert.That(State("game.first").IsSaved, Is.True); Assert.That(State("game.second").Pending.AsInteger(), Is.EqualTo(6)); _service.Cancel(); Assert.That(_first, Is.EqualTo(5)); }
 
         /// <summary>A failed prerequisite prevents a dependent effect even if its setter would succeed.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task A025_FailedDependencySkipsDependent()
         { Register(First(fail: true), Second(dependencies: new[] { "game.first" })); _service.Stage("game.first", ForgeSettingValue.Integer(5)); _service.Stage("game.second", ForgeSettingValue.Integer(6)); await _service.ApplyAsync(); Assert.That(_second, Is.EqualTo(2)); Assert.That(State("game.second").Message, Does.Contain("prerequisite")); }
 
         /// <summary>A failure after one linked member restores that member and commits neither proposal.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task A026_LinkedGroupRestoresEarlierEffects()
         { Register(First("pair"), Second("pair", fail: true)); _service.Stage("game.first", ForgeSettingValue.Integer(5)); _service.Stage("game.second", ForgeSettingValue.Integer(6)); await _service.ApplyAsync(); Assert.That(_first, Is.EqualTo(1)); Assert.That(State("game.first").Pending, Is.Not.Null); Assert.That(State("game.first").Committed.AsInteger(), Is.EqualTo(1)); }
 
         /// <summary>Desired and effective values remain separate until an explicit new-run boundary.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task A033_A084_DeferredValuesNeedExplicitBoundary()
         { Register(First(timing: FORGE_SETTING_TIMING.NEXT_RUN)); _service.Stage("game.first", ForgeSettingValue.Integer(5)); await _service.ApplyAsync(); Assert.That(_first, Is.EqualTo(1)); Assert.That(State("game.first").IsSaved, Is.True); _service.Cancel(); await _service.ActivateAsync(FORGE_SETTING_TIMING.NEXT_SCENE); Assert.That(_first, Is.EqualTo(1)); await _service.ActivateAsync(FORGE_SETTING_TIMING.NEXT_RUN); Assert.That(_first, Is.EqualTo(5)); }
 
         /// <summary>Withdrawing a provider retains its draft but prevents any adapter execution.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task A007_ProviderWithdrawalPreservesInertValues()
         { var token = Register(First()); _service.Stage("game.first", ForgeSettingValue.Integer(5)); token.Dispose(); Assert.That(State("game.first").Available, Is.False); await _service.ApplyAsync(); Assert.That(_calls, Is.Zero); Assert.That(State("game.first").Pending, Is.Not.Null); }
 
@@ -354,10 +380,12 @@ namespace Geurts.GameForge.Settings.Tests
         { Register(First()); Assert.Throws<ArgumentException>(() => Register(Second())); Assert.That(_service.Snapshot().Count, Is.EqualTo(1)); }
 
         /// <summary>No file on first launch is a default state without a corruption alert.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task A034_FirstLaunchDoesNotCreatePreferenceXml()
         { Register(First()); await _service.InitializeAsync(); Assert.That(_service.Requests, Is.Empty); Assert.That(File.Exists(Path.Combine(_root, "CurrentSettings.xml")), Is.False); }
 
         /// <summary>Known external changes cannot be overwritten; active and durable facets diverge truthfully.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task A099_ExternalDriftBlocksSave()
         { Register(First()); _service.Stage("game.first", ForgeSettingValue.Integer(5)); await _service.ApplyAsync(); string path = Path.Combine(_root, "CurrentSettings.xml"); byte[] external = Encoding.UTF8.GetBytes(File.ReadAllText(path).Replace("<Value>5</Value>", "<Value>9</Value>")); File.WriteAllBytes(path, external); _service.Stage("game.first", ForgeSettingValue.Integer(7)); var result = await _service.ApplyAsync(); Assert.That(_first, Is.EqualTo(7)); Assert.That(result.Saved, Is.False); Assert.That(State("game.first").IsSaved, Is.False); Assert.That(File.ReadAllBytes(path), Is.EqualTo(external)); }
 
@@ -366,14 +394,17 @@ namespace Geurts.GameForge.Settings.Tests
         { using (var second = new SettingsFileStore(_root)) Assert.That(second.ReadOnly, Is.True); }
 
         /// <summary>Repeated writes retain only three validated normal backups.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task A041_BackupRotationRetainsThree()
         { Register(First()); for (int value = 3; value < 10; value++) { _service.Stage("game.first", ForgeSettingValue.Integer(value)); Assert.That((await _service.ApplyAsync()).Saved, Is.True); } Assert.That(Directory.GetFiles(Path.Combine(_root, "Backups")).Length, Is.EqualTo(3)); }
 
         /// <summary>Damaged configuration stays byte-identical and blocks later overwrite.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task A042_CorruptionNeverSilentlyReplacesOriginal()
         { byte[] damaged = Encoding.UTF8.GetBytes("<broken>"); File.WriteAllBytes(Path.Combine(_root, "CurrentSettings.xml"), damaged); Register(First()); await _service.InitializeAsync(); _service.Stage("game.first", ForgeSettingValue.Integer(5)); Assert.That((await _service.ApplyAsync()).Saved, Is.False); Assert.That(File.ReadAllBytes(Path.Combine(_root, "CurrentSettings.xml")), Is.EqualTo(damaged)); Assert.That(_service.TemporaryDefaults, Is.True); }
 
         /// <summary>Preset capture is pending by default and has no runtime effect.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task A045_A048_PartialPresetStagesWithoutEffects()
         { Register(First(), Second()); _service.Stage("game.first", ForgeSettingValue.Integer(5)); var preset = _service.CreatePreset("Evening", "Partial", new[] { "game.first" }); _service.Cancel(); _service.Stage("game.second", ForgeSettingValue.Integer(8)); _service.StagePreset(preset.Id); Assert.That(State("game.first").Pending.AsInteger(), Is.EqualTo(5)); Assert.That(State("game.second").Pending.AsInteger(), Is.EqualTo(8)); Assert.That(_calls, Is.Zero); Assert.Throws<InvalidOperationException>(() => _service.DeletePreset(Guid.Empty, true)); await _service.ApplyAsync(); }
 

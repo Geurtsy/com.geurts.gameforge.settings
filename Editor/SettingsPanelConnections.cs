@@ -144,6 +144,7 @@ namespace Geurts.GameForge.Settings.Editor
             }
             catch (Exception error) { parent.Add(Text("Provider metadata unavailable: " + error.Message)); }
         }
+        /// <summary>Builds an actionable review of the selected settings inputs without committing assets or consumer changes.</summary>
         public void ReviewSetup() { if (_draft == null) return; _review = SettingsAuthoring.Review(_draft); _validation.Invalidate(); DrawReview(); }
         private void DrawReview()
         {
@@ -155,6 +156,7 @@ namespace Geurts.GameForge.Settings.Editor
             details.Add(Text(report)); details.Add(new Button(() => EditorGUIUtility.systemCopyBuffer = report) { text = "Copy details" });
             var commit = new Button(CommitSetup) { text = _draft.ExistingDefinition != null ? "Save Changes and Connect" : "Create and Connect", name = "create_and_connect" }; commit.SetEnabled(_review.CanCommit); _reviewRoot.Add(commit);
         }
+        /// <summary>Revalidates the selected Settings setup review and commits its owned asset and scene connections with Undo.</summary>
         public void CommitSetup()
         {
             var result = SettingsAuthoring.Commit(_draft, _review);

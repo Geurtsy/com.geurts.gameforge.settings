@@ -15,6 +15,7 @@ namespace Geurts.GameForge.Settings.Tests
     public sealed class SettingsStorageHardeningTests
     {
         /// <summary>A separate Windows process holding the writer lock makes this store read-only until that process releases it.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task SeparateProcessWriterLeasePreventsMutation()
         {
             string root = Path.Combine(Path.GetTempPath(), "GeurtsSettingsTests", Guid.NewGuid().ToString("N")); Directory.CreateDirectory(root);
@@ -35,6 +36,7 @@ namespace Geurts.GameForge.Settings.Tests
         }
 
         /// <summary>A failed native watcher continues bounded polling without allocations in the idle check.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task MissingWatcherFallsBackToBoundedAllocationFreePolling()
         {
             string absent = Path.Combine(Path.GetTempPath(), "GeurtsSettingsAbsent", Guid.NewGuid().ToString("N"));
@@ -69,6 +71,7 @@ namespace Geurts.GameForge.Settings.Tests
             finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
         }
         /// <summary>Deletion removes only the selected library entry while retaining its exact bytes for recovery.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task DeletedPresetBytesRemainRecoverable()
         {
             string root = Path.Combine(Path.GetTempPath(), "GeurtsSettingsTests", Guid.NewGuid().ToString("N"));
@@ -86,6 +89,7 @@ namespace Geurts.GameForge.Settings.Tests
             finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
         }
         /// <summary>Repairing a damaged preset preserves its exact bytes and never changes current settings.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task PresetRecoveryIsScopedAndGuarded()
         {
             string root = Path.Combine(Path.GetTempPath(), "GeurtsSettingsTests", Guid.NewGuid().ToString("N"));
@@ -107,6 +111,7 @@ namespace Geurts.GameForge.Settings.Tests
             finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
         }
         /// <summary>Reserved device aliases cannot cross the scoped Windows file boundary.</summary>
+        /// <param name="relative">Caller-supplied string input selecting the relative for this operation.</param>
         [TestCase("CON")] [TestCase("Presets/aux.xml")] [TestCase("Backups/COM1.txt")]
         public void WindowsReservedNamesAreRejected(string relative)
         {
@@ -115,6 +120,7 @@ namespace Geurts.GameForge.Settings.Tests
             finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
         }
         /// <summary>A library beyond a thousand files remains paged and still permits creation.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task LargeLibraryIsPagedWithoutACountLimit()
         {
             string root = Path.Combine(Path.GetTempPath(), "GeurtsSettingsTests", Guid.NewGuid().ToString("N"));

@@ -32,10 +32,12 @@ namespace Geurts.GameForge.Settings.Editor
             Definition.hideFlags = HideFlags.HideAndDontSave;
             if (existing == null) Definition.Configure("game.settings.custom_setting", "game.settings", "Custom Setting", "Choose what this setting controls.", ForgeSettingValue.Float(1), SettingsTargetConnection.AdapterKey, 0, 30);
         }
+        /// <summary>Releases this owner&apos;s subscriptions, views and disposable resources; repeated cleanup retains unrelated state.</summary>
         public void Dispose() { if (Definition != null) UnityEngine.Object.DestroyImmediate(Definition); Definition = null; }
         internal void Accept(SettingDefinition definition, SettingsCatalogue catalogue)
         { ExistingDefinition = definition; Catalogue = catalogue; }
     }
+    /// <summary>Proposed Settings assets and connections with shared issues and a fingerprint for fresh commit validation.</summary>
     public sealed class SettingsSetupReview
     {
         public string Fingerprint { get; internal set; }

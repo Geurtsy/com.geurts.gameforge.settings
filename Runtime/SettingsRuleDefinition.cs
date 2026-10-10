@@ -28,6 +28,7 @@ namespace Geurts.GameForge.Settings
         private Condition[] _conditions = Array.Empty<Condition>();
         [SerializeField, Tooltip("Any condition, including the first setting's When value, activates the rule. Otherwise all must match."), ForgeSection("Conditions"), BoxGroup("Conditions/Values", false)]
         private bool _anyCondition;
+        /// <summary>One declarative condition controlling when the containing settings rule applies.</summary>
         [Serializable]
         public sealed class Condition
         {

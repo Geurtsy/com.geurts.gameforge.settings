@@ -14,10 +14,14 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
+/// <summary>Supplies the isolated settings ux build validation workflow; it is not imported as ordinary package functionality.</summary>
 public static class SettingsUxBuild
 {
+    /// <summary>Builds the owned Windows IL2CPP validation player with the declared medium stripping configuration.</summary>
     public static void Medium() => Build(ScriptingImplementation.IL2CPP, ManagedStrippingLevel.Medium);
+    /// <summary>Builds the owned Windows IL2CPP validation player with the declared high stripping configuration.</summary>
     public static void High() => Build(ScriptingImplementation.IL2CPP, ManagedStrippingLevel.High);
+    /// <summary>Builds the owned Windows Mono validation player with the declared fixture configuration.</summary>
     public static void Mono() => Build(ScriptingImplementation.Mono2x, ManagedStrippingLevel.Disabled);
     private static void Build(ScriptingImplementation backend, ManagedStrippingLevel stripping)
     {

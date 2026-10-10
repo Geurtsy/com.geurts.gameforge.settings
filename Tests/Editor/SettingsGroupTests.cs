@@ -13,6 +13,8 @@ namespace Geurts.GameForge.Settings.Tests
     public sealed class SettingsGroupTests
     {
         /// <summary>One grouped request applies every member together and failed readback restores every member.</summary>
+        /// <param name="mismatch">Caller-supplied bool input selecting the mismatch for this operation.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [TestCase(false)] [TestCase(true)] public async Task GroupHasOneOperationAndWholeSnapshotRestoration(bool mismatch)
         {
             var group = new Group { Mismatch = mismatch };
@@ -29,6 +31,7 @@ namespace Geurts.GameForge.Settings.Tests
         private static ForgeSettingRegistration Register(string id, Group group)
             => new ForgeSettingRegistration(new ForgeSettingDescriptor(id, "game.group", id, "Coherent test value", ForgeSettingValue.Integer(1), group: "game.transaction"), new Member(group));
         /// <summary>A noncooperative late group is quarantined and restored once before another proposal can apply.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task LateGroupRestoresEveryMemberBeforeUnblocking()
         {
             var group = new Group { Completion = new TaskCompletionSource<bool>() };
@@ -45,6 +48,7 @@ namespace Geurts.GameForge.Settings.Tests
         }
 
         /// <summary>Withdrawal while a group runs cannot accept its late result or call a stopped owner to restore it.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task LostGroupCannotCommitOrInvokeStoppedOwner()
         {
             var group = new Group { Completion = new TaskCompletionSource<bool>() };

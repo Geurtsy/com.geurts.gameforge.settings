@@ -18,14 +18,23 @@ namespace Geurts.GameForge.Settings.Editor
     /// <summary>Preserves only the field metadata selected by authored connections, including nested structs and enum identities.</summary>
     public sealed class SettingsBindingLinker : IUnityLinkerProcessor, IPreprocessBuildWithReport, IProcessSceneWithReport
     {
-        private static readonly HashSet<FieldInfo> BuildFields = new HashSet<FieldInfo>();
+        private static readonly HashSet<FieldInfo> _buildFields = new HashSet<FieldInfo>();
         public int callbackOrder => 0;
-        public void OnPreprocessBuild(BuildReport report) { BuildFields.Clear(); }
+        /// <summary>Collects the configured Settings field bindings before build processing without editing authored consumer fields.</summary>
+        /// <param name="report">Caller-supplied BuildReport input selecting the report for this operation.</param>
+        public void OnPreprocessBuild(BuildReport report) { _buildFields.Clear(); }
+        /// <summary>Collects selected scene binding metadata for this build without changing the authored scene.</summary>
+        /// <param name="scene">Caller-supplied Scene input selecting the scene for this operation.</param>
+        /// <param name="report">Caller-supplied BuildReport input selecting the report for this operation.</param>
         public void OnProcessScene(Scene scene, BuildReport report)
-        { if (report != null) foreach (var root in scene.GetRootGameObjects()) Collect(root, BuildFields); }
+        { if (report != null) foreach (var root in scene.GetRootGameObjects()) Collect(root, _buildFields); }
+        /// <summary>Writes the build-owned preservation declarations for the collected field-binding types and returns that generated path.</summary>
+        /// <param name="report">Caller-supplied BuildReport input selecting the report for this operation.</param>
+        /// <param name="data">Caller-supplied UnityLinkerBuildPipelineData input selecting the data for this operation.</param>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public string GenerateAdditionalLinkXmlFile(BuildReport report, UnityLinkerBuildPipelineData data)
         {
-            var fields = new HashSet<FieldInfo>(BuildFields);
+            var fields = new HashSet<FieldInfo>(_buildFields);
             foreach (var scene in EditorBuildSettings.scenes.Where(scene => scene.enabled))
             {
                 var preview = EditorSceneManager.OpenPreviewScene(scene.path);
@@ -55,6 +64,9 @@ namespace Geurts.GameForge.Settings.Editor
             foreach (var field in path.Fields) fields.Add(field);
             if (path.ValueType.IsEnum) foreach (var field in path.ValueType.GetFields(BindingFlags.Public | BindingFlags.Static)) fields.Add(field);
         }
+        /// <summary>Constructs deterministic stripping-preservation XML for the explicitly supplied field bindings.</summary>
+        /// <param name="fields">Caller-supplied IEnumerable&lt;FieldInfo&gt; input selecting the fields for this operation.</param>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static string BuildXml(IEnumerable<FieldInfo> fields) => new XElement("linker", fields.Distinct().GroupBy(field => field.DeclaringType.Assembly.GetName().Name)
             .Select(assembly => new XElement("assembly", new XAttribute("fullname", assembly.Key), assembly.GroupBy(field => field.DeclaringType)
             .Select(type => new XElement("type", new XAttribute("fullname", type.Key.FullName.Replace('+', '/')), new XAttribute("preserve", "nothing"),

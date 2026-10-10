@@ -20,6 +20,10 @@ namespace Geurts.GameForge.Settings
         private SettingsFieldPath(Type root, string path, FieldInfo[] fields) { RootType = root; Path = path; _fields = fields; }
 
         /// <summary>Resolves metadata only. Intermediate Unity objects and polymorphic/collection paths are excluded.</summary>
+        /// <param name="root">Explicit ownership root used to contain this operation&apos;s filesystem access.</param>
+        /// <param name="path">Explicit destination or lookup path interpreted by this owner&apos;s documented asset or filesystem contract.</param>
+        /// <param name="reference">Caller-supplied bool input selecting the reference for this operation.</param>
+        /// <returns>The SettingsFieldPath result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static SettingsFieldPath Resolve(Type root, string path, bool reference = false)
         {
             if (root == null || string.IsNullOrWhiteSpace(path)) throw new ArgumentException("Choose a target and serialized field.");
@@ -48,6 +52,9 @@ namespace Geurts.GameForge.Settings
             }
             return null;
         }
+        /// <summary>Inspects the selected settings member path and reports unsupported binding metadata without changing its target.</summary>
+        /// <param name="field">Caller-supplied FieldInfo input selecting the field for this operation.</param>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static string FieldIssue(FieldInfo field)
         {
             if (field == null) return "The field is missing. Properties require an owner-supplied adapter.";
@@ -56,8 +63,14 @@ namespace Geurts.GameForge.Settings
             if (field.IsDefined(typeof(SerializeReference), false)) return "Managed-reference and polymorphic fields require an owner-supplied adapter.";
             return null;
         }
+        /// <summary>Checks whether the selected field type is a supported traversal container for settings bindings.</summary>
+        /// <param name="type">Caller-supplied Type input selecting the type for this operation.</param>
+        /// <returns>True when the supplied value meets the shared predicate; otherwise false.</returns>
         public static bool IsContainer(Type type) => type != typeof(string) && !type.IsPrimitive && !type.IsEnum && !type.IsAbstract &&
             !typeof(UnityEngine.Object).IsAssignableFrom(type) && !typeof(IEnumerable).IsAssignableFrom(type) && !type.IsGenericType && type.IsSerializable;
+        /// <summary>Checks whether the proposed setting value is compatible with the selected member type before assignment.</summary>
+        /// <param name="type">Caller-supplied Type input selecting the type for this operation.</param>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static string ValueIssue(Type type)
         {
             if (type == typeof(bool) || type == typeof(int) || type == typeof(float) || type == typeof(string)) return null;
@@ -67,6 +80,8 @@ namespace Geurts.GameForge.Settings
         }
 
         /// <summary>Reads an explicitly selected field; callers must request adoption separately from discovery.</summary>
+        /// <param name="target">Caller-supplied object input selecting the target for this operation.</param>
+        /// <returns>The object result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public object ReadObject(object target)
         {
             CheckRoot(target); object value = target;
@@ -81,6 +96,8 @@ namespace Geurts.GameForge.Settings
         { if (value != null && value.GetType() != declared) throw new InvalidOperationException("A nested field contains a polymorphic value. Use an owner-supplied adapter."); }
 
         /// <summary>Writes through the cached field chain, copying nested structs back into their owners.</summary>
+        /// <param name="target">Caller-supplied object input selecting the target for this operation.</param>
+        /// <param name="value">The object value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
         public void WriteObject(object target, object value)
         {
             CheckRoot(target);
@@ -93,6 +110,9 @@ namespace Geurts.GameForge.Settings
         public FORGE_SETTING_TYPE SettingType => ValueType == typeof(bool) ? FORGE_SETTING_TYPE.BOOLEAN : ValueType == typeof(int) ? FORGE_SETTING_TYPE.INTEGER :
             ValueType == typeof(float) ? FORGE_SETTING_TYPE.FLOAT : ValueType == typeof(string) ? FORGE_SETTING_TYPE.STRING : FORGE_SETTING_TYPE.CHOICE;
         public string[] Choices => ValueType.IsEnum ? Enum.GetNames(ValueType) : Array.Empty<string>();
+        /// <summary>Reads the requested owned value through this implementation&apos;s path and type checks without changing it.</summary>
+        /// <param name="target">Caller-supplied object input selecting the target for this operation.</param>
+        /// <returns>The ForgeSettingValue result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgeSettingValue Read(object target)
         {
             object value = ReadObject(target);
@@ -104,6 +124,9 @@ namespace Geurts.GameForge.Settings
             if (name == null) throw new InvalidOperationException("The enum field contains an undeclared value.");
             return ForgeSettingValue.String(name, true);
         }
+        /// <summary>Converts a validated setting value to the selected member type before the explicit write boundary.</summary>
+        /// <param name="value">The ForgeSettingValue value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <returns>The object result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public object ConvertValue(ForgeSettingValue value)
         {
             if (value == null || value.Type != SettingType) throw new ArgumentException("The setting type does not match the target field.");
@@ -122,6 +145,9 @@ namespace Geurts.GameForge.Settings
                 default: throw new ArgumentException("Unsupported field value.");
             }
         }
+        /// <summary>Writes the explicitly selected owned value through this implementation&apos;s validation and storage boundary.</summary>
+        /// <param name="target">Caller-supplied object input selecting the target for this operation.</param>
+        /// <param name="value">The ForgeSettingValue value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
         public void Write(object target, ForgeSettingValue value) => WriteObject(target, ConvertValue(value));
     }
 }

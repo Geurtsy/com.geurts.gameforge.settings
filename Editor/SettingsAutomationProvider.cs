@@ -14,6 +14,8 @@ namespace Geurts.GameForge.Settings.Editor
     {
         public override string OwnerPackageId => SettingsBrick.PackageId;
         /// <summary>Reads metadata only; no provider factory, target getter, preview or player storage is opened.</summary>
+        /// <param name="targets">Caller-supplied IEnumerable&lt;Object&gt; input selecting the targets for this operation.</param>
+        /// <returns>The IEnumerable&lt;ForgeAuthoringObjectResult&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public override IEnumerable<ForgeAuthoringObjectResult> Inspect(IEnumerable<Object> targets)
         {
             var values = ForgeAutomationUtility.Targets<SettingDefinition>(targets).Cast<Object>().Concat(ForgeAutomationUtility.Targets<SettingsRuleDefinition>(targets))

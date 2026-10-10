@@ -6,8 +6,10 @@ using Geurts.GameForge.God.Editor;
 using UnityEditor;
 using PackageInfo = UnityEditor.PackageManager.PackageInfo;
 using UnityEngine;
+/// <summary>Supplies the isolated settings optional matrix validation workflow; it is not imported as ordinary package functionality.</summary>
 public static class SettingsOptionalMatrix
 {
+    /// <summary>Checks the explicitly selected optional-package matrix in a disposable validation project and records real availability.</summary>
     public static void Check()
     {
         string root = Path.GetDirectoryName(Application.dataPath); string name = File.ReadAllText(Path.Combine(root, ".settings-optional-fixture"));

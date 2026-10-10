@@ -17,9 +17,14 @@ namespace Geurts.GameForge.Settings.Editor
     {
         /// <summary>Test seam for rollback assertions; absent in ordinary execution.</summary>
         internal static Action<string> CommitCheckpoint;
+        /// <summary>Builds an actionable review of the selected settings inputs without committing assets or consumer changes.</summary>
+        /// <param name="draft">Caller-supplied SettingsSetupDraft input selecting the draft for this operation.</param>
+        /// <returns>The SettingsSetupReview result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static SettingsSetupReview Review(SettingsSetupDraft draft)
             => Review(draft, true);
         /// <summary>Shared metadata admission for automatic feedback. Provider factories and operation fingerprints require explicit Review.</summary>
+        /// <param name="draft">Caller-supplied SettingsSetupDraft input selecting the draft for this operation.</param>
+        /// <returns>The SettingsSetupReview result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static SettingsSetupReview ReviewMetadata(SettingsSetupDraft draft)
             => Review(draft, false);
         private static SettingsSetupReview Review(SettingsSetupDraft draft, bool inspectProviders)
@@ -162,9 +167,11 @@ namespace Geurts.GameForge.Settings.Editor
         {
             if (string.IsNullOrWhiteSpace(path) || !path.StartsWith("Assets/_Project/", StringComparison.Ordinal) || !path.EndsWith(".asset", StringComparison.OrdinalIgnoreCase) || path.Contains("..") || path.Contains('\\'))
                 review.Issues.Add(new ForgeAuthoringIssue("asset_path_invalid", "Choose a first-party .asset path under Assets/_Project using forward slashes.", "Edit the destination path."));
-            else if (AssetDatabase.LoadMainAssetAtPath(path) != null || File.Exists(path)) review.Issues.Add(new ForgeAuthoringIssue("asset_path_occupied", "The destination is already occupied: " + path, "Select the existing asset or choose another path."));
-            if (!string.IsNullOrWhiteSpace(path) && Path.GetFullPath(path + ".meta").Length >= 260)
-                review.Issues.Add(new ForgeAuthoringIssue("asset_path_length", "The full asset or metadata path reaches the Windows 260-character limit.", "Choose a shorter destination."));
+            else
+            {
+                string reason = ForgeAssetDestination.InspectNew(path, true);
+                if (reason != null) review.Issues.Add(new ForgeAuthoringIssue("asset_destination_blocked", reason, "Choose a safe unused first-party destination and refresh the review."));
+            }
             if (catalogue && (path == null || !path.Contains("/Resources/", StringComparison.Ordinal))) review.Issues.Add(new ForgeAuthoringIssue("catalogue_not_included", "A new runtime catalogue must be in a Resources folder.", "Choose the Settings Resources destination."));
         }
         private static SettingDefinition Existing(SettingsSetupDraft draft) => draft.ExistingDefinition != null ? draft.ExistingDefinition :
@@ -201,6 +208,9 @@ namespace Geurts.GameForge.Settings.Editor
             return SettingsFileStore.Hash(Encoding.UTF8.GetBytes(text.ToString()));
         }
         /// <summary>Commits one freshly revalidated review as one Undo group. Rollback touches only this operation's recorded objects and new assets.</summary>
+        /// <param name="draft">Caller-supplied SettingsSetupDraft input selecting the draft for this operation.</param>
+        /// <param name="reviewed">Previously inspected changes and fingerprint, checked again before any commit.</param>
+        /// <returns>The ForgeAuthoringResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static ForgeAuthoringResult Commit(SettingsSetupDraft draft, SettingsSetupReview reviewed)
         {
             var result = new ForgeAuthoringResult(); var fresh = Review(draft); result.Issues.AddRange(fresh.Issues);
@@ -298,12 +308,24 @@ namespace Geurts.GameForge.Settings.Editor
         }
         private static void CreateAsset(ScriptableObject asset, string path, List<(string path, string guid)> assets, List<string> folders)
         {
+            string blocked = ForgeAssetDestination.InspectNew(path, true); if (blocked != null) throw new IOException(blocked);
             EnsureFolder(Path.GetDirectoryName(path).Replace('\\', '/'), folders);
-            if (File.Exists(path) || AssetDatabase.LoadMainAssetAtPath(path) != null) throw new IOException("The reviewed asset path is now occupied.");
-            AssetDatabase.CreateAsset(asset, path); assets.Add((path, AssetDatabase.AssetPathToGUID(path))); Undo.RegisterCreatedObjectUndo(asset, "Create setting asset");
+            blocked = ForgeAssetDestination.InspectNew(path, false); if (blocked != null) throw new IOException(blocked);
+            AssetDatabase.CreateAsset(asset, path);
+            string guid = AssetDatabase.AssetPathToGUID(path);
+            if (string.IsNullOrEmpty(guid) || AssetDatabase.GUIDToAssetPath(guid) != path || AssetDatabase.LoadMainAssetAtPath(path) != asset) throw new IOException("Unity did not create the expected asset identity at " + path + ". Inspect the destination before retrying.");
+            assets.Add((path, guid)); Undo.RegisterCreatedObjectUndo(asset, "Create setting asset");
         }
         private static void EnsureFolder(string path, List<string> created)
-        { if (AssetDatabase.IsValidFolder(path)) return; string parent = Path.GetDirectoryName(path).Replace('\\', '/'); EnsureFolder(parent, created); AssetDatabase.CreateFolder(parent, Path.GetFileName(path)); created.Add(path); }
+        {
+            string blocked = ForgeAssetDestination.InspectFolder(path); if (blocked != null) throw new IOException(blocked);
+            if (AssetDatabase.IsValidFolder(path)) return;
+            string parent = Path.GetDirectoryName(path).Replace('\\', '/'); EnsureFolder(parent, created);
+            blocked = ForgeAssetDestination.InspectFolder(path); if (blocked != null) throw new IOException(blocked);
+            string guid = AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
+            if (string.IsNullOrEmpty(guid) || AssetDatabase.GUIDToAssetPath(guid) != path || !AssetDatabase.IsValidFolder(path)) throw new IOException("Unity did not create the expected folder identity at " + path + ". Existing paths were preserved.");
+            created.Add(path);
+        }
         private static void Record(Component component)
         { EditorUtility.SetDirty(component); if (PrefabUtility.IsPartOfPrefabInstance(component)) PrefabUtility.RecordPrefabInstancePropertyModifications(component); if (component.gameObject.scene.IsValid()) EditorSceneManager.MarkSceneDirty(component.gameObject.scene); }
     }

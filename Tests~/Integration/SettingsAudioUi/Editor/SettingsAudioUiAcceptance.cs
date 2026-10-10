@@ -30,6 +30,7 @@ namespace Geurts.ReleaseIntegration
         private SettingsService _settings;
         private FMOD.Studio.VCA[] _mixers;
 
+        /// <summary>Creates isolated fixture inputs and captures state needed for restoration after this test.</summary>
         [SetUp]
         public void SetUp()
         {
@@ -46,6 +47,7 @@ namespace Geurts.ReleaseIntegration
             foreach (string bank in Directory.GetFiles(banks, "*.bank")) Check(_system.loadBankFile(bank, FMOD.Studio.LOAD_BANK_FLAGS.NORMAL, out _));
         }
 
+        /// <summary>Restores retained fixture state and removes only resources created by this test.</summary>
         [TearDown]
         public void TearDown()
         {
@@ -64,6 +66,8 @@ namespace Geurts.ReleaseIntegration
             }
         }
 
+        /// <summary>Asserts real Ui Views Stage Cancel Apply And Reload Native Volume With One Writer using isolated fixture state.</summary>
+        /// <param name="settingsFirst">Caller-supplied bool input selecting the settings first for this operation.</param>
         [TestCase(true), TestCase(false)]
         public void RealUiViewsStageCancelApplyAndReloadNativeVolumeWithOneWriter(bool settingsFirst)
         {
@@ -120,6 +124,8 @@ namespace Geurts.ReleaseIntegration
             Assert.That(Fingerprints(audioFolder), Is.EqualTo(audioFilesBefore));
         }
 
+        /// <summary>Asserts backend Prepared After Settings Initialization Activates Accepted Values And Retains Draft using isolated fixture state.</summary>
+        /// <param name="settingsFirst">Caller-supplied bool input selecting the settings first for this operation.</param>
         [TestCase(true), TestCase(false)]
         public void BackendPreparedAfterSettingsInitializationActivatesAcceptedValuesAndRetainsDraft(bool settingsFirst)
         {
@@ -141,6 +147,7 @@ namespace Geurts.ReleaseIntegration
             Assert.That(state.Available, Is.False); Assert.That(state.Pending, Is.EqualTo(ForgeSettingValue.Float(.4)));
         }
 
+        /// <summary>Asserts installed Peers Resolve From Immutable Git Sources using isolated fixture state.</summary>
         [Test]
         public void InstalledPeersResolveFromImmutableGitSources()
         {
@@ -196,5 +203,6 @@ namespace Geurts.ReleaseIntegration
             public string[] Dependencies => Array.Empty<string>(); public void Start(BrickContext context) { } public void Stop() { }
         }
     }
+    /// <summary>Exercises Release Acceptance Window behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class ReleaseAcceptanceWindow : EditorWindow { }
 }

@@ -56,6 +56,7 @@ namespace Geurts.GameForge.Settings.Tests
             finally { Object.DestroyImmediate(instance); AssetDatabase.DeleteAsset(folder); if (settingsCreated) AssetDatabase.DeleteAsset("Assets/_Project/Settings"); if (projectCreated) AssetDatabase.DeleteAsset("Assets/_Project"); }
         }
         /// <summary>Authored ALL and ANY conditions evaluate the full typed proposal and identify every participating definition.</summary>
+        /// <param name="any">Caller-supplied bool input selecting the any for this operation.</param>
         [TestCase(false)] [TestCase(true)] public void ConditionalRulesRetainAllParticipants(bool any)
         {
             var left = ScriptableObject.CreateInstance<SettingDefinition>(); var right = ScriptableObject.CreateInstance<SettingDefinition>(); var extra = ScriptableObject.CreateInstance<SettingDefinition>(); var rule = ScriptableObject.CreateInstance<SettingsRuleDefinition>();
@@ -81,6 +82,7 @@ namespace Geurts.GameForge.Settings.Tests
             finally { Object.DestroyImmediate(rule); Object.DestroyImmediate(left); Object.DestroyImmediate(right); Object.DestroyImmediate(extra); }
         }
         /// <summary>Definition discovery remains visible without a provider; activation reaches only the assigned receiver.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task AuthoredReceiverActivatesOnlyAcceptedValuesAndReconnects()
         {
             var target = new GameObject("Isolated settings receiver"); var definition = ScriptableObject.CreateInstance<SettingDefinition>();

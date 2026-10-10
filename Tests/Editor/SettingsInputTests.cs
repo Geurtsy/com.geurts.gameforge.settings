@@ -30,6 +30,7 @@ namespace Geurts.GameForge.Settings.Tests
         /// <summary>Stops the coordinator before its input owner and destroys only the transient authored fixture.</summary>
         [TearDown] public void TearDown() { _service.Dispose(); _provider.Dispose(); Object.DestroyImmediate(_source); }
         /// <summary>Staging is inert; Apply updates only the adopted runtime clone and preserves authored JSON exactly.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task StageThenApplyChangesRuntimeCloneOnly()
         {
             string authored = _source.ToJson(); Assert.That(_provider.RuntimeActions.name, Is.EqualTo(_source.name)); var registration = _provider.Settings[0]; var action = _provider.RuntimeActions.FindAction("Jump", true);
@@ -39,6 +40,7 @@ namespace Geurts.GameForge.Settings.Tests
             Assert.That(_service.Snapshot().Single(state => state.Definition.Id == registration.Definition.Id).Effective, Is.EqualTo(value));
         }
         /// <summary>Another owner's suspension survives Apply, and only its later release restores the map.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task ApplyDoesNotReleaseAnotherInputOwner()
         {
             var map = _provider.RuntimeActions.FindActionMap("Gameplay"); map.Enable();
@@ -50,6 +52,7 @@ namespace Geurts.GameForge.Settings.Tests
             Assert.That(map.enabled, Is.True);
         }
         /// <summary>Duplicate controls in the same gameplay context block the complete candidate before effects.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task DuplicateBindingBlocksApply()
         {
             var action = _provider.RuntimeActions.FindAction("Jump");
@@ -57,6 +60,7 @@ namespace Geurts.GameForge.Settings.Tests
             var result = await _service.ApplyAsync(); Assert.That(result.Conflicts.Count, Is.EqualTo(1)); Assert.That(action.bindings[0].effectivePath, Is.EqualTo("<Keyboard>/space"));
         }
         /// <summary>Cancellation releases capture without any staged override or authored mutation.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task CancelCaptureHasNoEffect()
         {
             string authored = _source.ToJson(); using (var cancellation = new CancellationTokenSource())
@@ -118,6 +122,7 @@ namespace Geurts.GameForge.Settings.Tests
         }
 
         /// <summary>Safe start activates authored controls while keeping the player's saved override and source bytes intact.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task SafeStartPreservesSavedBindingWithoutActivatingIt()
         {
             string root = Path.Combine(Path.GetTempPath(), "GeurtsSettingsInputTests", Guid.NewGuid().ToString("N"));

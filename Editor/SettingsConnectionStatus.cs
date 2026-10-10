@@ -15,11 +15,16 @@ namespace Geurts.GameForge.Settings.Editor
         public string State { get; }
         public string Message { get; }
         public SettingsConnectionCheck(string area, string state, string message) { Area = area; State = state; Message = message; }
+        /// <summary>Returns the current result&apos;s readable detail without performing another operation.</summary>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public override string ToString() => Area + ": " + State + " — " + Message;
     }
     /// <summary>Read-only checks shared by the panel and automation, with separate authored and running evidence.</summary>
     public static class SettingsConnectionStatus
     {
+        /// <summary>Inspects the supplied configuration through the owner&apos;s shared rules without committing authoring changes.</summary>
+        /// <param name="draft">Caller-supplied SettingsSetupDraft input selecting the draft for this operation.</param>
+        /// <returns>The IReadOnlyList&lt;SettingsConnectionCheck&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static IReadOnlyList<SettingsConnectionCheck> Inspect(SettingsSetupDraft draft)
         {
             var checks = new List<SettingsConnectionCheck>();

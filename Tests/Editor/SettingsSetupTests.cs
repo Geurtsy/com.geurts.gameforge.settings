@@ -14,7 +14,9 @@ using UnityEngine.UIElements;
 
 namespace Geurts.GameForge.Settings.Tests
 {
+    /// <summary>Exercises Settings Setup Test Target behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class SettingsSetupTestTarget : MonoBehaviour { public float Speed = 3; }
+    /// <summary>Exercises Settings Setup behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class SettingsSetupTests
     {
         private string _folder;
@@ -22,6 +24,7 @@ namespace Geurts.GameForge.Settings.Tests
         private GameObject _scope;
         private SettingsSetupTestTarget _target;
         private SettingsSetupDraft _draft;
+        /// <summary>Creates isolated fixture inputs and captures state needed for restoration after this test.</summary>
         [SetUp] public void Setup()
         {
             _folder = "Assets/_Project/Testing/Fixtures/settings_setup_" + Guid.NewGuid().ToString("N");
@@ -30,6 +33,7 @@ namespace Geurts.GameForge.Settings.Tests
             _draft = new SettingsSetupDraft { DefinitionPath = _folder + "/speed.asset", CataloguePath = _folder + "/Resources/catalogue.asset", Scope = _scope, Target = _target, MemberPath = "Speed" };
             _draft.Definition.Configure("game.tests.speed", "game.tests", "Speed", "Test speed", ForgeSettingValue.Float(5), SettingsTargetConnection.AdapterKey, 0, 30);
         }
+        /// <summary>Restores the fixture's prior state and disposes only resources created by this test.</summary>
         [TearDown] public void Teardown()
         {
             typeof(SettingsAuthoring).GetField("CommitCheckpoint", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, null);
@@ -43,11 +47,13 @@ namespace Geurts.GameForge.Settings.Tests
             void Folder(string path) { if (AssetDatabase.IsValidFolder(path)) return; string parent = System.IO.Path.GetDirectoryName(path).Replace('\\', '/'); Folder(parent); AssetDatabase.CreateFolder(parent, System.IO.Path.GetFileName(path)); }
             Folder(_folder); var source = ScriptableObject.CreateInstance<SettingsSetupTestConfiguration>(); AssetDatabase.CreateAsset(source, _folder + "/source_" + Guid.NewGuid().ToString("N") + ".asset"); return source;
         }
+        /// <summary>Asserts draft Discovery Review And Cancellation Are Inert using isolated fixture state.</summary>
         [Test] public void DraftDiscoveryReviewAndCancellationAreInert()
         {
             var members = SettingsMemberDiscovery.Discover(typeof(SettingsSetupTestTarget)); Assert.That(members.Any(member => member.Path == "Speed" && member.Supported), Is.True);
             Review(); Assert.That(AssetDatabase.IsValidFolder(_folder), Is.False); Assert.That(_scope.GetComponentsInChildren<SettingsTargetConnection>().Length, Is.Zero); Assert.That(_target.Speed, Is.EqualTo(3));
         }
+        /// <summary>Asserts stale Review Is Rejected Before Any Mutation using isolated fixture state.</summary>
         [Test] public void StaleReviewIsRejectedBeforeAnyMutation()
         {
             var review = Review(); _draft.MemberPath = "removed";
@@ -55,6 +61,7 @@ namespace Geurts.GameForge.Settings.Tests
             _draft.MemberPath = "Speed"; review = Review(); _target.Speed = 4;
             result = SettingsAuthoring.Commit(_draft, review); Assert.That(result.Issues.Any(issue => issue.Code == "review_stale"), Is.True);
         }
+        /// <summary>Asserts commit Repeats Without Duplicate And One Undo Removes Setup using isolated fixture state.</summary>
         [Test] public void CommitRepeatsWithoutDuplicateAndOneUndoRemovesSetup()
         {
             var result = SettingsAuthoring.Commit(_draft, Review()); Assert.That(result.Succeeded, Is.True, string.Join("\n", result.Issues));
@@ -62,12 +69,15 @@ namespace Geurts.GameForge.Settings.Tests
             var repeat = SettingsAuthoring.Commit(_draft, Review()); Assert.That(repeat.Succeeded, Is.True, string.Join("\n", repeat.Issues)); Assert.That(repeat.Created, Is.Empty); Assert.That(repeat.Changed, Is.Empty);
             Undo.PerformUndo(); Assert.That(_scope.GetComponentsInChildren<SettingsTargetConnection>().Length, Is.Zero); Assert.That(_scope.GetComponent<SettingsProviderHost>(), Is.Null); Assert.That(_target.Speed, Is.EqualTo(3));
         }
+        /// <summary>Asserts mid Commit Failure Cleans Only Its New Assets And Components using isolated fixture state.</summary>
         [Test] public void MidCommitFailureCleansOnlyItsNewAssetsAndComponents()
         {
             typeof(SettingsAuthoring).GetField("CommitCheckpoint", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, (Action<string>)(stage => { if (stage == "connection") throw new InvalidOperationException("Injected authoring failure"); }));
             var result = SettingsAuthoring.Commit(_draft, Review()); Assert.That(result.Succeeded, Is.False);
             Assert.That(AssetDatabase.LoadAssetAtPath<SettingDefinition>(_draft.DefinitionPath), Is.Null); Assert.That(_scope.GetComponentsInChildren<SettingsTargetConnection>().Length, Is.Zero); Assert.That(_target.Speed, Is.EqualTo(3)); Assert.That(_scope, Is.Not.Null);
         }
+        /// <summary>Asserts preview Shares Real Transactions Without File Or Capture Capabilities using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task PreviewSharesRealTransactionsWithoutFileOrCaptureCapabilities()
         {
             var descriptor = _draft.Definition.Describe();
@@ -80,6 +90,7 @@ namespace Geurts.GameForge.Settings.Tests
                 Assert.That(_target.Speed, Is.EqualTo(3)); Assert.That(AssetDatabase.IsValidFolder(_folder), Is.False);
             }
         }
+        /// <summary>Asserts scriptable Object Setup Wires Real Consumer And Undo Restores Its Null Reference using isolated fixture state.</summary>
         [Test] public void ScriptableObjectSetupWiresRealConsumerAndUndoRestoresItsNullReference()
         {
             var source = SavedSource();
@@ -95,6 +106,7 @@ namespace Geurts.GameForge.Settings.Tests
             }
             finally { AssetDatabase.DeleteAsset(AssetDatabase.GetAssetPath(source)); }
         }
+        /// <summary>Asserts shared Source Rejects Different Consumer List And Review Can Replace It Explicitly using isolated fixture state.</summary>
         [Test] public void SharedSourceRejectsDifferentConsumerListAndReviewCanReplaceItExplicitly()
         {
             var source = SavedSource();
@@ -110,6 +122,7 @@ namespace Geurts.GameForge.Settings.Tests
             }
             finally { AssetDatabase.DeleteAsset(AssetDatabase.GetAssetPath(source)); }
         }
+        /// <summary>Asserts changed Consumer Reference Invalidates Review And Failure Restores Prior Reference using isolated fixture state.</summary>
         [Test] public void ChangedConsumerReferenceInvalidatesReviewAndFailureRestoresPriorReference()
         {
             var source = SavedSource(); var prior = SavedSource();
@@ -125,6 +138,7 @@ namespace Geurts.GameForge.Settings.Tests
             }
             finally { AssetDatabase.DeleteAsset(AssetDatabase.GetAssetPath(source)); AssetDatabase.DeleteAsset(AssetDatabase.GetAssetPath(prior)); }
         }
+        /// <summary>Asserts connection Report Never Claims Edit Mode Runtime Activation using isolated fixture state.</summary>
         [Test] public void ConnectionReportNeverClaimsEditModeRuntimeActivation()
         {
             Assert.That(SettingsConnectionStatus.Inspect(_draft).Single(item => item.Area == "Runtime target").State, Is.EqualTo("Not checked"));
@@ -132,6 +146,7 @@ namespace Geurts.GameForge.Settings.Tests
             Assert.That(SettingsAuthoring.Commit(_draft, Review()).Succeeded, Is.True);
             Assert.That(SettingsConnectionStatus.Inspect(_draft).Single(item => item.Area == "Provider registration").State, Is.EqualTo("Verified"));
         }
+        /// <summary>Asserts failure After Saving Existing Definition Restores Its Exact Authored Bytes using isolated fixture state.</summary>
         [Test] public void FailureAfterSavingExistingDefinitionRestoresItsExactAuthoredBytes()
         {
             Assert.That(SettingsAuthoring.Commit(_draft, Review()).Succeeded, Is.True);
@@ -141,6 +156,7 @@ namespace Geurts.GameForge.Settings.Tests
             var result = SettingsAuthoring.Commit(_draft, Review()); Assert.That(result.Succeeded, Is.False);
             Assert.That(System.IO.File.ReadAllBytes(path), Is.EqualTo(before)); Assert.That(_draft.Catalogue.Definitions.Count, Is.EqualTo(1)); Assert.That(_scope.GetComponentsInChildren<SettingsTargetConnection>().Length, Is.EqualTo(1));
         }
+        /// <summary>Asserts scene Prefab Overrides Retain One Provider And Consumer After Reload using isolated fixture state.</summary>
         [Test] public void ScenePrefabOverridesRetainOneProviderAndConsumerAfterReload()
         {
             var source = SavedSource(); var original = new GameObject("authored_provider"); SceneManager.MoveGameObjectToScene(original, _scene); original.AddComponent<SettingsSetupTestConsumer>();
@@ -155,6 +171,7 @@ namespace Geurts.GameForge.Settings.Tests
             Assert.That(savedConsumer.Configuration, Is.SameAs(source)); Assert.That(saved.GetComponent<SettingsProviderHost>().Sources.Count, Is.EqualTo(1));
             var binding = saved.GetComponentInChildren<SettingsTargetConnection>(); Assert.That(binding.Consumers.Single().Consumer, Is.SameAs(savedConsumer)); Assert.That(binding.Bindings.Single().Definition, Is.SameAs(_draft.ExistingDefinition));
         }
+        /// <summary>Asserts open Provider Prefab Stage Is Included In Catalogue And Saves Actual Instance References using isolated fixture state.</summary>
         [Test] public void OpenProviderPrefabStageIsIncludedInCatalogueAndSavesActualInstanceReferences()
         {
             var source = SavedSource(); var original = new GameObject("prefab_stage_provider"); SceneManager.MoveGameObjectToScene(original, _scene); original.AddComponent<SettingsSetupTestConsumer>();
@@ -171,6 +188,8 @@ namespace Geurts.GameForge.Settings.Tests
             finally { stage.ClearDirtiness(); StageUtility.GoToMainStage(); }
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path); Assert.That(prefab.GetComponent<SettingsProviderHost>().Sources.Count, Is.EqualTo(1)); Assert.That(prefab.GetComponentInChildren<SettingsTargetConnection>().Consumers.Single().Consumer, Is.SameAs(prefab.GetComponent<SettingsSetupTestConsumer>()));
         }
+        /// <summary>Asserts optional Ui Views Share One Preview Without Asset Or Runtime Effects using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task OptionalUiViewsShareOnePreviewWithoutAssetOrRuntimeEffects()
         {
             var issue = Geurts.GameForge.God.Editor.ForgeSettingsAuthoring.MenuEligibility(out var bridge);

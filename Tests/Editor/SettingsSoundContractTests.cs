@@ -10,6 +10,7 @@ namespace Geurts.GameForge.Settings.Tests
     public sealed class SettingsSoundContractTests
     {
         /// <summary>Optional fake Sound does not receive early writes, and withdrawal preserves its desired value.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task FakeSoundProviderOnlyReceivesAcceptedValues()
         {
             float fakeBus = 0.5f; int writes = 0;

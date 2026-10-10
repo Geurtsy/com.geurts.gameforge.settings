@@ -35,7 +35,7 @@ namespace Geurts.GameForge.Settings.Editor
         private IVisualElementScheduledItem _feedbackWork;
         private bool _refreshingFeedback;
         private string _lastSetupEligibility;
-        private static readonly string[] AreaNames = { "Your Settings", "Connections", "Auto Settings Menu" };
+        private static readonly string[] _areaNames = { "Your Settings", "Connections", "Auto Settings Menu" };
         public SettingsPanelView()
         {
             _validation = new ForgeAuthoringValidation(EvaluateAuthoring);
@@ -46,9 +46,9 @@ namespace Geurts.GameForge.Settings.Editor
             _status.name = "authoring-status"; header.Add(_status);
             var tabs = new VisualElement(); tabs.style.flexDirection = FlexDirection.Row; tabs.style.flexWrap = Wrap.Wrap; header.Add(tabs);
             var scroll = new ScrollView { name = "settings-content" }; scroll.style.flexGrow = 1; Root.Add(scroll);
-            for (int index = 0; index < AreaNames.Length; index++)
+            for (int index = 0; index < _areaNames.Length; index++)
             {
-                int selected = index; var button = new Button(() => ShowArea(selected)) { text = AreaNames[index], name = "settings_area_" + index };
+                int selected = index; var button = new Button(() => ShowArea(selected)) { text = _areaNames[index], name = "settings_area_" + index };
                 _tabIcons[index] = new Image(); _tabIcons[index].style.width = 16; _tabIcons[index].style.height = 16; button.Add(_tabIcons[index]);
                 _tabSummaries[index] = Text(""); button.Add(_tabSummaries[index]); tabs.Add(button); scroll.Add(_areas[index]);
             }
@@ -63,6 +63,8 @@ namespace Geurts.GameForge.Settings.Editor
             AssemblyReloadEvents.beforeAssemblyReload += Dispose; EditorApplication.quitting += Dispose;
             RefreshFeedback();
         }
+        /// <summary>Selects an existing Settings tool area without starting a settings transaction.</summary>
+        /// <param name="area">Caller-supplied int input selecting the area for this operation.</param>
         public void ShowArea(int area)
         {
             int next = Mathf.Clamp(area, 0, 2);
@@ -70,6 +72,8 @@ namespace Geurts.GameForge.Settings.Editor
             if (_reviewRoot != null) _reviewRoot.style.display = _area == 2 ? DisplayStyle.None : DisplayStyle.Flex;
             if (_menuReviewRoot != null) _menuReviewRoot.style.display = _area == 2 ? DisplayStyle.Flex : DisplayStyle.None;
         }
+        /// <summary>Creates an in-memory Settings authoring draft; no asset or scene changes are committed.</summary>
+        /// <param name="existing">Caller-supplied SettingDefinition input selecting the existing for this operation.</param>
         public void BeginDraft(SettingDefinition existing = null)
         {
             ReleaseInspector(); var catalogue = _draft?.Catalogue ?? _menuRequest.Catalogue as SettingsCatalogue; _draft?.Dispose(); _draft = new SettingsSetupDraft(existing) { Catalogue = catalogue };
@@ -225,11 +229,12 @@ namespace Geurts.GameForge.Settings.Editor
             if (_disposed || _refreshingFeedback) return; _refreshingFeedback = true;
             try
             {
-                for (int i = 0; i < AreaNames.Length; i++) { var summary = _validation.Summary(AreaNames[i]); _tabSummaries[i].text = summary.Text; _tabIcons[i].image = ForgeAuthoringPresentation.Icon(summary.Severity); }
+                for (int i = 0; i < _areaNames.Length; i++) { var summary = _validation.Summary(_areaNames[i]); _tabSummaries[i].text = summary.Text; _tabIcons[i].image = ForgeAuthoringPresentation.Icon(summary.Severity); }
                 foreach (var sections in _sections) foreach (var section in sections) section.Refresh();
             }
             finally { _refreshingFeedback = false; }
         }
+        /// <summary>Releases this owner&apos;s subscriptions, views and disposable resources; repeated cleanup retains unrelated state.</summary>
         public void Dispose()
         { if (_disposed) return; _disposed = true; EditorApplication.update -= Poll; EditorApplication.projectChanged -= ProjectChanged; AssemblyReloadEvents.beforeAssemblyReload -= Dispose; EditorApplication.quitting -= Dispose; _previewWork?.Pause(); _feedbackWork?.Pause(); _preview?.Dispose(); ReleaseInspector(); foreach (var sections in _sections) foreach (var section in sections) section.Dispose(); _validation.Invalidated -= ScheduleFeedback; _validation.Dispose(); _draft?.Dispose(); _draft = null; Root.RemoveFromHierarchy(); }
         private static VisualElement Card(VisualElement parent) { var card = new VisualElement(); card.AddToClassList("forge-card"); parent.Add(card); return card; }

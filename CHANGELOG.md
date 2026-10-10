@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.2 — 2026-10-11
+
+- Validate the complete asset destination chain and Unity creation identities before committing Settings setup.
+- Complete missing public API contracts, serialized field guidance and safe internal naming conventions.
+
+
 ## 0.7.1 - 2026-10-10
 
 Add meaningful target, binding and live-consumer tooltips and public method descriptions. Preserve serialized names, source asset isolation and supported field paths.

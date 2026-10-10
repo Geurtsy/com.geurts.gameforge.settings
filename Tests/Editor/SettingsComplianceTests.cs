@@ -16,6 +16,7 @@ using Object = UnityEngine.Object;
 
 namespace Geurts.GameForge.Settings.Tests
 {
+    /// <summary>Exercises Settings Compliance behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class SettingsComplianceTests
     {
         private static void Submit(VisualElement root, string name)
@@ -26,6 +27,7 @@ namespace Geurts.GameForge.Settings.Tests
         private static bool HasAncestor<T>(VisualElement value) where T : VisualElement
         { for (var parent = value.parent; parent != null; parent = parent.parent) if (parent is T) return true; return false; }
 
+        /// <summary>Asserts policy Feedback Uses Runtime Admission And Never Normalizes using isolated fixture state.</summary>
         [Test] public void PolicyFeedbackUsesRuntimeAdmissionAndNeverNormalizes()
         {
             var policies = new SettingsOptions { DisplayConfirmationSeconds = double.NaN, AdapterTimeoutSeconds = 0, FileReadAttempts = 101, GameId = "" };
@@ -36,6 +38,7 @@ namespace Geurts.GameForge.Settings.Tests
             Assert.That(SettingsAuthoringRules.Options(policies).Findings, Is.Empty); Assert.DoesNotThrow(policies.Validate);
             Assert.That(ForgeSettingsValidationRegistry.Evaluate(policies, "Settings").State, Is.EqualTo(FORGE_AUTHORING_STATE.CHECKED));
         }
+        /// <summary>Asserts metadata Review Cannot Authorize A Commit Or Invoke Provider Factories using isolated fixture state.</summary>
         [Test] public void MetadataReviewCannotAuthorizeACommitOrInvokeProviderFactories()
         {
             var scope = new GameObject("Settings metadata probe");
@@ -52,6 +55,7 @@ namespace Geurts.GameForge.Settings.Tests
                 finally { Object.DestroyImmediate(scope); }
             }
         }
+        /// <summary>Asserts tab Switches And Create Gui Retain Actual Controls And Pinned Review Ownership using isolated fixture state.</summary>
         [Test] public void TabSwitchesAndCreateGuiRetainActualControlsAndPinnedReviewOwnership()
         {
             var first = ScriptableObject.CreateInstance<SettingsWindow>(); var second = ScriptableObject.CreateInstance<SettingsWindow>();
@@ -70,6 +74,8 @@ namespace Geurts.GameForge.Settings.Tests
             }
             finally { if (first) Object.DestroyImmediate(first); if (second) Object.DestroyImmediate(second); }
         }
+        /// <summary>Asserts closed Section And Inactive Tab Refresh Through Native Serialized Object Events using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator ClosedSectionAndInactiveTabRefreshThroughNativeSerializedObjectEvents()
         {
             string[] before = AssetDatabase.GetAllAssetPaths(); var window = ScriptableObject.CreateInstance<SettingsWindow>();
@@ -88,6 +94,7 @@ namespace Geurts.GameForge.Settings.Tests
             }
             finally { Object.DestroyImmediate(window); Undo.ClearAll(); }
         }
+        /// <summary>Asserts provider Browser Requires Explicit Inspection And Releases Only Its Lease using isolated fixture state.</summary>
         [Test] public void ProviderBrowserRequiresExplicitInspectionAndReleasesOnlyItsLease()
         {
             var scope = new GameObject("Settings explicit provider probe"); var window = ScriptableObject.CreateInstance<SettingsWindow>();
@@ -103,6 +110,7 @@ namespace Geurts.GameForge.Settings.Tests
             }
             finally { Object.DestroyImmediate(window); Object.DestroyImmediate(scope); }
         }
+        /// <summary>Asserts new Default Names Are Bounded And Explicit Destinations Are Preserved using isolated fixture state.</summary>
         [Test] public void NewDefaultNamesAreBoundedAndExplicitDestinationsArePreserved()
         {
             Assert.That(SettingsAssetNaming.DefinitionPath("movement_speed"), Is.EqualTo("Assets/_Project/Settings/Settings/DATA_Settings_MovementSpeed.asset"));
@@ -116,6 +124,7 @@ namespace Geurts.GameForge.Settings.Tests
             }
             finally { Object.DestroyImmediate(window); }
         }
+        /// <summary>Asserts multi Object Source Rules Keep Independent Owner Evidence And Never Create Runtime Objects using isolated fixture state.</summary>
         [Test] public void MultiObjectSourceRulesKeepIndependentOwnerEvidenceAndNeverCreateRuntimeObjects()
         {
             var first = ScriptableObject.CreateInstance<SettingDefinition>(); var second = ScriptableObject.CreateInstance<SettingDefinition>(); first.name = "First"; second.name = "Second";

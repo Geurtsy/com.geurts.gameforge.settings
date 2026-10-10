@@ -30,6 +30,11 @@ namespace Geurts.GameForge.Settings.Editor
             AssemblyReloadEvents.beforeAssemblyReload += Dispose;
             EditorApplication.playModeStateChanged += PlayChanged;
         }
+        /// <summary>Rebuilds the current owned presentation from inspected state without applying pending settings.</summary>
+        /// <param name="definitions">Caller-supplied IEnumerable&lt;ForgeSettingDescriptor&gt; input selecting the definitions for this operation.</param>
+        /// <param name="rules">Caller-supplied IEnumerable&lt;ISettingsRule&gt; input selecting the rules for this operation.</param>
+        /// <param name="selection">Caller-supplied IEnumerable&lt;string&gt; input selecting the selection for this operation.</param>
+        /// <param name="appearance">Caller-supplied ScriptableObject input selecting the appearance for this operation.</param>
         public async void Refresh(IEnumerable<ForgeSettingDescriptor> definitions, IEnumerable<ISettingsRule> rules, IEnumerable<string> selection, ScriptableObject appearance)
         {
             if (_disposed) return; int generation = ++_generation;
@@ -46,6 +51,7 @@ namespace Geurts.GameForge.Settings.Editor
             }
             catch (Exception error) { if (generation == _generation) { ReleaseSession(); _status("Preview unavailable: " + error.Message); } }
         }
+        /// <summary>Opens the supported standalone Settings presentation for the selected existing tool view.</summary>
         public void PopOut()
         {
             if (_disposed || _session == null) { _status("Refresh Preview before opening its window."); return; }
@@ -60,12 +66,15 @@ namespace Geurts.GameForge.Settings.Editor
         }
         internal void WindowClosed(SettingsPreviewWindow window)
         { if (_window != window) return; _windowView?.Dispose(); _windowView = null; _window = null; }
+        /// <summary>Suspends this view's owned preview activity while preserving its selected authoring state.</summary>
+        /// <param name="reason">Actionable explanation returned to the caller when the requested capability cannot proceed.</param>
         public void Suspend(string reason)
         { ++_generation; ReleaseSession(); _status(reason); if (_window != null) { _window.PreviewRoot.Clear(); _window.PreviewRoot.Add(new Label(reason)); } }
         private void PlayChanged(PlayModeStateChange change)
         { if (change == PlayModeStateChange.ExitingEditMode || change == PlayModeStateChange.EnteredPlayMode) Suspend("Preview is paused during Play Mode. Refresh it after returning to Edit Mode."); }
         private void ReleaseSession()
         { _inlineView?.Dispose(); _inlineView = null; _windowView?.Dispose(); _windowView = null; _session?.Dispose(); _session = null; _inline.Clear(); }
+        /// <summary>Releases this owner&apos;s subscriptions, views and disposable resources; repeated cleanup retains unrelated state.</summary>
         public void Dispose()
         {
             if (_disposed) return; _disposed = true; ++_generation;
@@ -79,6 +88,7 @@ namespace Geurts.GameForge.Settings.Editor
         internal SettingsPreviewController Owner;
         private VisualElement _previewRoot;
         internal VisualElement PreviewRoot => _previewRoot ??= new VisualElement();
+        /// <summary>Constructs this owner&apos;s Editor controls and binds their supported explicit actions and current status.</summary>
         public void CreateGUI()
         {
             rootVisualElement.Clear(); ForgeEditorTheme.ApplyToolkit(rootVisualElement);

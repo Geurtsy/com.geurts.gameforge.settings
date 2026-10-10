@@ -87,6 +87,7 @@ namespace Geurts.GameForge.Settings.Editor
                 if (result.Succeeded) _menuReviewRoot.Clear();
             }) { text = "Connect to My Menu", name = "connect_to_my_menu" }; commit.SetEnabled(_menuReview.CanCommit); _menuReviewRoot.Add(commit);
         }
+        /// <summary>Refreshes the isolated Settings preview from its current selection without applying player values.</summary>
         public void RefreshPreview()
         {
             var issue = ForgeSettingsAuthoring.MenuEligibility(out _bridge); if (issue != null) { _preview?.Suspend(issue.ToString()); return; }

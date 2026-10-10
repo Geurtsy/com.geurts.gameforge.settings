@@ -7,8 +7,10 @@ using NUnit.Framework;
 using UnityEngine;
 namespace Geurts.GameForge.Settings.Tests
 {
+    /// <summary>Exercises Settings Module Eligibility behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class SettingsModuleEligibilityTests
     {
+        /// <summary>Asserts installed Missing Incompatible Disabled And Malformed Evidence Remain Distinct using isolated fixture state.</summary>
         [Test] public void InstalledMissingIncompatibleDisabledAndMalformedEvidenceRemainDistinct()
         {
             var root = Path.Combine(Path.GetDirectoryName(Application.dataPath), "ProjectSettings/GeurtsGameForge");

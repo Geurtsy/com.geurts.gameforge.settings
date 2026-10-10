@@ -1,6 +1,6 @@
 # Settings Panel and Auto Settings Menu
 
-Version 0.7.0 preview. Requires God 0.35.0. Auto Settings Menu authoring and preview additionally require UI Foundations 0.11.0. Native layout, scaling, focus and physical-input acceptance remain unverified.
+Version 0.7.0 preview. Requires God 0.38.2. Auto Settings Menu authoring and preview additionally require UI Foundations 0.11.0. Native layout, scaling, focus and physical-input acceptance remain unverified.
 
 ## Quick start
 
@@ -99,9 +99,9 @@ Authoring errors have stable codes, human messages, suggested actions and object
 ```json
 {
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.7.1",
+  "packageVersion": "0.7.2",
   "dependencies": {
-    "com.geurts.gameforge.god": "0.35.0",
+    "com.geurts.gameforge.god": "0.38.2",
     "com.unity.modules.uielements": "1.0.0",
     "com.unity.modules.terrain": "1.0.0",
     "com.unity.inputsystem": "1.20.0"

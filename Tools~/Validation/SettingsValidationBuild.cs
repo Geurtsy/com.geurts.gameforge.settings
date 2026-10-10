@@ -11,6 +11,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
+/// <summary>Supplies the isolated settings validation build validation workflow; it is not imported as ordinary package functionality.</summary>
 public static class SettingsValidationBuild
 {
     /// <summary>Builds the isolated IL2CPP probe with High stripping, including optional UI bindings.</summary>

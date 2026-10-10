@@ -14,6 +14,7 @@ namespace Geurts.GameForge.Settings.Tests
     public sealed class SettingsUniversalTests
     {
         /// <summary>Volume edits change a deep component clone and restore the exact original profile assignment on withdrawal.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task BloomUsesDeepProfileCloneWithoutChangingAuthoredComponent()
         {
             var target = new GameObject("Settings volume test"); var cameraObject = new GameObject("Settings camera test");
@@ -42,6 +43,7 @@ namespace Geurts.GameForge.Settings.Tests
             finally { foreach (var component in profile.components) Object.DestroyImmediate(component); profile.components.Clear(); Object.DestroyImmediate(profile); Object.DestroyImmediate(definition); Object.DestroyImmediate(target); Object.DestroyImmediate(cameraObject); }
         }
         /// <summary>Apply changes a private pipeline instance, while disposal and source serialization remain exact.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task RenderScaleUsesRuntimeCloneAndRestoresAssignment()
         {
             var source = (QualitySettings.renderPipeline != null ? QualitySettings.renderPipeline : GraphicsSettings.defaultRenderPipeline) as UniversalRenderPipelineAsset;

@@ -15,6 +15,7 @@ namespace Geurts.GameForge.Settings.Tests
     public sealed class SettingsSafetyPlayModeTests
     {
         /// <summary>The coordinator's real-time deadline restores an unconfirmed candidate while game time is stopped.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator ConfirmationTimeoutRestoresAtTimeScaleZero()
         {
             float previous = Time.timeScale; int actual = 1;

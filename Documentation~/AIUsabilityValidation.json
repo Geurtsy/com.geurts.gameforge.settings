@@ -1,23 +1,23 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.7.1",
+  "packageVersion": "0.7.2",
   "sourceFingerprint": "ada392eb3cb1f99ac6a648d5249d39e6a9a52b15f0a74574cf6b687dbf78ef11",
   "testedCandidateCommit": "2177d403a89b1ff879c4373268ef752d2438182f",
   "unityVersion": "6000.6.3f1",
   "recordedUtc": "2026-10-10T03:43:07.524180+00:00",
-  "publicationReady": true,
-  "passed": 115,
+  "publicationReady": false,
+  "passed": 0,
   "failed": 0,
   "skipped": 2,
-  "examplesCompiled": true,
+  "examplesCompiled": false,
   "exampleSource": "Tools~/Examples/AutomationExample.cs",
   "commandmentsBaseline": {
     "commit": "58d9fc76391f647f0ba481e426a2099138ab61d3",
     "version": "0.56.1",
     "changeFromAudit": "Explicit all-applicable-rules clarification; the eight requirement findings are unchanged."
   },
-  "scope": "Add meaningful target, binding and live-consumer tooltips and public method descriptions. Preserve serialized names, source asset isolation and supported field paths.",
+  "scope": "Pending fresh validation of the compliance-17 candidate. Historical acceptance is not reused as current evidence.",
   "validationDependencies": {
     "inputSystem": "1.20.0",
     "ugui": "2.6.0",

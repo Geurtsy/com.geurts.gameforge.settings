@@ -11,6 +11,8 @@ namespace Geurts.GameForge.Settings.Tests
     public sealed class SettingsSceneProviderTests
     {
         /// <summary>Only explicit Apply changes the camera; disposal restores ownership, and external edits are preserved.</summary>
+        /// <param name="externalChange">Caller-supplied bool input selecting the external change for this operation.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [TestCase(false)] [TestCase(true)] public async Task CameraOwnershipAndExternalChangesRemainDistinct(bool externalChange)
         {
             var target = new GameObject("Isolated camera"); var definition = ScriptableObject.CreateInstance<SettingDefinition>();

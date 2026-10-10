@@ -21,6 +21,7 @@ public sealed class SettingsUxProbe : MonoBehaviour
     public UserInterfaceHost PanelHost, DocumentHost;
     private int _menuCallbacks;
     private readonly List<string> _checks = new List<string>();
+    /// <summary>Records a test menu callback for the owning no-code acceptance probe.</summary>
     public void RecordMenuCallback() { _menuCallbacks++; }
     private void Check(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); _checks.Add("PASS " + message); }
     private async Task Wait(Func<bool> ready, string message)
