@@ -11,6 +11,7 @@ namespace Geurts.GameForge.Examples.Tests
     public sealed class SettingsIntegrationRecipeTests
     {
         /// <summary>Verifies Stage/Cancel, explicit Apply, persisted values and provider withdrawal.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task ReviewedSettingPersistsWithoutImplicitApplication()
         {
             string root = Path.Combine(Path.GetTempPath(), "ggf_setting_" + Guid.NewGuid().ToString("N"));

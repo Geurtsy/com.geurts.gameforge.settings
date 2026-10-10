@@ -1,15 +1,15 @@
 # Changelog
+## 0.7.3 — 2026-10-11
+
+- Validate the complete asset destination chain and Unity creation identities before committing Settings setup.
+- Complete missing public API contracts, serialized field guidance and safe internal naming conventions.
+
+
 ## 0.7.2
 
 - Route current installation selection through the Commandments catalogue; retain dependency minimums.
 - Add practical integration setup, lifecycle, failures and cleanup with release-matched source/validation.
 - Built-in Unity sound integration is the default; FMOD remains optional.
-
-
-## 0.7.2 — 2026-10-11
-
-- Validate the complete asset destination chain and Unity creation identities before committing Settings setup.
-- Complete missing public API contracts, serialized field guidance and safe internal naming conventions.
 
 
 ## 0.7.1 - 2026-10-10
