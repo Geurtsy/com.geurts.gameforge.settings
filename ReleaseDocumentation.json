@@ -8,7 +8,8 @@
     "Documentation~/Authoring.md",
     "Documentation~/SoundIntegration.md",
     "Documentation~/StorageAndApi.md",
-    "README.md"
+    "README.md",
+    "Documentation~/GameIntegration.md"
   ],
   "historicalDocuments": [
     "Documentation~/AuthoringValidation.md",
@@ -20,6 +21,19 @@
     {
       "source": "Tools~/Examples/AutomationExample.cs",
       "symbol": "GeurtsGameForgeSettingsSystemAutomationExample"
+    },
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "symbol": "GameEffectSetting"
+    }
+  ],
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "testSource": "Tools~/Examples/GameIntegrationRecipeTests.cs",
+      "tests": [
+        "Geurts.GameForge.Examples.Tests.SettingsIntegrationRecipeTests.ReviewedSettingPersistsWithoutImplicitApplication"
+      ]
     }
   ]
 }

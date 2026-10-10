@@ -1,21 +1,20 @@
-# Optional Sound integration - Settings 0.2.1 / Audio 0.7.2
-Settings owns pending proposals and accepted player configuration. Audio owns the actual FMOD effects. Both current packages depend only on God 0.35.0 or newer as a Geurts brick; neither requires the other. The neutral integration contracts were introduced in God 0.20.0. Install the published Git packages through God. FMOD for Unity remains an independently supplied prerequisite of Audio.
+# Settings sound integration
 
-## Supplied owner contract
+## Built-in Unity audio by default
 
-Audio 0.3.0 exposes six float descriptors, with range 0 through 1 and After Apply timing: `geurts.audio.masterVolume`, `geurts.audio.musicVolume`, `geurts.audio.soundEffectsVolume`, `geurts.audio.ambienceVolume`, `geurts.audio.interfaceVolume` and `geurts.audio.dialogueVolume`. These use Audio's authored defaults, rather than the current player preferences. The final effects ID is `soundEffectsVolume`; the planning inventory's proposed `effectsVolume` was never a published Settings identifier.
+Install Settings and Audio from the current Commandments catalogue. FMOD is completely optional. In the retained bootstrap, author AudioProjectConfiguration, SoundLibrary and AudioSoundDefinition assets with Unity AudioClips; assign AudioBootstrapBinding and its compatible AudioListener. See Audio's current Getting Started and runtime API guides for readiness checks. Do not create another Audio service or use DontDestroyOnLoad.
 
-The adapters read the actual FMOD VCA base gain. Apply and Restore check FMOD's native result and read that controllable value back. The base gain is distinct from the final output gain, which can also include snapshots and other FMOD modulation. Registration, UI hydration, preset selection and Stage do not write the VCA. Missing banks, VCAs or a stopped backend have explicit unavailable results.
+When both running providers are available, Audio registers its six category settings through God's optional IForgeSettingsProviderRegistry. No Audio assembly dependency is added to Settings. Author Settings presentation for these descriptors, Stage a reviewed value, then explicitly Apply or Cancel. Stage alone changes no mix gain. Reacquire withdrawn providers; disabling Audio removes its live adapters while Settings preserves stored values.
 
-While the Settings registry is available, Audio suspends its legacy preference mutation and persistence path so there is one authority for these six settings. Temporary focus muting uses an instance envelope and does not rewrite the Settings VCA value. Audio republishes its provider when the backend becomes ready so values skipped during startup can be reconciled. Withdrawal releases registration before the backend stops. Settings preserves saved and pending entries for an unavailable owner.
+The fixed existing IDs are `geurts.audio.masterVolume`, `geurts.audio.musicVolume`, `geurts.audio.soundEffectsVolume`, `geurts.audio.ambienceVolume`, `geurts.audio.interfaceVolume` and `geurts.audio.dialogueVolume`. Preserve their spelling for saved-data compatibility. New game IDs use lower_snake_case segments within the required owner-qualified Settings identity.
 
-## Other audio and voice features
+AudioSettingsProvider uses AudioService.ReadCategoryVolume and ApplySettingVolume, independent of the chosen backend. Built-in audio combines master and category gains on owned Unity voices. It does not silently author AudioMixer assets, exposed parameters or alter global AudioListener.volume. Verify descriptor availability, Apply result, effective readback and persistence. Check speaker output separately in an interactive session; a successful setting transaction is not listening acceptance.
 
-Output devices, speaker layouts, DSP buffers, sample rates, voice capture and voice processing still need real owner APIs. They are not supplied by the six volume adapters. A future adapter must declare its supported activation boundary, restore behavior, authored default and actual readback. Device choices must use stable identities; enumeration order must not reinterpret a saved index.
+## Optional FMOD backend
 
-## Verification boundary
+Only projects that deliberately select FMOD need the separately licensed compatible FMOD Unity integration and Audio-owned optional integration sources. Configure the FMOD project, banks, listener and authored category/VCA routing through that backend's current guide. The same Settings IDs and explicit transaction flow remain in use. Missing backend assets or unavailable adapters require correction; never install FMOD automatically or translate a Unity clip into an FMOD event.
 
-Generic coordinator tests use labelled fake providers for transaction faults and do not prove FMOD integration. The separate opt-in integration fixture exercises the actual Settings and UI services with FMOD's native VCA backend. Consult [Validation](Validation.md) and the Audio package's validation record for the executed versions and results. Headless backend readback does not establish audible playback, physical input, device loss, hardware routing or native rendered acceptance. Those remain unverified under the user's background-only testing constraint.
+Removing or stopping either brick retains user-authored assets and saved settings. Diagnose through the current operation result and available Diagnostics checks; do not hide failure behind unavailable optional logging. The checked game-setting extension is in [practical integration](GameIntegration.md).
 
 <!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
 ```json

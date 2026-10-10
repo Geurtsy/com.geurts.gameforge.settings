@@ -71,3 +71,5 @@ Use [Authoring](Documentation~/Authoring.md) for the Editor-only setup workflow 
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
+
+Use [practical game integration](Documentation~/GameIntegration.md) for setup, use, failure handling and cleanup.
