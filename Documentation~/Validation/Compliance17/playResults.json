@@ -1,0 +1,18 @@
+{
+  "kind": "play",
+  "unityVersion": "6000.6.3f1",
+  "testedCandidateCommit": "5157be162258071a127bd28f56d882edf58ce360",
+  "startUtc": "2026-10-10 23:11:31Z",
+  "endUtc": "2026-10-10 23:12:04Z",
+  "wholeRunResultSha256": "51c75958fb584c3d7f641e9a7f283a4da2041578b270d74c29180b98f75c365a",
+  "passed": 1,
+  "failed": 0,
+  "skipped": 0,
+  "cases": [
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsSafetyPlayModeTests.ConfirmationTimeoutRestoresAtTimeScaleZero",
+      "result": "Passed",
+      "reason": null
+    }
+  ]
+}

@@ -1,0 +1,593 @@
+{
+  "kind": "full",
+  "unityVersion": "6000.6.3f1",
+  "testedCandidateCommit": "5157be162258071a127bd28f56d882edf58ce360",
+  "startUtc": "2026-10-10 23:10:15Z",
+  "endUtc": "2026-10-10 23:10:54Z",
+  "wholeRunResultSha256": "1bcc013974f88ebbe44fb29ed39a1a4baa06965e0ff39a02acef115ef4ebecbd",
+  "passed": 116,
+  "failed": 0,
+  "skipped": 0,
+  "cases": [
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsAuthoringTests.AuthoredReceiverActivatesOnlyAcceptedValuesAndReconnects",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsAuthoringTests.ConditionalRulesRetainAllParticipants(False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsAuthoringTests.ConditionalRulesRetainAllParticipants(True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsAuthoringTests.DefinitionReferenceRetainsIdentityWhenLabelChanges",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsAuthoringTests.RequiredAdapterNeedsConnectedHostSource",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsAuthoringTests.RuntimeShutdownWithdrawsProvidersBeforeServiceDisposal",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsBeginnerWindowTests.ActualPreviewWindowSharesSessionReopensAndClosesOnlyWithItsOwner",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsBeginnerWindowTests.ExistingDefinitionEditsStayInCloneAndMissingTargetIsActionable",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsBeginnerWindowTests.PanelControlsCreateNumericSettingAndWireScriptableObjectWithoutCode",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsBeginnerWindowTests.StarterSelectionAndTypedDefaultRemainInertUntilCommit",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsBeginnerWindowTests.ThreeAreasPreserveDraftAndIndependentWindowOwnership",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsComplianceTests.ClosedSectionAndInactiveTabRefreshThroughNativeSerializedObjectEvents",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsComplianceTests.MetadataReviewCannotAuthorizeACommitOrInvokeProviderFactories",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsComplianceTests.MultiObjectSourceRulesKeepIndependentOwnerEvidenceAndNeverCreateRuntimeObjects",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsComplianceTests.NewDefaultNamesAreBoundedAndExplicitDestinationsArePreserved",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsComplianceTests.PolicyFeedbackUsesRuntimeAdmissionAndNeverNormalizes",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsComplianceTests.ProviderBrowserRequiresExplicitInspectionAndReleasesOnlyItsLease",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsComplianceTests.TabSwitchesAndCreateGuiRetainActualControlsAndPinnedReviewOwnership",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsFieldPathTests.EnumUsesDeclaredIdentityAndRejectsNumericOrUnknownValues",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsFieldPathTests.NestedStructsWriteBackAndRegistrationMetadataIsInert",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsFieldPathTests.NullParentsAreNotCreatedByDiscoveryOrWriting",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsFieldPathTests.UnsupportedPathsHaveReasonsWithoutReadingProperties(\"Getter\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsFieldPathTests.UnsupportedPathsHaveReasonsWithoutReadingProperties(\"Locked\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsFieldPathTests.UnsupportedPathsHaveReasonsWithoutReadingProperties(\"Items.0\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsFieldPathTests.UnsupportedPathsHaveReasonsWithoutReadingProperties(\"Polymorphic.Text\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsFieldPathTests.UnsupportedPathsHaveReasonsWithoutReadingProperties(\"Cycle.Text\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsGroupTests.GroupHasOneOperationAndWholeSnapshotRestoration(False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsGroupTests.GroupHasOneOperationAndWholeSnapshotRestoration(True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsGroupTests.LateGroupRestoresEveryMemberBeforeUnblocking",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsGroupTests.LostGroupCannotCommitOrInvokeStoppedOwner",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsInputTests.ApplyDoesNotReleaseAnotherInputOwner",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsInputTests.CancelCaptureHasNoEffect",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsInputTests.DuplicateBindingBlocksApply",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsInputTests.ModifierConflictUsesWholeChord",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsInputTests.ReorderedModifierSlotsStillConflict",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsInputTests.SafeStartPreservesSavedBindingWithoutActivatingIt",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsInputTests.StageThenApplyChangesRuntimeCloneOnly",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsInputTests.SuspendedCoactiveMapsStillRejectDuplicates",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsModuleEligibilityTests.InstalledMissingIncompatibleDisabledAndMalformedEvidenceRemainDistinct",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsReloadModesTests.BothReloadsDisabled",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsReloadModesTests.DomainReloadDisabled",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsReloadModesTests.NormalReload",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsReloadModesTests.SceneReloadDisabled",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsSceneProviderTests.CameraOwnershipAndExternalChangesRemainDistinct(False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsSceneProviderTests.CameraOwnershipAndExternalChangesRemainDistinct(True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A007_ProviderWithdrawalPreservesInertValues",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A008_A011_RegistrationStageAndCancelHaveNoEffects",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A009_DuplicateOwnerAndIdentityAreRejected",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A011_A024_ApplySavesExactlyOnce",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A012_DefaultProvenanceSurvivesEqualNumbers",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A019_LocalValidationRetainsValidDraft",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A022_ConflictsBlockAllEffects",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A023_A024_IndependentSuccessSurvivesFailure",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A025_FailedDependencySkipsDependent",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A026_LinkedGroupRestoresEarlierEffects",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A033_A084_DeferredValuesNeedExplicitBoundary",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A034_FirstLaunchDoesNotCreatePreferenceXml",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A035_A101_UnknownDataAndCommentsRoundTrip",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A041_BackupRotationRetainsThree",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A042_CorruptionNeverSilentlyReplacesOriginal",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A045_A048_PartialPresetStagesWithoutEffects",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A049_PresetCaptureSeparatesDeferredPendingAndAppliedValues",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A050_A052_PresetIdentityAndDeleteScope",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A095_DtdIsRejected",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A096_A097_A101_UnsafeDocumentsAreRejected",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A098_SecondWriterIsReadOnly",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A099_ExternalDriftBlocksSave",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A109_A110_ThreeWayMergeDoesNotReplaceWholeState",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A111_DeletionIsAnExplicitResetConflict",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.AuthoringRefreshPreservesOverrideProvenanceAndApplyBoundary",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.BackupRecoveryRestoresSelectedRevision",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.CancelRecoveryKeepsDamagedSource",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.CompatibleMigrationPreservesOriginalAndRenamesIdentity",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.ExternalMergeRequiresChoiceAndStagesOnly",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.ExternalPartialWriteWaitsForStableValidBytes",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.ExternalReviewRejectsStaleDisk",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.FloatReadbackHasCanonicalPrecision",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.ImportUsesValidatedFileNameWhenNoReplacementIsEntered",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.LateProviderRestoresSavedDesiredAtOwnedActivation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.NonCooperativeAdapterIsBoundedAndLateEffectRestored",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.PresetSelectionFingerprintGuardsEveryExistingFileAction",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.ProviderWithdrawalDuringConsentRestoresCapturedOwner",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.RecoveryRequiresApplyAndPreservesOriginal",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.RiskyApplyWithoutPresenterHasNoEffect",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.RiskyKeepPersistsOnlyAfterAnswer",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.RiskyRevertRestoresAndNeverSavesCandidate",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.StorageFailureRetainsTruthfulUnsavedStateAndRetry(112)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.StorageFailureRetainsTruthfulUnsavedStateAndRetry(5)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.StorageFailureRetainsTruthfulUnsavedStateAndRetry(999)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsServiceTests.SuccessfulDisplayRetryClearsPreviousFailureNotice",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsSetupTests.ChangedConsumerReferenceInvalidatesReviewAndFailureRestoresPriorReference",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsSetupTests.CommitRepeatsWithoutDuplicateAndOneUndoRemovesSetup",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsSetupTests.ConnectionReportNeverClaimsEditModeRuntimeActivation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsSetupTests.DraftDiscoveryReviewAndCancellationAreInert",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsSetupTests.FailureAfterSavingExistingDefinitionRestoresItsExactAuthoredBytes",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsSetupTests.MidCommitFailureCleansOnlyItsNewAssetsAndComponents",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsSetupTests.OpenProviderPrefabStageIsIncludedInCatalogueAndSavesActualInstanceReferences",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsSetupTests.OptionalUiViewsShareOnePreviewWithoutAssetOrRuntimeEffects",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsSetupTests.PreviewSharesRealTransactionsWithoutFileOrCaptureCapabilities",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsSetupTests.ScenePrefabOverridesRetainOneProviderAndConsumerAfterReload",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsSetupTests.ScriptableObjectSetupWiresRealConsumerAndUndoRestoresItsNullReference",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsSetupTests.SharedSourceRejectsDifferentConsumerListAndReviewCanReplaceItExplicitly",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsSetupTests.StaleReviewIsRejectedBeforeAnyMutation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsSoundContractTests.FakeSoundProviderOnlyReceivesAcceptedValues",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsStarterTests.LifecycleWaitsForGodAndLeavesProjectContentUnchanged",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsStarterTests.PackageContractMatchesManifestAndPreservation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsStarterTests.PrimaryMenuIsTruthfulAndReadOnly",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsStorageHardeningTests.DeletedPresetBytesRemainRecoverable",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsStorageHardeningTests.FinalPromotionRacePreservesActuallyReplacedBytes",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsStorageHardeningTests.LargeLibraryIsPagedWithoutACountLimit",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsStorageHardeningTests.MissingWatcherFallsBackToBoundedAllocationFreePolling",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsStorageHardeningTests.PresetRecoveryIsScopedAndGuarded",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsStorageHardeningTests.SeparateProcessWriterLeasePreventsMutation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsStorageHardeningTests.WindowsReservedNamesAreRejected(\"CON\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsStorageHardeningTests.WindowsReservedNamesAreRejected(\"Presets/aux.xml\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsStorageHardeningTests.WindowsReservedNamesAreRejected(\"Backups/COM1.txt\")",
+      "result": "Passed",
+      "reason": null
+    }
+  ]
+}
