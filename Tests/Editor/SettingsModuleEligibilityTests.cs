@@ -18,7 +18,11 @@ namespace Geurts.GameForge.Settings.Tests
             try
             {
                 var store = new BrickSettingsStore(root); store.SetEnabled(SettingsBrick.PackageId, true);
+                BrickHost.Initialize();
                 Assert.That(ForgeSettingsAuthoring.ModuleIssue(SettingsBrick.PackageId, new Version(0, 5, 0)), Is.Null);
+                BrickHost.Current.Unregister(SettingsBrick.PackageId);
+                Assert.That(ForgeSettingsAuthoring.ModuleIssue(SettingsBrick.PackageId, new Version(0, 5, 0)).Code, Is.EqualTo("module_not_running"));
+                BrickHost.Initialize();
                 Assert.That(ForgeSettingsAuthoring.ModuleIssue("com.geurts.gameforge.nonexistent_fixture", new Version(1, 0, 0)).Code, Is.EqualTo("module_unavailable"));
                 Assert.That(ForgeSettingsAuthoring.ModuleIssue(SettingsBrick.PackageId, new Version(99, 0, 0)).Code, Is.EqualTo("module_incompatible"));
                 store.SetEnabled(SettingsBrick.PackageId, false); Assert.That(ForgeSettingsAuthoring.ModuleIssue(SettingsBrick.PackageId, new Version(0, 5, 0)).Code, Is.EqualTo("module_disabled"));
