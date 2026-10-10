@@ -12,20 +12,26 @@ namespace Geurts.GameForge.Settings
     [Serializable]
     public sealed class SettingsFieldBinding
     {
-        [SerializeField] private SettingDefinition _definition;
-        [SerializeField] private string _path;
+        [SerializeField, Tooltip("The authored setting definition whose type, owner and default must match this target field.")] private SettingDefinition _definition;
+        [SerializeField, Tooltip("The exact serialized field path relative to the selected object; use a supported field, not a property or method.")] private string _path;
         public SettingDefinition Definition => _definition;
         public string Path => _path;
+        /// <summary>Retains the explicit definition and exact target field path for later configuration validation.</summary>
+        /// <param name="definition">The authored setting definition for the connected field.</param>
+        /// <param name="path">The exact serialized field path relative to the selected target or consumer.</param>
         public SettingsFieldBinding(SettingDefinition definition, string path) { _definition = definition; _path = path; }
     }
     /// <summary>A consumer that reads its serialized configuration reference live, without caching values or loading another copy.</summary>
     [Serializable]
     public sealed class SettingsConsumerBinding
     {
-        [SerializeField] private Component _consumer;
-        [SerializeField] private string _path;
+        [SerializeField, Tooltip("The scene or prefab-scope component that reads the selected ScriptableObject reference live.")] private Component _consumer;
+        [SerializeField, Tooltip("The exact serialized field path relative to the selected object; use a supported field, not a property or method.")] private string _path;
         public Component Consumer => _consumer;
         public string Path => _path;
+        /// <summary>Retains the same-scope consumer and its serialized reference path for runtime-copy redirection.</summary>
+        /// <param name="consumer">The same-scope component that reads the selected configuration reference live.</param>
+        /// <param name="path">The exact serialized field path relative to the selected target or consumer.</param>
         public SettingsConsumerBinding(Component consumer, string path) { _consumer = consumer; _path = path; }
     }
 
@@ -34,18 +40,18 @@ namespace Geurts.GameForge.Settings
     public sealed class SettingsTargetConnection : SettingsProviderSource
     {
         public const string AdapterKey = "game.serialized_field";
-        [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false)] private UnityEngine.Object _target;
-        [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false)] private SettingsFieldBinding[] _bindings = Array.Empty<SettingsFieldBinding>();
-        [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false)] private SettingsConsumerBinding[] _consumers = Array.Empty<SettingsConsumerBinding>();
-        [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false)] private bool _consumersReadLive;
+        [SerializeField, Tooltip("The component or ScriptableObject to configure. ScriptableObjects receive an isolated runtime copy; the source asset stays unchanged."), ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false)] private UnityEngine.Object _target;
+        [SerializeField, Tooltip("The explicit setting definitions and serialized target fields. Each field and setting ID must have one writer."), ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false)] private SettingsFieldBinding[] _bindings = Array.Empty<SettingsFieldBinding>();
+        [SerializeField, Tooltip("For a ScriptableObject, select each same-scope consumer reference that must be redirected to its runtime copy."), ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false)] private SettingsConsumerBinding[] _consumers = Array.Empty<SettingsConsumerBinding>();
+        [SerializeField, Tooltip("Confirm these consumers read the selected reference live. Cached values and independently loaded copies require an owner adapter."), ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false)] private bool _consumersReadLive;
         private UnityEngine.Object _runtimeTarget;
         private BrickRegistry _registry;
         private readonly List<Action> _restoreReferences = new List<Action>();
         private readonly List<OwnedProvider> _providers = new List<OwnedProvider>();
         private readonly List<Action> _releaseLeases = new List<Action>();
         private readonly Dictionary<SettingsConsumerBinding, SettingsFieldPath> _consumerPaths = new Dictionary<SettingsConsumerBinding, SettingsFieldPath>();
-        private static readonly Dictionary<(UnityEngine.Object, string), SettingsTargetConnection> Writers = new Dictionary<(UnityEngine.Object, string), SettingsTargetConnection>();
-        private static readonly Dictionary<(UnityEngine.Object, Transform), SettingsTargetConnection> Copies = new Dictionary<(UnityEngine.Object, Transform), SettingsTargetConnection>();
+        private static readonly Dictionary<(UnityEngine.Object, string), SettingsTargetConnection> _writers = new Dictionary<(UnityEngine.Object, string), SettingsTargetConnection>();
+        private static readonly Dictionary<(UnityEngine.Object, Transform), SettingsTargetConnection> _copies = new Dictionary<(UnityEngine.Object, Transform), SettingsTargetConnection>();
         public UnityEngine.Object Source => _target;
         public UnityEngine.Object RuntimeTarget => _runtimeTarget;
         public IReadOnlyList<SettingsFieldBinding> Bindings => Array.AsReadOnly(_bindings);
@@ -54,6 +60,10 @@ namespace Geurts.GameForge.Settings
         public string Status { get; private set; } = "Runtime target is not active.";
 
         /// <summary>Configures authored references only. Call before entering Play or before enabling a spawned owner.</summary>
+        /// <param name="target">The scene-scope component or ScriptableObject authoring source; the source asset is never changed at runtime.</param>
+        /// <param name="bindings">The explicit setting definitions and target field paths to retain for validation.</param>
+        /// <param name="consumers">The same-scope consumers to redirect to an isolated ScriptableObject copy, when applicable.</param>
+        /// <param name="consumersReadLive">Whether those consumers have been reviewed to read the selected reference live.</param>
         public void Configure(UnityEngine.Object target, SettingsFieldBinding[] bindings, SettingsConsumerBinding[] consumers = null, bool consumersReadLive = false)
         {
             if (_runtimeTarget != null) throw new InvalidOperationException("Stop this runtime connection before editing it.");
@@ -108,8 +118,8 @@ namespace Geurts.GameForge.Settings
         private void Lease(UnityEngine.Object target, string path)
         {
             var key = (target, path);
-            if (Writers.TryGetValue(key, out var existing) && existing != null) throw new InvalidOperationException("Another Settings connection already owns " + target.name + " → " + path + ".");
-            Writers[key] = this; _releaseLeases.Add(() => { if (Writers.TryGetValue(key, out var current) && current == this) Writers.Remove(key); });
+            if (_writers.TryGetValue(key, out var existing) && existing != null) throw new InvalidOperationException("Another Settings connection already owns " + target.name + " → " + path + ".");
+            _writers[key] = this; _releaseLeases.Add(() => { if (_writers.TryGetValue(key, out var current) && current == this) _writers.Remove(key); });
         }
         private void PrepareRuntime()
         {
@@ -123,8 +133,8 @@ namespace Geurts.GameForge.Settings
             else
             {
                 var key = (_target, transform.parent != null ? transform.parent : transform);
-                if (Copies.TryGetValue(key, out var existing) && existing != null) throw new InvalidOperationException("This source already has a runtime copy in the selected scope. Combine its fields and consumers in one connection.");
-                Copies[key] = this; _releaseLeases.Add(() => { if (Copies.TryGetValue(key, out var current) && current == this) Copies.Remove(key); });
+                if (_copies.TryGetValue(key, out var existing) && existing != null) throw new InvalidOperationException("This source already has a runtime copy in the selected scope. Combine its fields and consumers in one connection.");
+                _copies[key] = this; _releaseLeases.Add(() => { if (_copies.TryGetValue(key, out var current) && current == this) _copies.Remove(key); });
                 foreach (var consumer in _consumers)
                 {
                     if (!consumer.Consumer.gameObject.scene.IsValid() || consumer.Consumer.gameObject.scene != gameObject.scene) throw new InvalidOperationException("The selected consumer belongs to another runtime scope.");
@@ -145,6 +155,7 @@ namespace Geurts.GameForge.Settings
             Status = "Connected to " + _runtimeTarget.name + ". Values activate through Settings.";
         }
         /// <summary>Creates inert adapters; registration neither redirects consumers nor applies values.</summary>
+        /// <returns>An inert provider whose values activate only after the runtime connection is ready.</returns>
         public override IForgeSettingsProvider CreateProvider()
         {
             ValidateConfiguration(); var provider = new OwnedProvider(this); _providers.Add(provider); return provider;
@@ -168,6 +179,8 @@ namespace Geurts.GameForge.Settings
             private bool _disposed;
             public string Owner { get; }
             public IReadOnlyList<ForgeSettingRegistration> Settings { get; }
+            /// <summary>Creates inert adapters for the validated connection without redirecting consumers or applying values.</summary>
+            /// <param name="connection">The validated connection that owns these inert adapters.</param>
             public OwnedProvider(SettingsTargetConnection connection)
             {
                 _connection = connection; Owner = connection._bindings[0].Definition.Describe().Owner;
@@ -195,6 +208,7 @@ namespace Geurts.GameForge.Settings
                 }
                 Settings = registrations.AsReadOnly();
             }
+            /// <summary>Restores owned values where still applicable and releases this connection’s provider registrations.</summary>
             public void Dispose()
             {
                 if (_disposed) return;
@@ -214,6 +228,6 @@ namespace Geurts.GameForge.Settings
         }
         private void OnDisable() { if (_registry != null) _registry.Changed -= ReconnectRuntime; _registry = null; ReleaseRuntime(); NotifyConnectionChanged(); }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetLeases() { Writers.Clear(); Copies.Clear(); }
+        private static void ResetLeases() { _writers.Clear(); _copies.Clear(); }
     }
 }

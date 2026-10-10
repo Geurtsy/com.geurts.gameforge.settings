@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1 - 2026-10-10
+
+Add meaningful target, binding and live-consumer tooltips and public method descriptions. Preserve serialized names, source asset isolation and supported field paths.
+
 ## 0.7.0 - 2026-10-07
 
 - Add versioned AI capability declarations and a documentation/source-evidence release gate.

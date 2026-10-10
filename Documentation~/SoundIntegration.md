@@ -1,4 +1,4 @@
-# Optional Sound integration - Settings 0.2.1 / Audio 0.7.0
+# Optional Sound integration - Settings 0.2.1 / Audio 0.7.1
 Settings owns pending proposals and accepted player configuration. Audio owns the actual FMOD effects. Both current packages depend only on God 0.35.0 or newer as a Geurts brick; neither requires the other. The neutral integration contracts were introduced in God 0.20.0. Install the published Git packages through God. FMOD for Unity remains an independently supplied prerequisite of Audio.
 
 ## Supplied owner contract
@@ -21,7 +21,7 @@ Generic coordinator tests use labelled fake providers for transaction faults and
 ```json
 {
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.7.0",
+  "packageVersion": "0.7.1",
   "dependencies": {
     "com.geurts.gameforge.god": "0.35.0",
     "com.unity.modules.uielements": "1.0.0",
