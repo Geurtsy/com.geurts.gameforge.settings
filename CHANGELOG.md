@@ -1,4 +1,10 @@
 # Changelog
+## 0.7.2
+
+- Route current installation selection through the Commandments catalogue; retain dependency minimums.
+- Add practical integration setup, lifecycle, failures and cleanup with release-matched source/validation.
+- Built-in Unity sound integration is the default; FMOD remains optional.
+
 
 ## 0.7.1 - 2026-10-10
 
