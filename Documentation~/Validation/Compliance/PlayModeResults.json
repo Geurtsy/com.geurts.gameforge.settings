@@ -1,0 +1,14 @@
+{
+  "kind": "PlayMode",
+  "testedCandidateCommit": "2177d403a89b1ff879c4373268ef752d2438182f",
+  "passed": 1,
+  "failed": 0,
+  "skipped": 0,
+  "wholeRunResultFileSha256": "826ace7dfcf35c5a7fec65123528121e6920f67e9255ad3dce99439762f4c5de",
+  "cases": [
+    {
+      "name": "Geurts.GameForge.Settings.Tests.SettingsSafetyPlayModeTests.ConfirmationTimeoutRestoresAtTimeScaleZero",
+      "result": "Passed"
+    }
+  ]
+}
