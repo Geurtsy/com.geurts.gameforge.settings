@@ -1,11 +1,11 @@
 {
   "kind": "full",
   "unityVersion": "6000.6.3f1",
-  "testedCandidateCommit": "5157be162258071a127bd28f56d882edf58ce360",
-  "startUtc": "2026-10-10 23:10:15Z",
-  "endUtc": "2026-10-10 23:10:54Z",
-  "wholeRunResultSha256": "1bcc013974f88ebbe44fb29ed39a1a4baa06965e0ff39a02acef115ef4ebecbd",
-  "passed": 116,
+  "testedCandidateCommit": "53b4b12d5e15d9751fc187a8d132e9d0a0a40e61",
+  "startUtc": "2026-10-11 00:22:46Z",
+  "endUtc": "2026-10-11 00:23:23Z",
+  "wholeRunResultSha256": "b93de884c9d244b97b39ff0dfea134ef7cb3b1b168ca7910d8f7ff8bcebeba69",
+  "passed": 117,
   "failed": 0,
   "skipped": 0,
   "cases": [
@@ -586,6 +586,11 @@
     },
     {
       "name": "Geurts.GameForge.Settings.Tests.SettingsStorageHardeningTests.WindowsReservedNamesAreRejected(\"Backups/COM1.txt\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Examples.Tests.SettingsIntegrationRecipeTests.ReviewedSettingPersistsWithoutImplicitApplication",
       "result": "Passed",
       "reason": null
     }
