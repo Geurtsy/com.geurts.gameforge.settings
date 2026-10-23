@@ -2,6 +2,8 @@
 
 ## 0.7.4 - 2026-10-23
 
+- Replace missing Getting Started references with actual authoring and storage guides.
+
 - Add concise task-based reading routes and preserve current installation, consent and compatibility boundaries.
 ## 0.7.3 — 2026-10-11
 
