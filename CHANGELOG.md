@@ -1,4 +1,8 @@
 # Changelog
+
+## 0.7.4 - 2026-10-23
+
+- Add concise task-based reading routes and preserve current installation, consent and compatibility boundaries.
 ## 0.7.3 — 2026-10-11
 
 - Validate the complete asset destination chain and Unity creation identities before committing Settings setup.

@@ -4,7 +4,7 @@ See [release capabilities and supported AI usage](Documentation~/AIUsability.md)
 
 This release requires **God 0.38.3**. Optional peer integrations retain their existing boundaries.
 
-**Version:** 0.7.3 preview · **Package:** com.geurts.gameforge.settings · **Unity:** 6000.6.3f1
+**Version:** 0.7.4 preview · **Package:** com.geurts.gameforge.settings · **Unity:** 6000.6.3f1
 
 ## Implemented scope
 
@@ -61,7 +61,7 @@ Use [Authoring](Documentation~/Authoring.md) for the Editor-only setup workflow 
 ```json
 {
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.7.3",
+  "packageVersion": "0.7.4",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",

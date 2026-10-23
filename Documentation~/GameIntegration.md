@@ -4,7 +4,7 @@ Select the latest compatible released package and its exact immutable Git source
 
 ## Author settings or extend a game target
 
-1. Enable Settings and configure its no-code assets, menu presentation and supported built-in providers through the current Getting Started guide. Complete bootstrap startup and storage readiness. Audio is an optional provider; see [sound integration](SoundIntegration.md) for the built-in default.
+1. Enable Settings and configure its no-code assets, menu presentation and supported built-in providers through [Settings authoring](Authoring.md#quick-start). Complete bootstrap startup and [storage readiness](StorageAndApi.md#files-and-defaults). Audio is an optional provider; see [sound integration](SoundIntegration.md) for the built-in default.
 2. Use the existing service for game extensions. GameEffectSetting registers a concrete custom visual-effect intensity with target read/apply/restore callbacks. Construct once per live target; default construction only registers metadata, while Settings controls initialization and retained-value application. New custom IDs use lower_snake_case segments in the required owner-qualified schema.
 3. Stage a value from zero to one, inspect the returned rejection string and let the user review the draft. Stage changes no target. Cancel discards the whole Settings draft through the owner. Only call ApplyReviewedDraftAsync after the user confirms that draft: Apply commits all pending settings, including other providers' proposals.
 4. Inspect Saved, Error, Conflicts, per-setting Outcomes and Snapshot effective/persisted values. Display errors independently of optional logging. Dispose the registration when the target disappears; saved values remain owned by Settings. Recreate the target provider on its next lifecycle.
@@ -68,7 +68,7 @@ The paired [recipe test](../Tools~/Examples/GameIntegrationRecipeTests.cs) is im
 ```json
 {
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.7.3",
+  "packageVersion": "0.7.4",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",
