@@ -16,6 +16,7 @@ After the current Commandments entry and manifest, select the row matching the t
 | Connect game-specific settings | [Read this section](GameIntegration.md) |
 | Understand storage and recovery | [Read this section](StorageAndApi.md) |
 | Connect optional audio | [Read this section](SoundIntegration.md) |
+| Validate this owner (maintainers) | [Release gate](../Tools~/Validate-Release.ps1) and [recorded evidence](AIUsabilityValidation.json) |
 
 ## Supported operations
 
