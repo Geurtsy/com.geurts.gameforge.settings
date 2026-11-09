@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.5 - 2026-11-09
+
+- Fix Unity6.6 compiler compatibility in the owning source while preserving serialized defaults, explicit import consent and public behavior.
+
 ## 0.7.4 - 2026-10-23
 
 - Replace missing Getting Started references with actual authoring and storage guides.

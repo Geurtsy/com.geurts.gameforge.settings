@@ -20,7 +20,7 @@ Removing or stopping either brick retains user-authored assets and saved setting
 ```json
 {
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.7.4",
+  "packageVersion": "0.7.5",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",

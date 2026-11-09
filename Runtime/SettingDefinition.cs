@@ -29,7 +29,7 @@ namespace Geurts.GameForge.Settings
         [SerializeField, Tooltip("Preferred representation: empty for automatic, or slider for a bounded numeric setting."), ForgeSection("Presentation"), BoxGroup("Presentation/Values", false)]
         private string _uiHint = "";
         [SerializeField, Tooltip("Hide from normal player menus outside a development build."), ForgeSection("Presentation"), BoxGroup("Presentation/Values", false)]
-        private bool _developerOnly;
+        private bool _developerOnly = default;
         [SerializeField, Tooltip("Maximum permitted plain-text length."), ForgeSection("Value"), BoxGroup("Value/Values", false), Range(1, 32768)]
         private int _maximumLength = 32768;
         [SerializeField, Tooltip("Position within the category."), ForgeSection("Presentation"), BoxGroup("Presentation/Values", false)]
@@ -39,7 +39,7 @@ namespace Geurts.GameForge.Settings
         [SerializeField, LabelText("Show in Auto Settings Menu"), Tooltip("Include in Auto Settings Menu. Hidden settings remain registered and validated."), ForgeSection("Presentation"), BoxGroup("Presentation/Values", false)]
         private bool _exposed = true;
         [SerializeField, Tooltip("Hide unavailable controls; otherwise disable them with the reason."), ForgeSection("Presentation"), BoxGroup("Presentation/Values", false)]
-        private bool _hideUnavailable;
+        private bool _hideUnavailable = default;
         [SerializeField, Tooltip("Allow inclusion in custom user presets."), ForgeSection("Presentation"), BoxGroup("Presentation/Values", false)]
         private bool _presetEligible = true;
         [SerializeField, Tooltip("Closed primitive type or an explicitly supported structured codec."), ForgeSection("Value"), BoxGroup("Value/Values", false)]
@@ -53,7 +53,7 @@ namespace Geurts.GameForge.Settings
         [SerializeField, Tooltip("Maximum numeric value."), ForgeSection("Value"), BoxGroup("Value/Values", false)]
         private double _maximum = 1000;
         [SerializeField, Tooltip("Numeric step. Zero permits any finite value within range."), ForgeSection("Value"), BoxGroup("Value/Values", false), MinValue(0)]
-        private double _step;
+        private double _step = default;
         [SerializeField, Tooltip("Stable, non-localized choice identities."), ForgeSection("Value"), BoxGroup("Value/Values", false)]
         private string[] _choices = Array.Empty<string>();
         [SerializeField, Tooltip("Explicit owner activation boundary."), ForgeSection("Application"), BoxGroup("Application/Values", false)]
@@ -61,9 +61,9 @@ namespace Geurts.GameForge.Settings
         [SerializeField, Tooltip("Optional disjoint linked group. Members must use one timing and support restoration."), ForgeSection("Application"), BoxGroup("Application/Values", false)]
         private string _group = "";
         [SerializeField, Tooltip("Optional reusable linked transaction. Its identity and timing override the inline fields."), ForgeSection("Application"), BoxGroup("Application/Values", false)]
-        private SettingsLinkedGroup _groupAsset;
+        private SettingsLinkedGroup _groupAsset = default;
         [SerializeField, Tooltip("External adapters must be explicitly acknowledged. Required providers must be included by the game's provider host."), ForgeSection("Application"), BoxGroup("Application/Values", false)]
-        private bool _optionalProvider;
+        private bool _optionalProvider = default;
         public bool OptionalProvider => _optionalProvider;
         [SerializeField, Tooltip("Prerequisite setting identities applied before this setting."), ForgeSection("Application"), BoxGroup("Application/Values", false)]
         private string[] _dependencies = Array.Empty<string>();

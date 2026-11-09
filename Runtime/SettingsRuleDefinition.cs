@@ -13,11 +13,11 @@ namespace Geurts.GameForge.Settings
     public sealed class SettingsRuleDefinition : ScriptableObject
     {
         [SerializeField, Tooltip("Safe built-in rule operation."), ForgeSection("Rule"), BoxGroup("Rule/Values", false)]
-        private SETTINGS_RULE_KIND _kind;
+        private SETTINGS_RULE_KIND _kind = default;
         [SerializeField, Tooltip("First participating setting."), Required, ForgeSection("Rule"), BoxGroup("Rule/Values", false)]
-        private SettingDefinition _left;
+        private SettingDefinition _left = default;
         [SerializeField, Tooltip("Second participating setting."), Required, ForgeSection("Rule"), BoxGroup("Rule/Values", false)]
-        private SettingDefinition _right;
+        private SettingDefinition _right = default;
         [SerializeField, Tooltip("Invariant first-setting value that activates Requires or Incompatible With."), ForgeSection("Rule"), BoxGroup("Rule/Values", false)]
         private string _when = "true";
         [SerializeField, Tooltip("Required or incompatible second-setting value."), ForgeSection("Rule"), BoxGroup("Rule/Values", false)]
@@ -27,7 +27,7 @@ namespace Geurts.GameForge.Settings
         [SerializeField, Tooltip("Additional typed activation conditions. At most sixteen; no code expressions are evaluated."), ForgeSection("Conditions"), BoxGroup("Conditions/Values", false)]
         private Condition[] _conditions = Array.Empty<Condition>();
         [SerializeField, Tooltip("Any condition, including the first setting's When value, activates the rule. Otherwise all must match."), ForgeSection("Conditions"), BoxGroup("Conditions/Values", false)]
-        private bool _anyCondition;
+        private bool _anyCondition = default;
         /// <summary>One declarative condition controlling when the containing settings rule applies.</summary>
         [Serializable]
         public sealed class Condition

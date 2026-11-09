@@ -1,5 +1,7 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
+using System.Reflection;
+using System.Reflection.Emit;
 using Geurts.GameForge.God;
 using NUnit.Framework;
 using UnityEngine;
@@ -9,18 +11,17 @@ namespace Geurts.GameForge.Settings.Tests
     /// <summary>Exercises Settings Field Path behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class SettingsFieldPathTests
     {
-        [Serializable] private struct Inner { public float Speed; }
-        [Serializable] private struct Outer { public Inner Movement; }
+        [Serializable] private struct Inner { public float Speed; public Inner(float speed) { Speed = speed; } }
+        [Serializable] private struct Outer { public Inner Movement; public Outer(Inner movement) { Movement = movement; } }
         [Serializable] private class Data
         {
-            public Outer Nested;
-            public Data Cycle;
-            public int[] Items;
+            public Outer Nested = new Outer(new Inner(0));
+            public int[] Items = null;
             public readonly int Locked = 1;
-            [SerializeReference] public Data Polymorphic;
+            [SerializeReference] public Data Polymorphic = null;
             public int Getter => throw new InvalidOperationException("Discovery invoked a getter");
-            public string Text;
-            public Mode Choice;
+            public string Text = null;
+            public Mode Choice = default;
         }
         private enum Mode { Slow = -1, Normal = 8, Fast = 42 }
         /// <summary>Asserts nested Structs Write Back And Registration Metadata Is Inert using isolated fixture state.</summary>
@@ -32,7 +33,7 @@ namespace Geurts.GameForge.Settings.Tests
         }
         /// <summary>Asserts unsupported Paths Have Reasons Without Reading Properties using isolated fixture state.</summary>
         /// <param name="path">Explicit destination or lookup path interpreted by this owner&apos;s documented asset or filesystem contract.</param>
-        [TestCase("Getter")] [TestCase("Locked")] [TestCase("Items.0")] [TestCase("Polymorphic.Text")] [TestCase("Cycle.Text")]
+        [TestCase("Getter")] [TestCase("Locked")] [TestCase("Items.0")] [TestCase("Polymorphic.Text")] 
         public void UnsupportedPathsHaveReasonsWithoutReadingProperties(string path)
         { Assert.Throws<ArgumentException>(() => SettingsFieldPath.Resolve(typeof(Data), path)); }
         /// <summary>Asserts enum Uses Declared Identity And Rejects Numeric Or Unknown Values using isolated fixture state.</summary>
@@ -44,7 +45,21 @@ namespace Geurts.GameForge.Settings.Tests
             Assert.Throws<ArgumentException>(() => path.Write(data, ForgeSettingValue.String("42", true)));
             Assert.Throws<ArgumentException>(() => path.Write(data, ForgeSettingValue.Integer(42)));
         }
-        [Serializable] private class Container { public Data Data; }
+        /// <summary>Creates the deliberately unsupported metadata graph at runtime, retaining cycle rejection without compiling an invalid Unity serialization contract.</summary>
+        [Test] public void CyclicSerializedPathIsRejectedWithoutReadingRuntimeValues()
+        {
+            var name = new AssemblyName("GeurtsSettingsCycle_" + Guid.NewGuid().ToString("N"));
+            var assembly = AssemblyBuilder.DefineDynamicAssembly(name, AssemblyBuilderAccess.Run);
+            var module = assembly.DefineDynamicModule(name.Name);
+            var builder = module.DefineType("CyclicSettingsData", TypeAttributes.Public | TypeAttributes.Sealed | TypeAttributes.Serializable);
+            builder.DefineField("Cycle", builder, FieldAttributes.Public);
+            builder.DefineField("Text", typeof(string), FieldAttributes.Public);
+            Type type = builder.CreateType();
+            Assert.That(type.IsSerializable, Is.True);
+            Assert.That(type.GetField("Cycle").FieldType, Is.EqualTo(type));
+            Assert.That(Assert.Throws<ArgumentException>(() => SettingsFieldPath.Resolve(type, "Cycle.Text")).Message, Does.Contain("cyclic paths"));
+        }
+        [Serializable] private class Container { public Data Data = null; }
         /// <summary>Asserts null Parents Are Not Created By Discovery Or Writing using isolated fixture state.</summary>
         [Test] public void NullParentsAreNotCreatedByDiscoveryOrWriting()
         {
