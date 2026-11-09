@@ -12,7 +12,7 @@ namespace Geurts.GameForge.Settings
         [SerializeField, ForgeSection("Authoring"), BoxGroup("Authoring/Values", false), Required, Tooltip("Stable linked transaction identity. All members restore together when an application fails.")]
         private string _id = "game.linked";
         [SerializeField, ForgeSection("Authoring"), BoxGroup("Authoring/Values", false), Tooltip("Shared activation timing. Mixed timings are rejected.")]
-        private FORGE_SETTING_TIMING _timing;
+        private FORGE_SETTING_TIMING _timing = default;
         public string Id => _id;
         public FORGE_SETTING_TIMING Timing => _timing;
     }

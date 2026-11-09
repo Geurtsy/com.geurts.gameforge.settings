@@ -13,7 +13,7 @@ namespace Geurts.GameForge.Settings.Universal
     public sealed class SettingsCameraConnection : SettingsProviderSource
     {
         [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false), Tooltip("Explicit scene camera using URP post-processing.")]
-        private UniversalAdditionalCameraData _camera;
+        private UniversalAdditionalCameraData _camera = default;
         [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false), Tooltip("Camera definitions sharing one owner, with universal.camera.* adapter keys.")]
         private SettingDefinition[] _definitions = Array.Empty<SettingDefinition>();
         /// <summary>Builds inert owned adapters that restore only assignments they still own.</summary>

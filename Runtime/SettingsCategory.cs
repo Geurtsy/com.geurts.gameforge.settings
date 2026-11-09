@@ -15,7 +15,7 @@ namespace Geurts.GameForge.Settings
         [SerializeField, ForgeSection("Authoring"), BoxGroup("Authoring/Values", false), Required, Tooltip("Player-facing category heading.")]
         private string _label = "General";
         [SerializeField, ForgeSection("Authoring"), BoxGroup("Authoring/Values", false), Tooltip("Category ordering before individual control ordering.")]
-        private int _order;
+        private int _order = default;
         public string Id => _id;
         public string Label => _label;
         public int Order => _order;

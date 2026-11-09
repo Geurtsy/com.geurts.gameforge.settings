@@ -17,9 +17,9 @@ namespace Geurts.GameForge.Settings
         [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false), Required, Tooltip("Stable owner identity for action and binding GUIDs.")]
         private string _owner = "game.controls";
         [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false), Required, Tooltip("The explicit gameplay PlayerInput owner that adopts the private runtime clone.")]
-        private PlayerInput _player;
+        private PlayerInput _player = default;
         [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false), Required, Tooltip("Authored action source. Never modified by player rebinding.")]
-        private InputActionAsset _source;
+        private InputActionAsset _source = default;
         [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false), Tooltip("Gameplay maps eligible for rebinding. Do not include the separate UI/emergency navigation maps.")]
         private string[] _gameplayMaps = Array.Empty<string>();
         [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false), Tooltip("Maps that the game may enable simultaneously. Cross-map duplicate detection uses these plus currently enabled maps.")]

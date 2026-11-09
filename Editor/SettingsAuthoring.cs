@@ -16,7 +16,7 @@ namespace Geurts.GameForge.Settings.Editor
     public static class SettingsAuthoring
     {
         /// <summary>Test seam for rollback assertions; absent in ordinary execution.</summary>
-        internal static Action<string> CommitCheckpoint;
+        internal static Action<string> CommitCheckpoint = default;
         /// <summary>Builds an actionable review of the selected settings inputs without committing assets or consumer changes.</summary>
         /// <param name="draft">Caller-supplied SettingsSetupDraft input selecting the draft for this operation.</param>
         /// <returns>The SettingsSetupReview result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>

@@ -12,13 +12,13 @@ namespace Geurts.GameForge.Settings.Universal
     public sealed class SettingsUniversalConnection : SettingsProviderSource
     {
         [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false), Tooltip("Enable for Volume settings; otherwise binds active URP asset configuration.")]
-        private bool _volumeSettings;
+        private bool _volumeSettings = default;
         [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false), Tooltip("Explicit definitions with supported URP or Volume adapter keys and one shared owner.")]
         private SettingDefinition[] _definitions = Array.Empty<SettingDefinition>();
         [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false), Tooltip("Explicit runtime Volume owner, required for Volume settings.")]
-        private Volume _volume;
+        private Volume _volume = default;
         [SerializeField, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false), Tooltip("Explicit URP camera, required for Volume settings.")]
-        private UniversalAdditionalCameraData _camera;
+        private UniversalAdditionalCameraData _camera = default;
         /// <summary>Builds inert adapters; runtime clones are created only when an accepted value actually changes.</summary>
         /// <returns>An inert provider whose registration does not apply effects.</returns>
         public override IForgeSettingsProvider CreateProvider()
