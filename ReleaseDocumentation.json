@@ -15,7 +15,8 @@
     "Documentation~/AuthoringValidation.md",
     "Documentation~/BeginnerInterfaceValidation.md",
     "Documentation~/SettingsUXValidation.md",
-    "Documentation~/Validation.md"
+    "Documentation~/Validation.md",
+    "Documentation~/History/AIUsabilityValidation-0.7.4.json"
   ],
   "examples": [
     {
