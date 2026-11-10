@@ -99,7 +99,7 @@ Authoring errors have stable codes, human messages, suggested actions and object
 ```json
 {
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.7.5",
+  "packageVersion": "0.7.6",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",
