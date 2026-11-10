@@ -1,0 +1,67 @@
+{
+  "packageId": "com.geurts.gameforge.settings",
+  "packageVersion": "0.7.6",
+  "documentationAuthorityCommit": "b87cc14388414faea0a06b3cd193bd17bb7f6baf",
+  "previousReleaseCommit": "06c440c9432149bc3f2d22041215f9b2d138ab52",
+  "previousVersion": "0.7.5",
+  "changedCSharp": [
+    "Runtime/SettingsBrick.cs"
+  ],
+  "csharpChangeScope": "Version string only; all other normalized C# text and owned C# inventory match the prior published release.",
+  "metadataGuid": "ea04236df2048bf4e938c87dd0ef672b",
+  "metadataGenerator": "Unity 6000.6.8f1 AssetDatabase import",
+  "metadataSha256": "a7a07b41b07e327239cdac2187b9ad9eb5932c07c25dd8ceea658920705f44f7",
+  "compilerUnityVersion": "6000.6.3f1",
+  "compilerDiagnosticPolicy": "native-default-diagnostics-v1",
+  "assemblies": [
+    {
+      "assembly": "Geurts.GameForge.Settings",
+      "owner": "com.geurts.gameforge.settings",
+      "exitCode": 0,
+      "diagnostics": []
+    },
+    {
+      "assembly": "Geurts.GameForge.Settings.Editor",
+      "owner": "com.geurts.gameforge.settings",
+      "exitCode": 0,
+      "diagnostics": []
+    },
+    {
+      "assembly": "Geurts.GameForge.Settings.PlayMode.Tests",
+      "owner": "com.geurts.gameforge.settings",
+      "exitCode": 0,
+      "diagnostics": []
+    },
+    {
+      "assembly": "Geurts.GameForge.Settings.Editor.Tests",
+      "owner": "com.geurts.gameforge.settings",
+      "exitCode": 0,
+      "diagnostics": []
+    }
+  ],
+  "compilerSummarySha256": "9e6836b4e8fda9a1bff9aa1030297c8ca3adf80f7d83e11a921bdaffcf124dd6",
+  "compilerEvidencePath": "C:/gfmeta/compiler-summary.json",
+  "priorFunctionalEvidence": "previous-validation.json",
+  "reuseScope": "Prior functional/recipe results remain historical reused evidence for unchanged implementation and inputs. No new test execution or visual waiver is claimed. Candidate C# compilation is fresh. Diagnostics TMP resource import was not re-exercised.",
+  "consumerState": "Unchanged; explicit package update and confirmation still required.",
+  "recordedUtc": "2026-11-10T23:17:26.824593+00:00",
+  "immutableMetadataImport": {
+    "unityVersion": "6000.6.8f1",
+    "passed": true,
+    "scope": "Asset-only Git fixtures carry the exact AGENTS.md and Unity-generated .meta bytes. They do not contain runtime/Editor implementation and do not establish complete owner dependency or live-consumer acceptance.",
+    "importedOwners": 11,
+    "missingSidecarNegativeControlReproducedOriginalError": true,
+    "sourceNormalization": "Git CRLF/LF checkout normalization only; normalized text and GUID match.",
+    "logSha256": "594d2460bb2296e467bc4732d667174fb837d6efb373da20db09acd3fde8fe15",
+    "releaseGateNegativeControls": [
+      {
+        "case": "missing AGENTS.md.meta",
+        "rejected": true
+      },
+      {
+        "case": "malformed metadata GUID",
+        "rejected": true
+      }
+    ]
+  }
+}
