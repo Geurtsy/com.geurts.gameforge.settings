@@ -120,7 +120,8 @@ namespace Geurts.GameForge.Settings.Editor
                 var existing = request.Scope.GetComponentsInChildren<SettingsAutomaticSetupConnection>(true);
                 if (existing.Length > 1) throw new InvalidOperationException("This scope contains multiple automatic setups. Select their individual parent scopes.");
                 plan.Existing = existing.SingleOrDefault();
-                if (plan.Existing != null && (plan.Existing.Catalogue != request.Catalogue || plan.Existing.Host == null)) plan.Errors.Add("Select this setup's existing catalogue and repair its missing host before continuing.");
+                if (plan.Existing != null && (plan.Existing.Catalogue == null || plan.Existing.Catalogue != request.Catalogue || plan.Existing.Host == null)) plan.Errors.Add("Select this setup's existing catalogue and repair any missing catalogue or host before continuing.");
+                if (request.Catalogue != null && Resources.FindObjectsOfTypeAll<SettingsAutomaticSetupConnection>().Any(connection => connection != plan.Existing && connection.Catalogue == request.Catalogue && connection.gameObject.scene.IsValid() && connection.gameObject.scene.isLoaded)) plan.Errors.Add("This catalogue already has an automatic provider setup in another loaded scope. Select its owning scope to avoid duplicate runtime registration.");
                 if (plan.Existing != null && (!plan.Existing.gameObject.activeInHierarchy || plan.Existing.Host == null || !plan.Existing.Host.enabled)) plan.Errors.Add("Enable this setup's existing provider root and host before continuing.");
                 if (request.Catalogue != null && (!AssetDatabase.GetAssetPath(request.Catalogue).StartsWith("Assets/_Project/", StringComparison.Ordinal) || !AssetDatabase.GetAssetPath(request.Catalogue).Contains("/Resources/", StringComparison.Ordinal))) plan.Errors.Add("Choose a first-party Resources catalogue.");
                 Engine(plan);
@@ -314,7 +315,7 @@ namespace Geurts.GameForge.Settings.Editor
                 if (existing != null)
                 {
                     var actual = existing.Describe(); var expected = definition.Describe();
-                    if (existing.Adapter != definition.Adapter || actual.Owner != expected.Owner || actual.Default.Codec != expected.Default.Codec || actual.Group != expected.Group || actual.DisplayRisky != expected.DisplayRisky) plan.Errors.Add("Existing setting has an incompatible owner or adapter: " + definition.Id);
+                    if (existing.Adapter != definition.Adapter || actual.Owner != expected.Owner || actual.Default.Codec != expected.Default.Codec || actual.Group != expected.Group || actual.DisplayRisky != expected.DisplayRisky || !actual.Choices.SequenceEqual(expected.Choices)) plan.Errors.Add("Existing setting has an incompatible owner or adapter: " + definition.Id);
                     if (plan.Request.Catalogue == null || !plan.Request.Catalogue.Definitions.Contains(existing)) plan.Errors.Add("Select the existing catalogue containing " + definition.Id + " to avoid duplicate runtime registration.");
                 }
                 else { string reason = ForgeAssetDestination.InspectNew(DefinitionPath(plan.Request, definition), true); if (reason != null) plan.Errors.Add(reason); }
@@ -424,6 +425,6 @@ namespace Geurts.GameForge.Settings.Editor
         /// <summary>Creates a stable lowercase identity fragment for new settings.</summary>
         private static string Slug(string value) => value.ToLowerInvariant().Replace(' ', '_');
         /// <summary>Reports an actionable authoring failure without writing to the Console.</summary>
-        private static void Fail(ForgeAuthoringResult result, string message) => result.Issues.Add(new ForgeAuthoringIssue("automatic.settings.setup_failed", message, "Correct the setup and review again."));
+        private static void Fail(ForgeAuthoringResult result, string message) => result.Issues.Add(new ForgeAuthoringIssue("automatic_setup_failed", message, "Correct the setup and review again."));
     }
 }
