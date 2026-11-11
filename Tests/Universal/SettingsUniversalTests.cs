@@ -1,18 +1,86 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System.Linq;
+using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Geurts.GameForge.God;
+using Geurts.GameForge.Settings.Editor;
 using Geurts.GameForge.Settings.Universal;
 using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using Object = UnityEngine.Object;
 
 namespace Geurts.GameForge.Settings.Tests
 {
     /// <summary>Tests real active URP asset isolation and capability checks without changing authored pipeline data.</summary>
     public sealed class SettingsUniversalTests
     {
+        /// <summary>Exercises automatic URP wiring and real Apply/cleanup while retaining authored pipeline and Volume values.</summary>
+        [Test]
+        public async Task AutomaticSetupConnectsPipelineAndVolumeWithoutEditingSources()
+        {
+            BrickHost.Initialize();
+            var scene = EditorSceneManager.NewPreviewScene();
+            var scope = new GameObject("CTRL_Settings_RenderingFixture"); UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(scope, scene);
+            var camera = scope.AddComponent<Camera>(); var cameraData = scope.AddComponent<UniversalAdditionalCameraData>(); cameraData.renderPostProcessing = true;
+            var volume = scope.AddComponent<Volume>(); volume.isGlobal = true;
+            var profile = ScriptableObject.CreateInstance<VolumeProfile>(); var bloom = profile.Add<Bloom>(true); bloom.intensity.value = 1; volume.sharedProfile = profile;
+            var renderer = ScriptableObject.CreateInstance<UniversalRendererData>();
+            var pipeline = UniversalRenderPipelineAsset.Create(renderer);
+            var previousGlobal = GraphicsSettings.defaultRenderPipeline; var previousQuality = QualitySettings.renderPipeline;
+            string folder = "Assets/_Project/Testing/Fixtures/Rendering" + Guid.NewGuid().ToString("N");
+            var providers = new List<IForgeSettingsProvider>();
+            try
+            {
+                QualitySettings.renderPipeline = null; GraphicsSettings.defaultRenderPipeline = pipeline;
+                string originalPipeline = JsonUtility.ToJson(pipeline); string originalProfile = JsonUtility.ToJson(profile);
+                var request = new SettingsAutomaticSetupRequest { Scope = scope, Camera = camera, AssetFolder = folder, IncludeDisplay = false, IncludeInput = false, IncludeRendering = true };
+                using (var review = SettingsAutomaticSetup.Review(request))
+                {
+                    Assert.That(review.CanCommit, Is.True, string.Join("\n", review.Errors));
+                    Assert.That(review.Definitions.Any(definition => definition.Adapter == "universal.renderScale"), Is.True);
+                    Assert.That(review.Definitions.Any(definition => definition.Adapter == "volume.bloom"), Is.True);
+                    Assert.That(GraphicsSettings.defaultRenderPipeline, Is.SameAs(pipeline)); Assert.That(bloom.intensity.value, Is.EqualTo(1));
+                    var result = SettingsAutomaticSetup.Commit(review); Assert.That(result.Succeeded, Is.True, string.Join("\n", result.Issues));
+                }
+                var setup = scope.GetComponentInChildren<SettingsAutomaticSetupConnection>();
+                Assert.That(setup.Host.Sources.OfType<SettingsUniversalConnection>().Count(), Is.EqualTo(2));
+                foreach (var source in setup.Host.Sources) providers.Add(source.CreateProvider());
+                var scale = request.Catalogue.Definitions.Single(definition => definition.Adapter == "universal.renderScale");
+                var intensity = request.Catalogue.Definitions.Single(definition => definition.Adapter == "volume.bloom");
+                string owner = scale.Describe().Owner;
+                using (var service = new SettingsService())
+                using (service.Register(new SettingsProvider(owner, providers.Where(provider => provider.Owner == owner).SelectMany(provider => provider.Settings))))
+                {
+                    service.ConfigureStorage(new SettingsMemoryStore());
+                    Assert.That(service.Stage(scale.Id, ForgeSettingValue.Float(0.8f)), Is.Null);
+                    Assert.That(service.Stage(intensity.Id, ForgeSettingValue.Float(2)), Is.Null);
+                    Assert.That(GraphicsSettings.defaultRenderPipeline, Is.SameAs(pipeline)); Assert.That(volume.sharedProfile, Is.SameAs(profile));
+                    await service.ApplyAsync(); Assert.That(service.HasPending, Is.False);
+                    Assert.That(((UniversalRenderPipelineAsset)GraphicsSettings.defaultRenderPipeline).renderScale, Is.EqualTo(0.8f));
+                    Assert.That(volume.sharedProfile.TryGet<Bloom>(out var applied), Is.True); Assert.That(applied.intensity.value, Is.EqualTo(2));
+                    Assert.That(JsonUtility.ToJson(pipeline), Is.EqualTo(originalPipeline)); Assert.That(JsonUtility.ToJson(profile), Is.EqualTo(originalProfile)); Assert.That(bloom.intensity.value, Is.EqualTo(1));
+                }
+                foreach (var provider in providers) (provider as IDisposable)?.Dispose(); providers.Clear();
+                Assert.That(GraphicsSettings.defaultRenderPipeline, Is.SameAs(pipeline)); Assert.That(volume.sharedProfile, Is.SameAs(profile));
+                using (var repeat = SettingsAutomaticSetup.Review(request))
+                { var result = SettingsAutomaticSetup.Commit(repeat); Assert.That(result.Succeeded, Is.True, string.Join("\n", result.Issues)); Assert.That(result.Created, Is.Empty); }
+            }
+            finally
+            {
+                foreach (var provider in providers) (provider as IDisposable)?.Dispose();
+                GraphicsSettings.defaultRenderPipeline = previousGlobal; QualitySettings.renderPipeline = previousQuality;
+                EditorSceneManager.ClosePreviewScene(scene);
+                foreach (var component in profile.components) UnityEngine.Object.DestroyImmediate(component);
+                UnityEngine.Object.DestroyImmediate(profile); UnityEngine.Object.DestroyImmediate(pipeline); UnityEngine.Object.DestroyImmediate(renderer);
+                if (AssetDatabase.IsValidFolder(folder)) AssetDatabase.DeleteAsset(folder); Undo.ClearAll();
+            }
+        }
+
         /// <summary>Volume edits change a deep component clone and restore the exact original profile assignment on withdrawal.</summary>
         /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task BloomUsesDeepProfileCloneWithoutChangingAuthoredComponent()

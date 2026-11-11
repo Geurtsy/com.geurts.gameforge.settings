@@ -1,7 +1,7 @@
 {
   "name": "Geurts.GameForge.Settings.Universal.Tests",
   "rootNamespace": "Geurts.GameForge.Settings.Tests",
-  "references": ["Geurts.GameForge.Settings", "Geurts.GameForge.Settings.Universal", "Geurts.GameForge.God", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
+  "references": ["Geurts.GameForge.Settings", "Geurts.GameForge.Settings.Editor", "Geurts.GameForge.Settings.Universal", "Geurts.GameForge.Settings.Universal.Editor", "Geurts.GameForge.God", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
   "includePlatforms": ["Editor"],
   "optionalUnityReferences": ["TestAssemblies"],
   "autoReferenced": false,
