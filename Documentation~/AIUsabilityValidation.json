@@ -1,26 +1,32 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.8.0",
-  "sourceFingerprint": "3af8385118436a3ee0ae08408ac7545847a61a382ae3724ac865b77911599beb",
+  "packageVersion": "0.9.0",
+  "sourceFingerprint": "0329e4573feabbf91065da578c276accc7c2fedd380f5214c6ae089cf51dd6ca",
   "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1 normalized C# text hashes and sorted relative paths.",
-  "recordedUtc": "2026-11-11T04:51:20.446442+00:00",
+  "recordedUtc": "2026-11-11T05:53:47.964220+00:00",
   "unityVersion": "6000.6.3f1",
-  "candidateCommit": "78744094104853c5cdaac8ee481cd5386f8a5761",
-  "testedCandidateCommit": "78744094104853c5cdaac8ee481cd5386f8a5761",
+  "candidateCommit": "91a54a0a80c5e2582a1f5b6cb199224e164ef0f4",
+  "testedCandidateCommit": "91a54a0a80c5e2582a1f5b6cb199224e164ef0f4",
   "sourceKind": "git",
-  "resolvedPackageHash": "78744094104853c5cdaac8ee481cd5386f8a5761",
+  "resolvedPackageHash": "91a54a0a80c5e2582a1f5b6cb199224e164ef0f4",
   "publicationReady": true,
-  "passed": 6,
+  "passed": 12,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
-    "Geurts.GameForge.Settings.Tests.SettingsAutomaticSetupTests.CreatedProvidersApplyAndRepeatWithoutOverwritingDefaults",
-    "Geurts.GameForge.Settings.Tests.SettingsAutomaticSetupTests.MissingInputAndIdentityConflictsBlockSetup",
-    "Geurts.GameForge.Settings.Tests.SettingsAutomaticSetupTests.PanelCreatesConnectedSettingsThroughItsReviewControls",
-    "Geurts.GameForge.Settings.Tests.SettingsAutomaticSetupTests.ReviewAndStaleCommitPreserveTheProject",
     "Geurts.GameForge.Examples.Tests.SettingsIntegrationRecipeTests.ReviewedSettingPersistsWithoutImplicitApplication",
-    "Geurts.GameForge.Settings.Tests.SettingsUniversalTests.AutomaticSetupConnectsPipelineAndVolumeWithoutEditingSources"
+    "Geurts.GameForge.Settings.Tests.SettingsAutomaticSetupTests.PanelIncludesPlayerBindingsInItsSavedCatalogue",
+    "Geurts.GameForge.Settings.Tests.SettingsInputTests.AlternateConflictsExposeBothFieldsAndBlockApply",
+    "Geurts.GameForge.Settings.Tests.SettingsInputTests.ApplyDoesNotReleaseAnotherInputOwner",
+    "Geurts.GameForge.Settings.Tests.SettingsInputTests.CancelCaptureHasNoEffect",
+    "Geurts.GameForge.Settings.Tests.SettingsInputTests.DuplicateBindingBlocksApply",
+    "Geurts.GameForge.Settings.Tests.SettingsInputTests.ModifierConflictUsesWholeChord",
+    "Geurts.GameForge.Settings.Tests.SettingsInputTests.MultipleAlternatesPersistAndCancelWithoutChangingTheSource",
+    "Geurts.GameForge.Settings.Tests.SettingsInputTests.ReorderedModifierSlotsStillConflict",
+    "Geurts.GameForge.Settings.Tests.SettingsInputTests.SafeStartPreservesSavedBindingWithoutActivatingIt",
+    "Geurts.GameForge.Settings.Tests.SettingsInputTests.StageThenApplyChangesRuntimeCloneOnly",
+    "Geurts.GameForge.Settings.Tests.SettingsInputTests.SuspendedCoactiveMapsStillRejectDuplicates"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -35,51 +41,68 @@
     }
   ],
   "compilerQualification": {
-    "assemblies": 74,
+    "passed": true,
+    "assemblies": 80,
     "diagnostics": 0,
     "inputsUnchanged": true,
     "diagnosticPolicyCopiesUnchanged": true,
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "summary": "Documentation~/Validation/AutomaticSetup/urp-qualification-summary.json",
-    "archive": "Documentation~/Validation/AutomaticSetup/urp-compiler-qualification.zip",
-    "scope": "Every actual source-bearing Csc response in the selected Unity fixture, including all resolved URP/Core/Shader Graph dependencies. Native response files remain unchanged; private copies restore compiler/analyzer default diagnostics and enforce warning4 as errors."
+    "archiveSha256": "344d5733a21f1b5683a2372a49a6d608369e889083a7b971366c9b4d780cb82f",
+    "scope": "Every discovered source-bearing native Csc response, default compiler/analyzer diagnostic severity restored only in private copies; actual native flags/policy inputs remain unchanged",
+    "testedPackageVersions": {
+      "settings": "0.9.0",
+      "userinterface": "0.14.0",
+      "god": "0.44.0"
+    },
+    "testedGitPins": {
+      "settings": "91a54a0a80c5e2582a1f5b6cb199224e164ef0f4",
+      "userinterface": "99b57b67b5a05b94c6dbe322927f583f9a91d45e"
+    },
+    "owningCSharpSourceFingerprint": "0329e4573feabbf91065da578c276accc7c2fedd380f5214c6ae089cf51dd6ca",
+    "summary": "Documentation~/Validation/PlayerKeyMapping/qualification-summary.json",
+    "archive": "Documentation~/Validation/PlayerKeyMapping/default-diagnostics.zip"
   },
-  "testScope": "Five prior core/example checks are retained for unchanged relevant production code and exact recipe source. The added focused URP integration check exercises generated pipeline/Volume connections, Stage/Apply, private clones, authored-value preservation, restoration and repeat setup. All current owner/dependency/example assemblies are qualified together. No visual checks performed or required.",
-  "testNecessity": "Bulk asset creation and serialized provider wiring can duplicate registrations or overwrite authored defaults; static checks and compilation cannot establish these effects. Four focused checks cover those distinct risks; the one existing recipe is a required release check.",
-  "remainingAcceptance": [],
-  "delivery": {
-    "branch": "codex/settings-auto-setup",
-    "stateAtEvidenceCapture": "Validated source candidate; source publication is authorized and follows this committed evidence. Consumer installation stays separate."
+  "functionalEvidence": {
+    "caseResults": {
+      "Geurts.GameForge.Examples.Tests.SettingsIntegrationRecipeTests.ReviewedSettingPersistsWithoutImplicitApplication": "mapping2.xml",
+      "Geurts.GameForge.Settings.Tests.SettingsAutomaticSetupTests.PanelIncludesPlayerBindingsInItsSavedCatalogue": "catalogue.xml",
+      "Geurts.GameForge.Settings.Tests.SettingsInputTests.AlternateConflictsExposeBothFieldsAndBlockApply": "mapping2.xml",
+      "Geurts.GameForge.Settings.Tests.SettingsInputTests.ApplyDoesNotReleaseAnotherInputOwner": "mapping2.xml",
+      "Geurts.GameForge.Settings.Tests.SettingsInputTests.CancelCaptureHasNoEffect": "mapping2.xml",
+      "Geurts.GameForge.Settings.Tests.SettingsInputTests.DuplicateBindingBlocksApply": "mapping2.xml",
+      "Geurts.GameForge.Settings.Tests.SettingsInputTests.ModifierConflictUsesWholeChord": "mapping2.xml",
+      "Geurts.GameForge.Settings.Tests.SettingsInputTests.MultipleAlternatesPersistAndCancelWithoutChangingTheSource": "mapping2.xml",
+      "Geurts.GameForge.Settings.Tests.SettingsInputTests.ReorderedModifierSlotsStillConflict": "mapping2.xml",
+      "Geurts.GameForge.Settings.Tests.SettingsInputTests.SafeStartPreservesSavedBindingWithoutActivatingIt": "mapping2.xml",
+      "Geurts.GameForge.Settings.Tests.SettingsInputTests.StageThenApplyChangesRuntimeCloneOnly": "mapping2.xml",
+      "Geurts.GameForge.Settings.Tests.SettingsInputTests.SuspendedCoactiveMapsStillRejectDuplicates": "mapping2.xml"
+    },
+    "interpretation": "Latest successful result per relevant check. Earlier failures are retained in the raw reports and superseded only as described below.",
+    "resolvedFailures": [
+      "The first input conflict check exposed independent application order; input-owned settings now form one restoration group, and the same check passes in mapping2.xml.",
+      "The first no-code catalogue check found the isolated fixture lacked Commandments. The exact 0.73.0 snapshot was added outside Assets; the unchanged check then passes in catalogue.xml."
+    ],
+    "reusedEvidence": "Two neutral-service UI withdrawal/readiness checks from mapping.xml retain identical UI production/fixture inputs. All changed Settings input checks and both supported integration recipes pass in mapping2.xml."
   },
   "documentationImpact": {
-    "commandmentsSource": "C:/gfc-docs",
-    "commandmentsRevision": "588889a9f2b7f24b378ebc4012f84ae19389ead5",
-    "checkedOwners": [
-      "Settings authoring and AI usage",
-      "Current published Catalogue and Settings usage-index entry",
-      "God neutral provider/authoring contracts"
+    "commandmentsSource": "C:/gf-keys-docs",
+    "commandmentsRevision": "e7a000fc856f862bf96edf3b940b01393de6be42",
+    "editedOwners": [
+      "Settings control provider, catalogue membership and owning guides",
+      "UI control rows, collision popup ownership and owning guides",
+      "Commandments catalogue and relevant usage-index sections"
     ],
-    "editedOwner": "Settings package only: version/runtime, capabilities, operation, authoring/API and release evidence.",
-    "unaffected": "No generic rule, required dependency minimum, God contract or existing consumer project changed. Original GeurtsGameForge monorepo dirty work was preserved.",
-    "outstanding": "Publish Settings 0.8.0, then update the authoritative catalogue and Settings usage index to its exact immutable source."
+    "unaffected": "No God contract, mandatory dependency minimum or live game project changed.",
+    "outstanding": "Publish both validated owners and update their exact catalogue/usage pins."
   },
-  "priorEvidence": "Documentation~/History/AIUsabilityValidation-0.7.6.json",
   "visualChecks": {
     "performed": false,
     "required": false,
-    "reason": "Current user explicitly requested skipping visual verification; Commandments 0.72.1 also removes visual checks from publication."
+    "reason": "Commandments forbids visual checks; all UI checks inspect programmatic state and callbacks without desktop control."
   },
   "unverifiedLimits": [
-    "Native Windows display/HDR confirmation, physical gameplay/gamepad input, Windows-player execution and rendered effects are not certified by the nonvisual configuration checks.",
-    "The URP/Core/Shader Graph fixture uses explicitly user-approved private source repairs. Stock official sources still contain unused-declaration warnings. No repaired Unity packages are distributed by Settings or automatically adopted into live projects.",
-    "Existing dependency pins emit non-compiler missing-metadata notices; own Settings metadata passes."
-  ],
-  "catalogueCheck": {
-    "main": "e46bf465ce0b0e449fe95dbefcf75de8166e80b9",
-    "godVersion": "0.45.0",
-    "compatibilityVersion": "0.2.0",
-    "warningsResolvedByCatalogueUpdates": false,
-    "reason": "God 0.45.0 adds cloud contracts; Compatibility 0.2.0 still protects rendering packages from private preparation."
-  },
-  "sourceRepairApproval": "Current user conditionally approved the two original repairs after the catalogue check, then expressly approved necessary unused-declaration fixes. Legacy serialized names/types/attributes and default values are retained. No warning filters or native/cache edits."
+    "Physical keyboard/gamepad input and rendered layout were not tested.",
+    "The compiler fixture reuses the existing reviewed private Input System, test-framework, uGUI and URP/Core/Shader Graph source profile. Original vendor/cache files were not patched by this task; stock sources are not certified by this result.",
+    "No live game or installed consumer was updated. Additional lists retain the existing bounded structured-value/XML storage limits."
+  ]
 }

@@ -1,6 +1,6 @@
 # Geurts Game Forge Settings System
 
-**0.9.0:** Automatic setup and generated URP connections pass focused nonvisual checks. All 74 actual compiler assemblies pass default-diagnostic qualification using the explicitly approved private Unity source-repair profile. See [exact evidence and limits](Documentation~/AIUsabilityValidation.json). Consumer updates remain explicit.
+**0.9.0:** Player-added alternate keys, complete collision-pair validation and typed menu catalogue selection. Twelve focused Settings checks pass, with zero default-policy compiler diagnostics across the 80-assembly fixture shared with UI Foundations 0.14.0. See [exact evidence and dependency-profile limits](Documentation~/AIUsabilityValidation.json). Consumer updates remain explicit.
 
 See [release capabilities and supported AI usage](Documentation~/AIUsability.md) for operation inputs and [this release validation](Documentation~/AIUsabilityValidation.json) for tested scope. Older fixture counts below are historical evidence and do not certify this release.
 

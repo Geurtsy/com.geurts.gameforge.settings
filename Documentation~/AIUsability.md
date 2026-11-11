@@ -12,6 +12,7 @@ After the current Commandments entry and manifest, select the row matching the t
 
 | Task | Minimum package reading |
 |---|---|
+| Configure player key mapping and alternate controls | [Mapping setup, API, save behavior and limits](StorageAndApi.md#help-player-control-mapping) |
 | Automatically create native settings and connections | [Automatic Unity setup](Authoring.md#automatic-unity-setup) |
 | Author a settings panel | [Read this section](Authoring.md#quick-start) |
 | Connect game-specific settings | [Read this section](GameIntegration.md) |

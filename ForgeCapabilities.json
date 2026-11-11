@@ -85,7 +85,7 @@
       "validation": [
         "core_automatic_setup_integration_passed",
         "generated_urp_connection_apply_and_preservation_passed",
-        "complete_74_assembly_default_diagnostic_qualification_passed"
+        "complete_80_assembly_default_diagnostic_qualification_passed"
       ]
     },
     {
