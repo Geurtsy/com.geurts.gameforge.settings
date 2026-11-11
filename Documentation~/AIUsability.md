@@ -1,6 +1,6 @@
 # AI usability in Geurts Game Forge Settings System
 
-Release 0.7.6. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
+Release 0.8.0. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
 
 Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(request)` for read-only admission, and `Execute(request)` or awaited `ExecuteAsync(request)` for an explicitly requested action. Existing owner APIs remain supported. Mutations retain owner lifecycle/preflight and required confirmation; draft payloads are explicit owner types. Outcomes distinguish success, cancellation, failure, partial completion, blocked and unavailable. Verification is separate.
 
@@ -12,6 +12,7 @@ After the current Commandments entry and manifest, select the row matching the t
 
 | Task | Minimum package reading |
 |---|---|
+| Automatically create native settings and connections | [Automatic Unity setup](Authoring.md#automatic-unity-setup) |
 | Author a settings panel | [Read this section](Authoring.md#quick-start) |
 | Connect game-specific settings | [Read this section](GameIntegration.md) |
 | Understand storage and recovery | [Read this section](StorageAndApi.md) |
@@ -23,12 +24,15 @@ After the current Commandments entry and manifest, select the row matching the t
 - `inspect_sources`: Read-only supported owner source rules. No deep/runtime checks.
 - `commit_setup`: Commit an explicit Settings draft and its owner-generated review; stale fingerprints are rechecked.
 
+- `commit_automatic_setup`: Commit an explicit owner-generated `SettingsAutomaticSetupPlan`; rechecks live targets and freshness.
+
 ## Operation inputs
 
 Omit `targets` for an owner-wide source inspection. An explicitly empty collection checks no objects. `Inspect` reports admission or source findings; only a separate execution request may change state. Every argument is a string in the request dictionary. Typed payloads remain caller-owned. An inspection result with findings is not a clean-health claim.
 
 | Operation | Explicit input | Dispatch |
 |---|---|---|
+| `commit_automatic_setup` | Payload `SettingsAutomaticSetupPlan` from an explicit `SettingsAutomaticSetup.Review(request)`; inspect findings before execution. | Execute; stale review rechecked |
 | `commit_setup` | Payload `SettingsAutomationCommit`: explicit `Draft` and the owner-generated `Review`. Obtain that review through `SettingsAuthoring.Review`; Inspect only calls `ReviewMetadata` and does not supply execution authority. | Execute; stale review rechecked |
 
 The [owner adapter](../Editor/SettingsAutomationProvider.cs) defines the supported payload types and delegates to the existing owner services. Check `Status`, `Verification`, `Findings` and actual `Targets`; unknown verification never implies rollback. Read-only project reports do not execute any of these actions.
@@ -65,7 +69,7 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
 ```json
 {
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.7.6",
+  "packageVersion": "0.8.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",

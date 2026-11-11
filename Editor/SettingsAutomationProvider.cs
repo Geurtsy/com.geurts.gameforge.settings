@@ -24,8 +24,17 @@ namespace Geurts.GameForge.Settings.Editor
                 .Concat(ForgeAutomationUtility.Targets<SettingsProviderHost>(targets)).Concat(ForgeAutomationUtility.Targets<SettingsProviderSource>(targets));
             foreach (var value in values.Distinct()) yield return Owned(SettingsAuthoringRules.Source(value));
         }
+        /// <summary>Exposes explicit reviewed authoring operations over the same services used by the Editor.</summary>
         protected override IEnumerable<ForgeOperation> Actions()
         {
+            yield return new ForgeOperation("commit_automatic_setup", "Create and connect a caller-reviewed automatic Unity settings setup.",
+                request =>
+                {
+                    var plan = request.RequirePayload<SettingsAutomaticSetupPlan>();
+                    return new ForgeOperationResult(OwnerPackageId, request.OperationId, plan.CanCommit ? FORGE_OPERATION_STATUS.SUCCEEDED : FORGE_OPERATION_STATUS.BLOCKED,
+                        "The supplied review contains " + plan.Definitions.Count + " definitions. Execution rechecks all targets and freshness.", checkedState: FORGE_VERIFICATION.NOT_APPLICABLE);
+                },
+                request => ForgeOperationResult.FromAuthoring(request, SettingsAutomaticSetup.Commit(request.RequirePayload<SettingsAutomaticSetupPlan>())));
             yield return new ForgeOperation("commit_setup", "Commit an explicit Settings draft and its owner-generated review; stale fingerprints are rechecked.",
                 r => { var input = r.RequirePayload<SettingsAutomationCommit>(); var review = SettingsAuthoring.ReviewMetadata(input.Draft); return new ForgeOperationResult(OwnerPackageId, r.OperationId, review.Issues.Any(issue => issue.Severity == FORGE_AUTHORING_SEVERITY.ERROR) ? FORGE_OPERATION_STATUS.BLOCKED : FORGE_OPERATION_STATUS.SUCCEEDED, string.Join("\n", review.Changes), checkedState: FORGE_VERIFICATION.NOT_APPLICABLE, findings: review.Issues.Select(issue => ForgeAuthoringFinding.FromIssue("Setup", issue.Code, issue))); },
                 r => { var input = r.RequirePayload<SettingsAutomationCommit>(); return ForgeOperationResult.FromAuthoring(r, SettingsAuthoring.Commit(input.Draft, input.Review)); });

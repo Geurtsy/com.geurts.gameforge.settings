@@ -1,0 +1,22 @@
+{
+  "sourceFingerprint": "ef97a5a663a627dcb55f75613fc4e09ecdb0beedb612cfe32658e1662bb389a9",
+  "tests": [
+    "Geurts.GameForge.Settings.Tests.SettingsAutomaticSetupTests.CreatedProvidersApplyAndRepeatWithoutOverwritingDefaults",
+    "Geurts.GameForge.Settings.Tests.SettingsAutomaticSetupTests.MissingInputAndIdentityConflictsBlockSetup",
+    "Geurts.GameForge.Settings.Tests.SettingsAutomaticSetupTests.PanelCreatesConnectedSettingsThroughItsReviewControls",
+    "Geurts.GameForge.Settings.Tests.SettingsAutomaticSetupTests.ReviewAndStaleCommitPreserveTheProject",
+    "Geurts.GameForge.Examples.Tests.SettingsIntegrationRecipeTests.ReviewedSettingPersistsWithoutImplicitApplication"
+  ],
+  "publicationReady": false,
+  "blockedOfficialPipeline": {
+    "version": "17.6.0",
+    "compiler": "Unity 6000.6.3f1 / C# warnings 4 as errors",
+    "diagnostics": [
+      "CS0169 DebugManager.m_RequestedPanel",
+      "CS0169 RenderGraph.m_PreviousCommandBuffer"
+    ]
+  },
+  "sourceScope": "Core candidate matches tested Git commit; URP integration remains unqualified.",
+  "historicalCandidateSnapshot": true,
+  "supersededBy": "urp-qualification-summary.json and ../../AIUsabilityValidation.json"
+}

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.7.6",
+  "packageVersion": "0.8.0",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -72,6 +72,21 @@
       "validation": [
         "existing_runtime_contracts_not_feature_execution"
       ]
+    },
+    {
+      "id": "automatic_unity_settings_setup",
+      "description": "Bulk native settings definitions and explicit scene/input/conditional URP provider wiring through SettingsAutomaticSetup.Review and Commit.",
+      "implemented": true,
+      "maturity": "pre_release",
+      "provider": "editor",
+      "operations": [
+        "commit_automatic_setup"
+      ],
+      "validation": [
+        "core_automatic_setup_integration_passed",
+        "generated_urp_connection_apply_and_preservation_passed",
+        "complete_74_assembly_default_diagnostic_qualification_passed"
+      ]
     }
   ],
   "operations": [
@@ -88,11 +103,18 @@
       "source": "Editor/SettingsAutomationProvider.cs",
       "symbol": "SettingsAutomationProvider",
       "confirmationRequired": false
+    },
+    {
+      "id": "commit_automatic_setup",
+      "description": "Create native definitions and connect real Unity providers from an explicit fresh automatic setup plan.",
+      "source": "Editor/SettingsAutomationProvider.cs",
+      "symbol": "SettingsAutomationProvider",
+      "confirmationRequired": false
     }
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "Editor APIs, owner source rules, metadata and supported examples. See matching release evidence.",
+    "scope": "Focused nonvisual core/recipe and generated URP setup checks, metadata, and complete actual 74-assembly default-diagnostic qualification. Exact approved private Unity dependency profile and unverified device/player limits are in AIUsabilityValidation.json.",
     "unverified": [
       "Interactive desktop and physical input acceptance.",
       "Declared runtime features have not been exercised by merely capturing a report."

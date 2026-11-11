@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.8.0] - 2026-11-11
+
+- Add reviewed bulk Unity settings setup, native baselines, repeat-safe assets and explicit camera/input/conditional URP provider connections.
+- Keep hardware controls guarded, authored profiles and existing defaults intact, and UI wiring under the game owner.
+
 ## [0.7.6] - 2026-11-11
 
 - Ship Unity-generated `AGENTS.md.meta` so installed Git packages import their AI instructions without immutable-folder errors.

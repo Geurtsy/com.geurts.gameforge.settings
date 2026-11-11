@@ -1,10 +1,12 @@
 # Geurts Game Forge Settings System
 
+**0.8.0:** Automatic setup and generated URP connections pass focused nonvisual checks. All 74 actual compiler assemblies pass default-diagnostic qualification using the explicitly approved private Unity source-repair profile. See [exact evidence and limits](Documentation~/AIUsabilityValidation.json). Consumer updates remain explicit.
+
 See [release capabilities and supported AI usage](Documentation~/AIUsability.md) for operation inputs and [this release validation](Documentation~/AIUsabilityValidation.json) for tested scope. Older fixture counts below are historical evidence and do not certify this release.
 
 This release requires **God 0.38.3**. Optional peer integrations retain their existing boundaries.
 
-**Version:** 0.7.6 preview · **Package:** com.geurts.gameforge.settings · **Unity:** 6000.6.3f1
+**Version:** 0.8.0 preview · **Package:** com.geurts.gameforge.settings · **Unity:** 6000.6.3f1
 
 ## Implemented scope
 
@@ -17,6 +19,8 @@ This implementation provides authored definitions, optional effect providers, sh
 This release requires the accompanying **God 0.38.3** neutral contracts and **Unity Input System 1.20.0**. Import licensed **Odin Inspector** and **Quantum Console** separately through their supported distributions. No vendor assets are redistributed. God is the only required Geurts brick. UI, Audio and Diagnostics remain optional; the URP integration assembly is conditional on URP 17 or later.
 
 Open **Tools > Geurts Game Forge > Game Forge God**, refresh the catalogue and install this brick. To update an installed copy, check for updates and use God's explicit Update action. A catalogue refresh alone does not update installed packages. Install only the verified immutable Git source. Source checkouts are authoring workspaces; push a candidate to Git and pin that commit in an isolated validation project while the consumer keeps its previous published version. Private repository access requires an authenticated Git client.
+
+For bulk native settings, use **Your Settings > Automatic Unity settings setup > Find Unity targets > Review Automatic Setup > Create and Connect All**. It creates the supported definitions, Resources catalogue and Unity provider connections together. Save the affected scene, then hook your UI. Missing authored owners and hardware limitations are shown explicitly. See [automatic setup](Documentation~/Authoring.md#automatic-unity-setup).
 
 Open **Tools > Geurts Game Forge > Settings System** or its entry in God's **Installed Brick Menus**. Use **Your Settings**, **Connections**, and **Auto Settings Menu**:
 
@@ -61,7 +65,7 @@ Use [Authoring](Documentation~/Authoring.md) for the Editor-only setup workflow 
 ```json
 {
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.7.6",
+  "packageVersion": "0.8.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",
