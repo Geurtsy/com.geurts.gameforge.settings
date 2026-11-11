@@ -33,7 +33,7 @@ namespace Geurts.GameForge.Settings
             if (!_player || !_source || _gameplayMaps.Length == 0) throw new InvalidOperationException("Assign PlayerInput, an action source and explicit gameplay maps.");
             return new Adoption(_owner, _player, _source, _gameplayMaps, _captureSeconds, _simultaneousMaps);
         }
-        private sealed class Adoption : IForgeSettingsProvider, ISettingsRule, IDisposable
+        private sealed class Adoption : IForgeSettingsProvider, ISettingsConflictCollection, IDisposable
         {
             private readonly PlayerInput _player;
             private readonly InputActionAsset _previous;
@@ -57,7 +57,7 @@ namespace Geurts.GameForge.Settings
                 if (_player.actions != _provider.RuntimeActions) throw new InvalidOperationException("PlayerInput substituted another action instance; explicit owner integration is required.");
                 if (_previousMap != null && _player.actions.FindActionMap(_previousMap) != null) _player.SwitchCurrentActionMap(_previousMap);
             }
-            private sealed class Adapter : IForgeSettingAdapter, IForgeSettingCapture
+            private sealed class Adapter : IForgeSettingAdapter, IForgeSettingCapture, ISettingsDraftCapture
             {
                 private readonly Adoption _owner;
                 private readonly IForgeSettingAdapter _adapter;
@@ -70,6 +70,7 @@ namespace Geurts.GameForge.Settings
                 {
                     var baseline = _adapter.Read();
                     if (_owner._player.actions == _owner._provider.RuntimeActions) return baseline;
+                    if (baseline.Codec == "InputBindingList") return baseline;
                     var parts = baseline.Text.Split('|'); var action = _owner._player.actions?.FindAction(parts[0]);
                     if (action == null) return null; var binding = action.bindings.FirstOrDefault(item => item.id == Guid.Parse(parts[1]));
                     return binding.id == Guid.Empty ? null : SettingsInputProvider.Encode(action.id, binding.id, binding.effectivePath, binding.effectiveProcessors, binding.effectiveInteractions);
@@ -77,8 +78,12 @@ namespace Geurts.GameForge.Settings
                 public Task ApplyAsync(ForgeSettingValue value, CancellationToken cancellation) { cancellation.ThrowIfCancellationRequested(); _owner.Adopt(); return _adapter.ApplyAsync(value, cancellation); }
                 public Task RestoreAsync(ForgeSettingValue value, CancellationToken cancellation) => ApplyAsync(value, cancellation);
                 public Task<ForgeSettingValue> CaptureAsync(CancellationToken cancellation) => ((IForgeSettingCapture)_adapter).CaptureAsync(cancellation);
+                /// <summary>Preserves earlier pending additions while capturing another alternate control.</summary>
+                public Task<ForgeSettingValue> CaptureAsync(ForgeSettingValue current, CancellationToken cancellation) => _adapter is ISettingsDraftCapture draft ? draft.CaptureAsync(current, cancellation) : CaptureAsync(cancellation);
             }
             public ForgeSettingsConflict Validate(System.Collections.Generic.IReadOnlyDictionary<string, ForgeSettingValue> values) => _provider.Validate(values);
+            /// <summary>Reports all binding collisions from the explicit input owner.</summary>
+            public IReadOnlyList<ForgeSettingsConflict> ValidateAll(IReadOnlyDictionary<string, ForgeSettingValue> values) => _provider.ValidateAll(values);
             public void Dispose()
             {
                 if (_disposed) return; _disposed = true;

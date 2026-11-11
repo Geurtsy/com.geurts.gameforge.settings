@@ -1,8 +1,10 @@
 # Settings Panel and Auto Settings Menu
 
-Version 0.8.0 preview. Requires God 0.38.3. Auto Settings Menu authoring and preview additionally require UI Foundations 0.11.0. Native layout, scaling, focus and physical-input acceptance remain unverified.
+Version 0.9.0 preview. Requires God 0.38.3. Auto Settings Menu authoring and preview additionally require UI Foundations 0.11.0. Native layout, scaling, focus and physical-input acceptance remain unverified.
 
 ## Automatic Unity setup
+For player key mapping, select PlayerInput and gameplay maps and enable **Include gameplay rebinding**. Review/create the connections, save the scene and connect the catalogue to Auto Settings Menu. UI Foundations 0.14.0 adds Add Binding, per-control removal and stacked conflict editors. See [mapping setup, API and limits](StorageAndApi.md#help-player-control-mapping).
+
 
 Use **Your Settings > Automatic Unity settings setup > Find Unity targets**. This prepares a draft only. Select the loaded provider scope (normally the retained bootstrap root), camera, optional terrain, PlayerInput and comma-separated gameplay maps. Automatic discovery accepts only unambiguous targets. UI navigation maps are excluded; existing composites, modifier combinations and authored gamepad bindings are retained.
 
@@ -115,7 +117,7 @@ Authoring errors have stable codes, human messages, suggested actions and object
 ```json
 {
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.8.0",
+  "packageVersion": "0.9.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",

@@ -5,6 +5,12 @@ using Geurts.GameForge.God;
 
 namespace Geurts.GameForge.Settings
 {
+    /// <summary>Pure rules that expose every conflicting pair so nested editors can resolve newly introduced collisions.</summary>
+    public interface ISettingsConflictCollection : ISettingsRule
+    {
+        /// <summary>Returns all independent conflicts without changing the projected values.</summary>
+        IReadOnlyList<ForgeSettingsConflict> ValidateAll(IReadOnlyDictionary<string, ForgeSettingValue> values);
+    }
     /// <summary>Pure extension point shared by authoring, staged edits, presets and Apply.</summary>
     public interface ISettingsRule
     {

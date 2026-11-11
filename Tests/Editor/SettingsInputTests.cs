@@ -59,6 +59,54 @@ namespace Geurts.GameForge.Settings.Tests
             _service.Stage(_provider.Settings[0].Definition.Id, SettingsInputProvider.Encode(action.id, action.bindings[0].id, "<Keyboard>/e", "", ""));
             var result = await _service.ApplyAsync(); Assert.That(result.Conflicts.Count, Is.EqualTo(1)); Assert.That(action.bindings[0].effectivePath, Is.EqualTo("<Keyboard>/space"));
         }
+
+        /// <summary>Player-added alternatives persist, reload and cancel independently while authored controls remain byte-identical.</summary>
+        [Test] public async Task MultipleAlternatesPersistAndCancelWithoutChangingTheSource()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "GeurtsInputAlternates", Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(root); string authored = _source.ToJson();
+            try
+            {
+                _service.ConfigureStorage(new SettingsFileStore(root)); await _service.InitializeAsync();
+                var setting = _provider.Settings.First(item => item.Definition.Label == "Jump / Additional bindings");
+                var action = _provider.RuntimeActions.FindAction("Jump");
+                var bindings = new[] { "i", "tab", "q", "1" }.Select(key => new KeyValuePair<Guid, string>(Guid.NewGuid(), "<Keyboard>/" + key)).ToArray();
+                var proposal = SettingsInputProvider.EncodeAdditional(action.id, bindings);
+                _service.Stage(setting.Definition.Id, proposal); Assert.That(action.bindings.Count, Is.EqualTo(1));
+                _service.Cancel(); Assert.That(action.bindings.Count, Is.EqualTo(1));
+                _service.Stage(setting.Definition.Id, proposal); var result = await _service.ApplyAsync();
+                Assert.That(result.Saved, Is.True); Assert.That(result.Conflicts, Is.Empty);
+                Assert.That(action.bindings.Select(binding => binding.effectivePath), Is.EquivalentTo(new[] { "<Keyboard>/space", "<Keyboard>/i", "<Keyboard>/tab", "<Keyboard>/q", "<Keyboard>/1" }));
+                _service.Dispose(); _provider.Dispose();
+                _provider = new SettingsInputProvider("game.input", _source, new[] { "Gameplay" });
+                _service = new SettingsService(); _service.Register(_provider); _service.RegisterRule(_provider);
+                _service.ConfigureStorage(new SettingsFileStore(root)); await _service.InitializeAsync();
+                action = _provider.RuntimeActions.FindAction("Jump"); Assert.That(action.bindings.Count, Is.EqualTo(5));
+                Assert.That(action.bindings.Skip(1).Select(binding => binding.id), Is.EqualTo(bindings.Select(binding => binding.Key)));
+                _service.Stage(setting.Definition.Id, SettingsInputProvider.EncodeAdditional(action.id, bindings.Take(2)));
+                _service.Cancel(); Assert.That(action.bindings.Count, Is.EqualTo(5));
+                _service.Stage(setting.Definition.Id, SettingsInputProvider.EncodeAdditional(action.id, bindings.Take(2)));
+                await _service.ApplyAsync(); Assert.That(action.bindings.Count, Is.EqualTo(3)); Assert.That(_source.ToJson(), Is.EqualTo(authored));
+            }
+            finally { _service.Dispose(); if (Directory.Exists(root)) Directory.Delete(root, true); }
+        }
+
+        /// <summary>All alternate collisions remain independently editable and no conflicting draft reaches live controls.</summary>
+        [Test] public async Task AlternateConflictsExposeBothFieldsAndBlockApply()
+        {
+            var jump = _provider.RuntimeActions.FindAction("Jump"); var use = _provider.RuntimeActions.FindAction("Use");
+            var alternates = _provider.Settings.First(item => item.Definition.Label == "Jump / Additional bindings");
+            _service.Stage(alternates.Definition.Id, SettingsInputProvider.EncodeAdditional(jump.id,
+                new[] { new KeyValuePair<Guid, string>(Guid.NewGuid(), "<Keyboard>/e") }));
+            var conflict = _service.Validate().Single(); Assert.That(conflict.Settings, Does.Contain(alternates.Definition.Id));
+            Assert.That(conflict.Settings.Count, Is.EqualTo(2));
+            var result = await _service.ApplyAsync(); Assert.That(result.Conflicts, Is.Not.Empty); Assert.That(jump.bindings.Count, Is.EqualTo(1));
+            _service.Stage(_provider.Settings[1].Definition.Id, SettingsInputProvider.Encode(use.id, use.bindings[0].id, "<Keyboard>/space", "", ""));
+            Assert.That(_service.Validate().Count, Is.EqualTo(1));
+            _service.Stage(_provider.Settings[0].Definition.Id, SettingsInputProvider.Encode(jump.id, jump.bindings[0].id, "<Keyboard>/q", "", ""));
+            Assert.That(_service.Validate(), Is.Empty); var accepted = await _service.ApplyAsync();
+            Assert.That(_service.HasPending, Is.False, string.Join("; ", accepted.Outcomes.Values)); Assert.That(jump.bindings.Count, Is.EqualTo(2));
+        }
         /// <summary>Cancellation releases capture without any staged override or authored mutation.</summary>
         /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task CancelCaptureHasNoEffect()

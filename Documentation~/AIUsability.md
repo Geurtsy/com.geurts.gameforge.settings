@@ -1,6 +1,6 @@
 # AI usability in Geurts Game Forge Settings System
 
-Release 0.8.0. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
+Release 0.9.0. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
 
 Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(request)` for read-only admission, and `Execute(request)` or awaited `ExecuteAsync(request)` for an explicitly requested action. Existing owner APIs remain supported. Mutations retain owner lifecycle/preflight and required confirmation; draft payloads are explicit owner types. Outcomes distinguish success, cancellation, failure, partial completion, blocked and unavailable. Verification is separate.
 
@@ -12,6 +12,7 @@ After the current Commandments entry and manifest, select the row matching the t
 
 | Task | Minimum package reading |
 |---|---|
+| Configure player key mapping and alternate controls | [Mapping setup, API, save behavior and limits](StorageAndApi.md#help-player-control-mapping) |
 | Automatically create native settings and connections | [Automatic Unity setup](Authoring.md#automatic-unity-setup) |
 | Author a settings panel | [Read this section](Authoring.md#quick-start) |
 | Connect game-specific settings | [Read this section](GameIntegration.md) |
@@ -69,7 +70,7 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
 ```json
 {
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.8.0",
+  "packageVersion": "0.9.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",

@@ -6,6 +6,12 @@ using Geurts.GameForge.God;
 
 namespace Geurts.GameForge.Settings
 {
+    /// <summary>Capture editors that extend the current shared draft rather than replacing it with the live value.</summary>
+    internal interface ISettingsDraftCapture
+    {
+        /// <summary>Captures an inert proposal based on the supplied pending or committed value.</summary>
+        Task<ForgeSettingValue> CaptureAsync(ForgeSettingValue current, CancellationToken cancellation);
+    }
     public sealed partial class SettingsService : IForgeSettingsCapture
     {
         /// <summary>Checks an owner's capture capability without starting it.</summary>
@@ -25,7 +31,13 @@ namespace Geurts.GameForge.Settings
             using (var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellation, _lifetime.Token))
             {
                 _operation = linked;
-                try { candidate = await ((IForgeSettingCapture)adapter).CaptureAsync(linked.Token); linked.Token.ThrowIfCancellationRequested(); }
+                try
+                {
+                    candidate = adapter is ISettingsDraftCapture draft
+                        ? await draft.CaptureAsync(entry.Pending ?? entry.Committed, linked.Token)
+                        : await ((IForgeSettingCapture)adapter).CaptureAsync(linked.Token);
+                    linked.Token.ThrowIfCancellationRequested();
+                }
                 catch (OperationCanceledException) { return "Input capture cancelled."; }
                 catch (Exception error) { return error.Message; }
                 finally { _operation = null; IsBusy = false; if (!_disposed) Notify(); }

@@ -12,7 +12,7 @@ using UnityEngine.InputSystem;
 namespace Geurts.GameForge.Settings
 {
     /// <summary>Explicitly adopted input owner with a private runtime clone. Authored actions are never modified.</summary>
-    public sealed class SettingsInputProvider : IForgeSettingsProvider, ISettingsRule, IDisposable
+    public sealed class SettingsInputProvider : IForgeSettingsProvider, ISettingsConflictCollection, IDisposable
     {
         private readonly List<ForgeSettingRegistration> _settings = new List<ForgeSettingRegistration>();
         private readonly CancellationTokenSource _lifetime = new CancellationTokenSource();
@@ -46,9 +46,20 @@ namespace Geurts.GameForge.Settings
                         {
                             string id = owner + ".binding." + action.id.ToString("N") + "." + binding.id.ToString("N");
                             var adapter = new BindingAdapter(this, action.id, binding.id, maps);
-                            var definition = new ForgeSettingDescriptor(id, owner, action.name + (string.IsNullOrEmpty(binding.name) ? "" : " / " + binding.name), "Choose the control used for " + action.name + ". Capture stages an edit; Apply changes the runtime action.", adapter.Read(), "Controls / " + map.name);
+                            var definition = new ForgeSettingDescriptor(id, owner, action.name + (string.IsNullOrEmpty(binding.name) ? "" : " / " + binding.name), "Choose the control used for " + action.name + ". Capture stages an edit; Apply changes the runtime action.", adapter.Read(), "Controls / " + map.name, group: owner + ".controls");
                             _settings.Add(new ForgeSettingRegistration(definition, adapter));
                         }
+                // Keep the published per-binding identities intact; alternates are additive action-owned settings.
+                foreach (var map in maps)
+                    foreach (var action in map.actions)
+                    {
+                        var adapter = new AdditionalBindingsAdapter(this, action, maps);
+                        string id = owner + ".alternates." + action.id.ToString("N");
+                        var definition = new ForgeSettingDescriptor(id, owner, action.name + " / Additional bindings",
+                            "Add or remove alternate controls for " + action.name + ". Each control triggers the same action. Apply accepts the complete draft; Cancel discards edits.",
+                            EncodeAdditional(action.id, Array.Empty<KeyValuePair<Guid, string>>()), "Controls / " + map.name, group: owner + ".controls");
+                        _settings.Add(new ForgeSettingRegistration(definition, adapter));
+                    }
             }
             catch { Dispose(); throw; }
         }
@@ -56,25 +67,145 @@ namespace Geurts.GameForge.Settings
         /// <param name="projected">Complete projected configuration used for validation.</param>
         /// <returns>An actionable reason or conflict, or null when the candidate is supported.</returns>
         public ForgeSettingsConflict Validate(IReadOnlyDictionary<string, ForgeSettingValue> projected)
+            => ValidateAll(projected).FirstOrDefault();
+
+        /// <summary>Reports every colliding pair, including player-added alternate controls, in simultaneous gameplay contexts.</summary>
+        public IReadOnlyList<ForgeSettingsConflict> ValidateAll(IReadOnlyDictionary<string, ForgeSettingValue> projected)
         {
-            for (int first = 0; first < _settings.Count; first++)
+            var candidates = new List<CollisionCandidate>();
+            foreach (var setting in _settings)
             {
-                var left = (BindingAdapter)_settings[first].Adapter;
-                if (!projected.TryGetValue(_settings[first].Definition.Id, out var leftValue)) continue;
-                var a = Decode(leftValue); if (string.IsNullOrEmpty(a.path)) continue;
-                for (int second = first + 1; second < _settings.Count; second++)
+                if (!projected.TryGetValue(setting.Definition.Id, out var value)) continue;
+                if (setting.Adapter is BindingAdapter binding)
                 {
-                    var right = (BindingAdapter)_settings[second].Adapter;
-                    bool concurrent = left.Action.actionMap == right.Action.actionMap || (left.Action.actionMap.enabled && right.Action.actionMap.enabled) || (_simultaneousMaps.Contains(left.Action.actionMap.name) && _simultaneousMaps.Contains(right.Action.actionMap.name));
-                    if (!concurrent || !projected.TryGetValue(_settings[second].Definition.Id, out var rightValue)) continue;
-                    if (left.Action == right.Action && left.ModifierRoot >= 0 && left.ModifierRoot == right.ModifierRoot) continue;
-                    var b = Decode(rightValue); string leftGroups = left.Binding.groups, rightGroups = right.Binding.groups;
-                    bool overlap = string.IsNullOrEmpty(leftGroups) || string.IsNullOrEmpty(rightGroups) || leftGroups.Split(';').Intersect(rightGroups.Split(';'), StringComparer.OrdinalIgnoreCase).Any();
-                    if (overlap && string.Equals(left.Signature(projected), right.Signature(projected), StringComparison.OrdinalIgnoreCase))
-                        return new ForgeSettingsConflict(new[] { _settings[first].Definition.Id, _settings[second].Definition.Id }, "These controls overlap in " + left.Action.actionMap.name + ". Choose different bindings before Apply.");
+                    if (string.IsNullOrEmpty(Decode(value).path)) continue;
+                    candidates.Add(new CollisionCandidate(setting.Definition.Id, binding.Action, binding.Signature(projected), binding.Binding.groups, binding.ModifierRoot));
                 }
+                else if (setting.Adapter is AdditionalBindingsAdapter additional)
+                    foreach (var alternate in DecodeAdditional(value, additional.Action.id))
+                        candidates.Add(new CollisionCandidate(setting.Definition.Id, additional.Action, alternate.Value, "", -1));
             }
-            return null;
+            var conflicts = new List<ForgeSettingsConflict>(); var reported = new HashSet<string>(StringComparer.Ordinal);
+            for (int first = 0; first < candidates.Count; first++)
+                for (int second = first + 1; second < candidates.Count; second++)
+                {
+                    var left = candidates[first]; var right = candidates[second];
+                    bool concurrent = left.Action.actionMap == right.Action.actionMap || (left.Action.actionMap.enabled && right.Action.actionMap.enabled)
+                        || (_simultaneousMaps.Contains(left.Action.actionMap.name) && _simultaneousMaps.Contains(right.Action.actionMap.name));
+                    if (!concurrent || (left.Action == right.Action && left.ModifierRoot >= 0 && left.ModifierRoot == right.ModifierRoot)) continue;
+                    bool overlap = string.IsNullOrEmpty(left.Groups) || string.IsNullOrEmpty(right.Groups)
+                        || left.Groups.Split(';').Intersect(right.Groups.Split(';'), StringComparer.OrdinalIgnoreCase).Any();
+                    if (!overlap || !string.Equals(left.Signature, right.Signature, StringComparison.OrdinalIgnoreCase)) continue;
+                    string pair = left.Setting + "|" + right.Setting;
+                    if (reported.Add(pair)) conflicts.Add(new ForgeSettingsConflict(new[] { left.Setting, right.Setting }.Distinct(),
+                        left.Action.name + " and " + right.Action.name + " use the same control (" + left.Signature + "). Change or remove a binding before Apply."));
+                }
+            return conflicts.AsReadOnly();
+        }
+
+        /// <summary>One projected control or complete modifier chord used by pure collision validation.</summary>
+        private sealed class CollisionCandidate
+        {
+            internal readonly string Setting, Signature, Groups;
+            internal readonly InputAction Action;
+            internal readonly int ModifierRoot;
+            /// <summary>Retains resolved runtime identities for one validation pass.</summary>
+            internal CollisionCandidate(string setting, InputAction action, string signature, string groups, int modifierRoot)
+            { Setting = setting; Action = action; Signature = signature; Groups = groups; ModifierRoot = modifierRoot; }
+        }
+
+        /// <summary>Encodes an action's player-added alternatives using stable IDs, with no fixed binding-slot count.</summary>
+        public static ForgeSettingValue EncodeAdditional(Guid action, IEnumerable<KeyValuePair<Guid, string>> bindings)
+            => ForgeSettingValue.Structured("InputBindingList", action.ToString("D") + "|" + string.Join(";", bindings.Select(binding => binding.Key.ToString("D") + "," + Convert.ToBase64String(Encoding.UTF8.GetBytes(binding.Value)))));
+
+        /// <summary>Validates the persistence boundary and decodes only concrete device-control paths.</summary>
+        public static IReadOnlyList<KeyValuePair<Guid, string>> DecodeAdditional(ForgeSettingValue value, Guid action)
+        {
+            if (value == null || value.Codec != "InputBindingList") throw new ArgumentException("An InputBindingList value is required.");
+            var fields = value.Text.Split('|');
+            if (fields.Length != 2 || Guid.Parse(fields[0]) != action) throw new ArgumentException("The alternate bindings belong to another action.");
+            var result = new List<KeyValuePair<Guid, string>>(); var identities = new HashSet<Guid>();
+            if (fields[1].Length == 0) return result.AsReadOnly();
+            foreach (var item in fields[1].Split(';'))
+            {
+                var pair = item.Split(',');
+                if (pair.Length != 2 || !Guid.TryParse(pair[0], out var identity) || identity == Guid.Empty || !identities.Add(identity)) throw new ArgumentException("Alternate binding identities must be unique.");
+                string path = new UTF8Encoding(false, true).GetString(Convert.FromBase64String(pair[1]));
+                if (path.Length == 0 || path.Length > 1024 || !path.StartsWith("<", StringComparison.Ordinal)) throw new ArgumentException("Select a valid device control path.");
+                result.Add(new KeyValuePair<Guid, string>(identity, path));
+            }
+            return result.AsReadOnly();
+        }
+
+        /// <summary>Stages an action-owned list and creates/removes only its own runtime bindings on accepted application.</summary>
+        private sealed class AdditionalBindingsAdapter : IForgeSettingAdapter, IForgeSettingCapture, ISettingsDraftCapture
+        {
+            private readonly SettingsInputProvider _owner;
+            private readonly InputActionMap[] _maps;
+            private readonly HashSet<Guid> _authored;
+            private readonly HashSet<Guid> _created = new HashSet<Guid>();
+            internal InputAction Action { get; }
+            public bool CanRestore => !_owner._disposed;
+            /// <summary>Records original bindings without changing their action or enabled state.</summary>
+            internal AdditionalBindingsAdapter(SettingsInputProvider owner, InputAction action, InputActionMap[] maps)
+            { _owner = owner; Action = action; _maps = maps; _authored = new HashSet<Guid>(action.bindings.Select(binding => binding.id)); }
+            /// <summary>Reports withdrawn input ownership before an operation is attempted.</summary>
+            public string UnavailableReason(ForgeSettingDescriptor definition) => _owner._disposed ? "Input owner has stopped." : null;
+            /// <summary>Rejects foreign action identities and collisions with authored binding identities.</summary>
+            public string Preflight(ForgeSettingDescriptor definition, ForgeSettingValue value, IReadOnlyDictionary<string, ForgeSettingValue> projected)
+            {
+                try { return DecodeAdditional(value, Action.id).Any(binding => _authored.Contains(binding.Key)) ? "An alternate cannot replace an authored binding identity." : null; }
+                catch (Exception error) { return error.Message; }
+            }
+            /// <summary>Alternate controls activate only at the explicit Apply boundary.</summary>
+            public bool Supports(FORGE_SETTING_TIMING timing) => timing == FORGE_SETTING_TIMING.AFTER_APPLY;
+            /// <summary>Reads only bindings created by this adapter, preserving their stable persistence identities.</summary>
+            public ForgeSettingValue Read() => EncodeAdditional(Action.id, Action.bindings.Where(binding => _created.Contains(binding.id)).Select(binding => new KeyValuePair<Guid, string>(binding.id, binding.effectivePath)));
+            /// <summary>Replaces the accepted alternate list under shared gameplay suspension without mutating authored controls.</summary>
+            public Task ApplyAsync(ForgeSettingValue value, CancellationToken cancellation)
+            {
+                cancellation.ThrowIfCancellationRequested();
+                if (_owner._disposed) throw new ObjectDisposedException(nameof(SettingsInputProvider));
+                var bindings = DecodeAdditional(value, Action.id);
+                if (bindings.Any(binding => _authored.Contains(binding.Key))) throw new ArgumentException("An alternate cannot replace an authored binding identity.");
+                using (ForgeInputSuspension.Acquire(_maps))
+                {
+                    for (int index = Action.bindings.Count - 1; index >= 0; index--)
+                        if (_created.Contains(Action.bindings[index].id)) Action.ChangeBinding(index).Erase();
+                    _created.Clear();
+                    foreach (var binding in bindings)
+                    { Action.AddBinding(new InputBinding { id = binding.Key, path = binding.Value }); _created.Add(binding.Key); }
+                }
+                return Task.CompletedTask;
+            }
+            /// <summary>Restores the previously read alternate list through the same owned runtime boundary.</summary>
+            public Task RestoreAsync(ForgeSettingValue value, CancellationToken cancellation) => ApplyAsync(value, cancellation);
+            /// <summary>Captures another alternate relative to the accepted runtime list.</summary>
+            public Task<ForgeSettingValue> CaptureAsync(CancellationToken cancellation) => CaptureAsync(Read(), cancellation);
+            /// <summary>Captures on a disposable action, then appends to the supplied draft without activating it.</summary>
+            public async Task<ForgeSettingValue> CaptureAsync(ForgeSettingValue current, CancellationToken cancellation)
+            {
+                var bindings = DecodeAdditional(current, Action.id).ToList();
+                var working = UnityEngine.Object.Instantiate(_owner.RuntimeActions); working.Disable();
+                var action = working.FindAction(Action.id.ToString("D"), true); action.AddBinding("<Keyboard>/space");
+                int index = action.bindings.Count - 1; string path = null;
+                try
+                {
+                    using (var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellation, _owner._lifetime.Token))
+                    using (ForgeInputSuspension.Acquire(_maps))
+                    using (var operation = action.PerformInteractiveRebinding(index).WithCancelingThrough("<Keyboard>/escape").WithTimeout((float)_owner._captureSeconds)
+                        .OnComplete(_ => path = action.bindings[index].effectivePath))
+                    {
+                        bool finished = false; operation.OnCancel(_ => finished = true).OnComplete(_ => { path = action.bindings[index].effectivePath; finished = true; });
+                        var clock = System.Diagnostics.Stopwatch.StartNew(); operation.Start();
+                        while (!finished && clock.Elapsed.TotalSeconds < _owner._captureSeconds) { linked.Token.ThrowIfCancellationRequested(); await Awaitable.NextFrameAsync(linked.Token); }
+                        linked.Token.ThrowIfCancellationRequested();
+                    }
+                    if (path == null) return null;
+                    bindings.Add(new KeyValuePair<Guid, string>(Guid.NewGuid(), path)); return EncodeAdditional(Action.id, bindings);
+                }
+                finally { if (Application.isPlaying) UnityEngine.Object.Destroy(working); else UnityEngine.Object.DestroyImmediate(working); }
+            }
         }
         /// <summary>Encodes stable action/binding identities and supported overrides; indices never enter persistence.</summary>
         /// <param name="action">Stable action GUID.</param>

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0 — 2026-11-11
+
+- Add player-owned alternate binding lists with no preset slot count; retain existing binding IDs and saved overrides.
+- Validate every collision pair before Apply; capture appends to the shared pending list.
+- Preserve authored actions and retain alternate identities through XML save/reload.
+
+
 ## [0.8.0] - 2026-11-11
 
 - Add reviewed bulk Unity settings setup, native baselines, repeat-safe assets and explicit camera/input/conditional URP provider connections.
