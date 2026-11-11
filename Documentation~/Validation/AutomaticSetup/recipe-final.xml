@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-11 03:59:58Z" end-time="2026-11-11 03:59:59Z" duration="0.2318128">
+  <test-suite type="TestSuite" id="1000" name="gfrv" fullname="gfrv" runstate="Runnable" testcasecount="121" result="Passed" start-time="2026-11-11 03:59:58Z" end-time="2026-11-11 03:59:59Z" duration="0.231813" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1149" name="Settings.CheckedExamples.dll" fullname="C:/gfsat/Library/ScriptAssemblies/Settings.CheckedExamples.dll" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-11 03:59:58Z" end-time="2026-11-11 03:59:59Z" duration="0.212798" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="13768" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1150" name="Geurts" fullname="Geurts" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-11 03:59:58Z" end-time="2026-11-11 03:59:59Z" duration="0.212112" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1151" name="GameForge" fullname="Geurts.GameForge" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-11 03:59:58Z" end-time="2026-11-11 03:59:59Z" duration="0.211701" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1152" name="Examples" fullname="Geurts.GameForge.Examples" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-11 03:59:58Z" end-time="2026-11-11 03:59:59Z" duration="0.211251" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="1153" name="Tests" fullname="Geurts.GameForge.Examples.Tests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-11 03:59:58Z" end-time="2026-11-11 03:59:59Z" duration="0.210745" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1147" name="SettingsIntegrationRecipeTests" fullname="Geurts.GameForge.Examples.Tests.SettingsIntegrationRecipeTests" classname="Geurts.GameForge.Examples.Tests.SettingsIntegrationRecipeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-11 03:59:58Z" end-time="2026-11-11 03:59:59Z" duration="0.209237" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1148" name="ReviewedSettingPersistsWithoutImplicitApplication" fullname="Geurts.GameForge.Examples.Tests.SettingsIntegrationRecipeTests.ReviewedSettingPersistsWithoutImplicitApplication" methodname="ReviewedSettingPersistsWithoutImplicitApplication" classname="Geurts.GameForge.Examples.Tests.SettingsIntegrationRecipeTests" runstate="Runnable" seed="470427342" result="Passed" start-time="2026-11-11 03:59:58Z" end-time="2026-11-11 03:59:59Z" duration="0.187841" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Saving results to: C:\gfsat\Evidence\recipe-final.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

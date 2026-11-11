@@ -1,5 +1,7 @@
 # Geurts Game Forge Settings System
 
+**0.8.0 candidate:** core automatic setup checks pass; publication and consumer adoption are blocked pending official URP compilation and the remaining acceptance recorded in [validation evidence](Documentation~/AIUsabilityValidation.json).
+
 See [release capabilities and supported AI usage](Documentation~/AIUsability.md) for operation inputs and [this release validation](Documentation~/AIUsabilityValidation.json) for tested scope. Older fixture counts below are historical evidence and do not certify this release.
 
 This release requires **God 0.38.3**. Optional peer integrations retain their existing boundaries.

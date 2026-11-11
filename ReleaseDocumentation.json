@@ -16,7 +16,8 @@
     "Documentation~/BeginnerInterfaceValidation.md",
     "Documentation~/SettingsUXValidation.md",
     "Documentation~/Validation.md",
-    "Documentation~/History/AIUsabilityValidation-0.7.4.json"
+    "Documentation~/History/AIUsabilityValidation-0.7.4.json",
+    "Documentation~/History/AIUsabilityValidation-0.7.6.json"
   ],
   "examples": [
     {

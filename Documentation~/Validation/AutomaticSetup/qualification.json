@@ -1,0 +1,47 @@
+[
+  {
+    "assembly": "Geurts.GameForge.Settings",
+    "exitCode": 0,
+    "diagnostics": [],
+    "nativeResponseSha256": "025cb54454f9562e136e92c37f7bb30a4c4f2ad8354bcf9b47f5319af6a198ae",
+    "nativeUnchanged": true,
+    "privateResponseSha256": "6b8359bde5c3da0a4eff933b85bb974366c1c8d3be45eac443938a9dc10d94c1",
+    "policy": "private copy: all actual source/reference/analyzer/define inputs; warnings 4 as errors, no NoWarn filters; native response unchanged"
+  },
+  {
+    "assembly": "Geurts.GameForge.Settings.Editor",
+    "exitCode": 0,
+    "diagnostics": [],
+    "nativeResponseSha256": "0f888de53082f2c40c66945bc86970c5915cb8885a42174636bcb07c50fbc70b",
+    "nativeUnchanged": true,
+    "privateResponseSha256": "d6e9dc484b4ca8e403458863c761d7551153c4b4310ba66b5d5de81a0aae8b77",
+    "policy": "private copy: all actual source/reference/analyzer/define inputs; warnings 4 as errors, no NoWarn filters; native response unchanged"
+  },
+  {
+    "assembly": "Geurts.GameForge.Settings.Editor.Tests",
+    "exitCode": 0,
+    "diagnostics": [],
+    "nativeResponseSha256": "7e9db5f0c1b83f49ab21ea602a6b5b10650378268e64c00b3159b4a65ca25ef1",
+    "nativeUnchanged": true,
+    "privateResponseSha256": "dc6610632e0d5604bb300cbba1a8345ca0b6b3400d93835bdbeccc3743522d9d",
+    "policy": "private copy: all actual source/reference/analyzer/define inputs; warnings 4 as errors, no NoWarn filters; native response unchanged"
+  },
+  {
+    "assembly": "Geurts.GameForge.Settings.PlayMode.Tests",
+    "exitCode": 0,
+    "diagnostics": [],
+    "nativeResponseSha256": "adaf1a82428dec7575b3d914701084df268c45d038c69d48622f7a27495ae157",
+    "nativeUnchanged": true,
+    "privateResponseSha256": "3deb79fc6e5a5130e521a640a0de7ea2fa0c02658d7b8fb2d2ae100e552cdb81",
+    "policy": "private copy: all actual source/reference/analyzer/define inputs; warnings 4 as errors, no NoWarn filters; native response unchanged"
+  },
+  {
+    "assembly": "Settings.CheckedExamples",
+    "exitCode": 0,
+    "diagnostics": [],
+    "nativeResponseSha256": "1b2676ca29639117c8d46c93d4208dd08433e87f27eae3ab9af92d835f5ef7b5",
+    "nativeUnchanged": true,
+    "privateResponseSha256": "df39272e3fdc0411c380ce290e5ca5f5b7b31938e13cfb40363cd911ba0cff17",
+    "policy": "private copy: all actual source/reference/analyzer/define inputs; warnings 4 as errors, no NoWarn filters; native response unchanged"
+  }
+]
