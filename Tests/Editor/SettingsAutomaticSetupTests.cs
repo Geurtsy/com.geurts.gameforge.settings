@@ -116,17 +116,14 @@ namespace Geurts.GameForge.Settings.Tests
             Assert.That(definition.Describe().Owner, Is.EqualTo("another.owner"));
         }
 
-        /// <summary>Exercises the actual no-code panel controls without desktop input or opening a native window.</summary>
+        /// <summary>Exercises the actual panel review/create buttons for explicit targets without desktop input or opening a native window.</summary>
         [Test]
         public void PanelCreatesConnectedSettingsThroughItsReviewControls()
         {
             using (var panel = new SettingsPanelView())
             {
-                var root = panel.Root; Submit(root, "automatic_find_targets");
-                root.Q<ObjectField>("automatic_scope").value = _scope;
-                root.Q<ObjectField>("automatic_camera").value = _camera;
-                root.Q<TextField>("automatic_folder").value = _folder;
-                foreach (var toggle in root.Query<Toggle>().ToList().Where(toggle => toggle.label.StartsWith("Include ", StringComparison.Ordinal))) toggle.value = false;
+                panel.PrepareAutomaticSetup(_request);
+                var root = panel.Root;
                 Submit(root, "automatic_review"); Submit(root, "automatic_commit");
                 var connection = _scope.GetComponentInChildren<SettingsAutomaticSetupConnection>();
                 Assert.That(connection, Is.Not.Null, root.Q<Label>("authoring-status").text);

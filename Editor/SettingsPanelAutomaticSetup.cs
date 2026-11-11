@@ -14,12 +14,20 @@ namespace Geurts.GameForge.Settings.Editor
         private SettingsAutomaticSetupPlan _automaticPlan;
         private VisualElement _automaticReview;
 
+        /// <summary>Prepares explicit automatic setup targets in this view without creating assets or authorizing a commit.</summary>
+        /// <param name="request">Scene targets and options that remain editable until the user reviews them.</param>
+        public void PrepareAutomaticSetup(SettingsAutomaticSetupRequest request)
+        {
+            _automaticRequest = request ?? throw new ArgumentNullException(nameof(request));
+            InvalidateAutomaticSetup(); BuildDefinitions(); ShowArea(0);
+        }
+
         /// <summary>Builds the bulk workflow using the existing themed section and shared review/commit API.</summary>
         private void BuildAutomaticSetup(VisualElement area)
         {
             var section = Section(area, 0, "Automatic Unity settings setup", "Your Settings/Automatic setup");
             section.Add(Text("Create the supported settings and connect their Unity providers together. Your settings UI remains yours to connect."));
-            section.Add(new Button(() => { _automaticRequest = SettingsAutomaticSetup.Suggest(); InvalidateAutomaticSetup(); BuildDefinitions(); }) { text = "Find Unity targets", name = "automatic_find_targets" });
+            section.Add(new Button(() => PrepareAutomaticSetup(SettingsAutomaticSetup.Suggest())) { text = "Find Unity targets", name = "automatic_find_targets" });
             if (_automaticRequest == null) { section.Add(Text("Find Unity targets to prepare setup. Opening this section changes nothing.")); return; }
             var request = _automaticRequest;
             ObjectField(section, "Provider scope (loaded scene)", typeof(GameObject), request.Scope, value => { request.Scope = value as GameObject; InvalidateAutomaticSetup(); }, name: "automatic_scope");
