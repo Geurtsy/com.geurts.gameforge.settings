@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1 — 2026-11-11
+
+- Ship only validation logs, response files, diagnostic policy and reports; omit compiled dependency outputs from the evidence archive. Keymapping behavior is unchanged.
+
 ## 0.9.0 — 2026-11-11
 
 - Add player-owned alternate binding lists with no preset slot count; retain existing binding IDs and saved overrides.
