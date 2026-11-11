@@ -1,12 +1,12 @@
 # Geurts Game Forge Settings System
 
-**0.9.0:** Player-added alternate keys, complete collision-pair validation and typed menu catalogue selection. Twelve focused Settings checks pass, with zero default-policy compiler diagnostics across the 80-assembly fixture shared with UI Foundations 0.14.0. See [exact evidence and dependency-profile limits](Documentation~/AIUsabilityValidation.json). Consumer updates remain explicit.
+**0.9.1:** Player-added alternate keys, complete collision-pair validation and typed menu catalogue selection. Twelve focused Settings checks pass, with zero default-policy compiler diagnostics across the 80-assembly fixture shared with UI Foundations 0.14.0. See [exact evidence and dependency-profile limits](Documentation~/AIUsabilityValidation.json). Consumer updates remain explicit.
 
 See [release capabilities and supported AI usage](Documentation~/AIUsability.md) for operation inputs and [this release validation](Documentation~/AIUsabilityValidation.json) for tested scope. Older fixture counts below are historical evidence and do not certify this release.
 
 This release requires **God 0.38.3**. Optional peer integrations retain their existing boundaries.
 
-**Version:** 0.9.0 preview · **Package:** com.geurts.gameforge.settings · **Unity:** 6000.6.3f1
+**Version:** 0.9.1 preview · **Package:** com.geurts.gameforge.settings · **Unity:** 6000.6.3f1
 
 ## Implemented scope
 
@@ -67,7 +67,7 @@ Use [Authoring](Documentation~/Authoring.md) for the Editor-only setup workflow 
 ```json
 {
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.9.0",
+  "packageVersion": "0.9.1",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",
