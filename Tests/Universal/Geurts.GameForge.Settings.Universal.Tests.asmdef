@@ -1,10 +1,31 @@
 {
   "name": "Geurts.GameForge.Settings.Universal.Tests",
   "rootNamespace": "Geurts.GameForge.Settings.Tests",
-  "references": ["Geurts.GameForge.Settings", "Geurts.GameForge.Settings.Editor", "Geurts.GameForge.Settings.Universal", "Geurts.GameForge.Settings.Universal.Editor", "Geurts.GameForge.God", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
-  "includePlatforms": ["Editor"],
-  "optionalUnityReferences": ["TestAssemblies"],
+  "references": [
+    "Geurts.GameForge.Settings",
+    "Geurts.GameForge.Settings.Editor",
+    "Geurts.GameForge.Settings.Universal",
+    "Geurts.GameForge.Settings.Universal.Editor",
+    "Geurts.GameForge.God",
+    "Unity.RenderPipelines.Core.Runtime",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Geurts.GameForge.God.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
   "autoReferenced": false,
-  "defineConstraints": ["GEURTS_SETTINGS_URP"],
-  "versionDefines": [{ "name": "com.unity.render-pipelines.universal", "expression": "17.0.0", "define": "GEURTS_SETTINGS_URP" }]
+  "defineConstraints": [
+    "GEURTS_SETTINGS_URP"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.unity.render-pipelines.universal",
+      "expression": "17.0.0",
+      "define": "GEURTS_SETTINGS_URP"
+    }
+  ]
 }
