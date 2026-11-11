@@ -4,7 +4,7 @@ See [release capabilities and supported AI usage](Documentation~/AIUsability.md)
 
 This release requires **God 0.38.3**. Optional peer integrations retain their existing boundaries.
 
-**Version:** 0.8.0 preview Â· **Package:** com.geurts.gameforge.settings Â· **Unity:** 6000.6.3f1
+**Version:** 0.8.0 preview · **Package:** com.geurts.gameforge.settings · **Unity:** 6000.6.3f1
 
 ## Implemented scope
 
@@ -22,7 +22,7 @@ For bulk native settings, use **Your Settings > Automatic Unity settings setup >
 
 Open **Tools > Geurts Game Forge > Settings System** or its entry in God's **Installed Brick Menus**. Use **Your Settings**, **Connections**, and **Auto Settings Menu**:
 
-**Create Setting â†’ choose type/default â†’ Connect Target and consumers â†’ Create and Connect â†’ configure Auto Settings Menu â†’ preview â†’ Connect to My Menu â†’ check in the game.**
+**Create Setting → choose type/default → Connect Target and consumers → Create and Connect → configure Auto Settings Menu → preview → Connect to My Menu → check in the game.**
 
 The panel and public APIs share reviewed setup, Undo, duplicate prevention, conflict checks and explicit saving. Supported serialized fields need no adapter script. ScriptableObject changes use one owned runtime copy wired to selected consumers; authored source assets remain unchanged. Preview uses isolated values and the real renderer. Auto Settings Menu additionally requires optional UI Foundations 0.11.0; native layout/input acceptance remains unverified. Read the [short guide and support boundary](Documentation~/Authoring.md#quick-start).
 

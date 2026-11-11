@@ -49,7 +49,7 @@ namespace Geurts.GameForge.Settings.Editor
             foreach (string error in _automaticPlan.Errors) _automaticReview.Add(new HelpBox("Error: " + error, HelpBoxMessageType.Error));
             foreach (string finding in _automaticPlan.Findings) _automaticReview.Add(new HelpBox("Information: " + finding, HelpBoxMessageType.Info));
             var list = new Foldout { text = "Settings to create or reuse (" + _automaticPlan.Definitions.Count + ")" }; _automaticReview.Add(list);
-            foreach (var definition in _automaticPlan.Definitions) list.Add(Text(definition.Describe().Category + " â€” " + definition.Label));
+            foreach (var definition in _automaticPlan.Definitions) list.Add(Text(definition.Describe().Category + " — " + definition.Label));
             var create = new Button(() =>
             {
                 var result = SettingsAutomaticSetup.Commit(_automaticPlan);

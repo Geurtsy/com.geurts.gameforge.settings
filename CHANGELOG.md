@@ -1,10 +1,9 @@
 # Changelog
 
-## 0.8.0 — 2026-11-11
+## [0.8.0] - 2026-11-11
 
 - Add reviewed bulk Unity settings setup, native baselines, repeat-safe assets and explicit camera/input/conditional URP provider connections.
-- Keep unsupported hardware controls guarded, authored profiles and existing defaults intact, and UI wiring under the game owner.
-
+- Keep hardware controls guarded, authored profiles and existing defaults intact, and UI wiring under the game owner.
 
 ## [0.7.6] - 2026-11-11
 
@@ -20,7 +19,7 @@
 - Replace missing Getting Started references with actual authoring and storage guides.
 
 - Add concise task-based reading routes and preserve current installation, consent and compatibility boundaries.
-## 0.7.3 â€” 2026-10-11
+## 0.7.3 — 2026-10-11
 
 - Validate the complete asset destination chain and Unity creation identities before committing Settings setup.
 - Complete missing public API contracts, serialized field guidance and safe internal naming conventions.
@@ -106,7 +105,7 @@ Add meaningful target, binding and live-consumer tooltips and public method desc
 - Harden Windows paths, exact preset recovery/deletion, final replacement races, separate-process writer leases and bounded library/watcher behavior.
 - Validate isolated Mono and IL2CPP players; record the user-waived desktop checks and concrete Audio-owner integration gate separately.
 
-## 0.1.0 â€” 2026-09-29
+## 0.1.0 — 2026-09-29
 
 - Establish the standalone Settings System starter package.
 - Add a read-only primary Editor menu explaining the planned work and current release scope.
