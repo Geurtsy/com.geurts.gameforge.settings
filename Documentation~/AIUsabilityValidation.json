@@ -1,15 +1,15 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.9.0",
-  "sourceFingerprint": "0329e4573feabbf91065da578c276accc7c2fedd380f5214c6ae089cf51dd6ca",
+  "packageVersion": "0.9.1",
+  "sourceFingerprint": "f14d480339f3fd2cc8257e325fdcabbceec5d670b21ca11eadc1bb962490a0d1",
   "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1 normalized C# text hashes and sorted relative paths.",
   "recordedUtc": "2026-11-11T05:53:47.964220+00:00",
   "unityVersion": "6000.6.3f1",
-  "candidateCommit": "91a54a0a80c5e2582a1f5b6cb199224e164ef0f4",
-  "testedCandidateCommit": "91a54a0a80c5e2582a1f5b6cb199224e164ef0f4",
+  "candidateCommit": "f9619eb71ca7d94056990e6fc5b76819814c8fdc",
+  "testedCandidateCommit": "f9619eb71ca7d94056990e6fc5b76819814c8fdc",
   "sourceKind": "git",
-  "resolvedPackageHash": "91a54a0a80c5e2582a1f5b6cb199224e164ef0f4",
+  "resolvedPackageHash": "f9619eb71ca7d94056990e6fc5b76819814c8fdc",
   "publicationReady": true,
   "passed": 12,
   "failed": 0,
@@ -47,20 +47,22 @@
     "inputsUnchanged": true,
     "diagnosticPolicyCopiesUnchanged": true,
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "archiveSha256": "344d5733a21f1b5683a2372a49a6d608369e889083a7b971366c9b4d780cb82f",
-    "scope": "Every discovered source-bearing native Csc response, default compiler/analyzer diagnostic severity restored only in private copies; actual native flags/policy inputs remain unchanged",
+    "archiveSha256": "04f2236b682983a335d5b86c9073c579f3a61321a2dda7aa14c4f4084a7b7dd3",
+    "scope": "Compare every actual current native response/source/reference/analyzer/policy input with the successful 80-assembly baseline. Requalify every changed assembly with the same default-diagnostic policy; reuse only byte-identical complete inputs. No source/cache/policy files are edited.",
     "testedPackageVersions": {
-      "settings": "0.9.0",
-      "userinterface": "0.14.0",
+      "settings": "0.9.1",
+      "userinterface": "0.14.1",
       "god": "0.44.0"
     },
     "testedGitPins": {
-      "settings": "91a54a0a80c5e2582a1f5b6cb199224e164ef0f4",
-      "userinterface": "99b57b67b5a05b94c6dbe322927f583f9a91d45e"
+      "settings": "f9619eb71ca7d94056990e6fc5b76819814c8fdc",
+      "userinterface": "ed32ed31906530d61f0d9f2fea6b4ac59fce925d"
     },
-    "owningCSharpSourceFingerprint": "0329e4573feabbf91065da578c276accc7c2fedd380f5214c6ae089cf51dd6ca",
+    "owningCSharpSourceFingerprint": "f14d480339f3fd2cc8257e325fdcabbceec5d670b21ca11eadc1bb962490a0d1",
     "summary": "Documentation~/Validation/PlayerKeyMapping/qualification-summary.json",
-    "archive": "Documentation~/Validation/PlayerKeyMapping/default-diagnostics.zip"
+    "archive": "Documentation~/Validation/PlayerKeyMapping/default-diagnostics.zip",
+    "requalifiedAssemblies": 14,
+    "reusedAssemblies": 66
   },
   "functionalEvidence": {
     "caseResults": {
@@ -82,7 +84,12 @@
       "The first input conflict check exposed independent application order; input-owned settings now form one restoration group, and the same check passes in mapping2.xml.",
       "The first no-code catalogue check found the isolated fixture lacked Commandments. The exact 0.73.0 snapshot was added outside Assets; the unchanged check then passes in catalogue.xml."
     ],
-    "reusedEvidence": "Two neutral-service UI withdrawal/readiness checks from mapping.xml retain identical UI production/fixture inputs. All changed Settings input checks and both supported integration recipes pass in mapping2.xml."
+    "reusedEvidence": "Two neutral-service UI withdrawal/readiness checks from mapping.xml retain identical UI production/fixture inputs. All changed Settings input checks and both supported integration recipes pass in mapping2.xml.",
+    "patchReuse": {
+      "functionalPackageVersion": "0.9.0",
+      "functionalCandidate": "91a54a0a80c5e2582a1f5b6cb199224e164ef0f4",
+      "reason": "All C# is byte-identical except the owning PackageVersion constant. Existing successful functional checks and exact recipe sources are reused; every affected current compiler input is requalified."
+    }
   },
   "documentationImpact": {
     "commandmentsSource": "C:/gf-keys-docs",
@@ -104,5 +111,9 @@
     "Physical keyboard/gamepad input and rendered layout were not tested.",
     "The compiler fixture reuses the existing reviewed private Input System, test-framework, uGUI and URP/Core/Shader Graph source profile. Original vendor/cache files were not patched by this task; stock sources are not certified by this result.",
     "No live game or installed consumer was updated. Additional lists retain the existing bounded structured-value/XML storage limits."
-  ]
+  ],
+  "packagingCorrection": {
+    "previousPackageVersion": "0.9.0",
+    "currentArchive": "Reports/logs/responses/policy only; no compiled dependencies or symbols. Earlier immutable Git releases remain historical; use the corrected current catalogue cohort."
+  }
 }
