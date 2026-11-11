@@ -84,9 +84,9 @@ namespace Geurts.GameForge.Settings.Editor
     /// <summary>Creates built-in settings and real provider connections as one reviewed, repeatable Unity authoring operation.</summary>
     public static class SettingsAutomaticSetup
     {
-        private const string EngineOwner = "automatic_engine_settings";
-        private const string SceneOwner = "automatic_scene_settings";
-        private const string InputOwner = "automatic_input_settings";
+        private const string EngineOwner = "automatic.settings.engine";
+        private const string SceneOwner = "automatic.settings.scene";
+        private const string InputOwner = "automatic.settings.input";
 
         /// <summary>Suggests only unambiguous loaded targets; ambiguous targets remain explicit author choices.</summary>
         public static SettingsAutomaticSetupRequest Suggest()
@@ -238,7 +238,7 @@ namespace Geurts.GameForge.Settings.Editor
             for (int index = 0; index < keys.Length; index++)
             {
                 // VSync's legacy identity is required by the existing frame-cap adapter contract.
-                string identifier = index == 0 ? "geurts.performance.verticalSync" : "automatic_" + Slug(labels[index]);
+                string identifier = index == 0 ? "geurts.performance.verticalSync" : "automatic.settings." + Slug(labels[index]);
                 plan.Add(identifier, EngineOwner, labels[index], index < 9 ? "Performance" : "Graphics", keys[index], SettingsAdapters.Create(keys[index]).Read(), minimum[index], maximum[index]);
             }
         }
@@ -251,9 +251,9 @@ namespace Geurts.GameForge.Settings.Editor
             else
             {
                 if (request.Camera.gameObject.scene != request.Scope.scene) plan.Errors.Add("Choose a camera in the selected scope's scene.");
-                definitions.Add(plan.Add("automatic_field_of_view", SceneOwner, "Field of view", "Camera", "camera.fieldOfView", ForgeSettingValue.Float(request.Camera.fieldOfView), 1, 179));
-                definitions.Add(plan.Add("automatic_view_distance", SceneOwner, "View distance", "Graphics", "camera.viewDistance", ForgeSettingValue.Float(request.Camera.farClipPlane), 0.1, 100000));
-                definitions.Add(plan.Add("automatic_occlusion_culling", SceneOwner, "Occlusion culling", "Graphics", "camera.occlusionCulling", ForgeSettingValue.Boolean(request.Camera.useOcclusionCulling)));
+                definitions.Add(plan.Add("automatic.settings.field_of_view", SceneOwner, "Field of view", "Camera", "camera.fieldOfView", ForgeSettingValue.Float(request.Camera.fieldOfView), 1, 179));
+                definitions.Add(plan.Add("automatic.settings.view_distance", SceneOwner, "View distance", "Graphics", "camera.viewDistance", ForgeSettingValue.Float(request.Camera.farClipPlane), 0.1, 100000));
+                definitions.Add(plan.Add("automatic.settings.occlusion_culling", SceneOwner, "Occlusion culling", "Graphics", "camera.occlusionCulling", ForgeSettingValue.Boolean(request.Camera.useOcclusionCulling)));
                 if (request.Camera.orthographic) plan.Findings.Add("The selected camera is orthographic; field of view remains unavailable until a perspective camera is selected.");
             }
             if (request.Terrain != null)
@@ -264,7 +264,7 @@ namespace Geurts.GameForge.Settings.Editor
                 double[] minima = { 1, 0, 0, 0, 0, 5, 0 }; double[] maxima = { 200, 20000, 1000, 1, 10000, 2000, 10000 };
                 for (int index = 0; index < keys.Length; index++)
                 {
-                    var draft = plan.Add("automatic_" + Slug(labels[index]), SceneOwner, labels[index], "Graphics", "terrain." + keys[index], index == 6 ? ForgeSettingValue.Integer(0) : ForgeSettingValue.Float((float)minima[index]), minima[index], maxima[index]);
+                    var draft = plan.Add("automatic.settings." + Slug(labels[index]), SceneOwner, labels[index], "Graphics", "terrain." + keys[index], index == 6 ? ForgeSettingValue.Integer(0) : ForgeSettingValue.Float((float)minima[index]), minima[index], maxima[index]);
                     using (var provider = new SettingsSceneProvider(SceneOwner, new[] { draft }, request.Camera, request.Terrain)) draft.AdoptDefault(provider.Settings[0].Adapter.Read()); definitions.Add(draft);
                 }
             }
@@ -274,16 +274,16 @@ namespace Geurts.GameForge.Settings.Editor
         /// <summary>Creates one coherent display group; its size field controls resolution and window size according to mode.</summary>
         private static void Display(SettingsAutomaticSetupPlan plan)
         {
-            const string group = "automatic_display_configuration";
+            const string group = "automatic.settings.display_configuration";
             var mode = Screen.fullScreenMode; if (mode == FullScreenMode.MaximizedWindow) mode = FullScreenMode.Windowed;
-            plan.Add("automatic_display_mode", EngineOwner, "Window mode", "Display", "display.mode", ForgeSettingValue.String(mode.ToString(), true), choices: new[] { "Windowed", "FullScreenWindow", "ExclusiveFullScreen" }, group: group, displayRisky: true);
-            plan.Add("automatic_display_size", EngineOwner, "Resolution / window size", "Display", "display.resolution", ForgeSettingValue.Structured("DisplaySize", Math.Max(320, Screen.width) + ";" + Math.Max(200, Screen.height)), group: group, displayRisky: true);
+            plan.Add("automatic.settings.display_mode", EngineOwner, "Window mode", "Display", "display.mode", ForgeSettingValue.String(mode.ToString(), true), choices: new[] { "Windowed", "FullScreenWindow", "ExclusiveFullScreen" }, group: group, displayRisky: true);
+            plan.Add("automatic.settings.display_size", EngineOwner, "Resolution / window size", "Display", "display.resolution", ForgeSettingValue.Structured("DisplaySize", Math.Max(320, Screen.width) + ";" + Math.Max(200, Screen.height)), group: group, displayRisky: true);
             var refresh = Screen.currentResolution.refreshRateRatio;
-            plan.Add("automatic_refresh_rate", EngineOwner, "Refresh rate", "Display", "display.refreshRate", ForgeSettingValue.Structured("RefreshRate", mode == FullScreenMode.ExclusiveFullScreen && refresh.denominator > 0 ? refresh.numerator + ";" + refresh.denominator : "0;1"), group: group, displayRisky: true);
+            plan.Add("automatic.settings.refresh_rate", EngineOwner, "Refresh rate", "Display", "display.refreshRate", ForgeSettingValue.Structured("RefreshRate", mode == FullScreenMode.ExclusiveFullScreen && refresh.denominator > 0 ? refresh.numerator + ";" + refresh.denominator : "0;1"), group: group, displayRisky: true);
             var displays = new List<DisplayInfo>(); Screen.GetDisplayLayout(displays); string monitor = Screen.mainWindowDisplayInfo.name;
-            if (!string.IsNullOrEmpty(monitor)) plan.Add("automatic_monitor", EngineOwner, "Monitor", "Display", "display.monitor", ForgeSettingValue.String(monitor, true), choices: displays.Select(display => display.name).Append(monitor).Distinct().ToArray(), group: group, displayRisky: true);
+            if (!string.IsNullOrEmpty(monitor)) plan.Add("automatic.settings.monitor", EngineOwner, "Monitor", "Display", "display.monitor", ForgeSettingValue.String(monitor, true), choices: displays.Select(display => display.name).Append(monitor).Distinct().ToArray(), group: group, displayRisky: true);
             else plan.Findings.Add("Monitor enumeration is unavailable in this Editor session; monitor selection was omitted. Review setup in a normal Windows Editor session to add it.");
-            plan.Add("automatic_high_dynamic_range", EngineOwner, "HDR output", "Display", "display.highDynamicRange", ForgeSettingValue.Boolean(HDROutputSettings.main != null && HDROutputSettings.main.active), displayRisky: true);
+            plan.Add("automatic.settings.high_dynamic_range", EngineOwner, "HDR output", "Display", "display.highDynamicRange", ForgeSettingValue.Boolean(HDROutputSettings.main != null && HDROutputSettings.main.active), displayRisky: true);
         }
 
         /// <summary>Wires existing authored gameplay bindings through their provider; never invents controls or includes UI navigation maps.</summary>
@@ -424,6 +424,6 @@ namespace Geurts.GameForge.Settings.Editor
         /// <summary>Creates a stable lowercase identity fragment for new settings.</summary>
         private static string Slug(string value) => value.ToLowerInvariant().Replace(' ', '_');
         /// <summary>Reports an actionable authoring failure without writing to the Console.</summary>
-        private static void Fail(ForgeAuthoringResult result, string message) => result.Issues.Add(new ForgeAuthoringIssue("automatic_setup_failed", message, "Correct the setup and review again."));
+        private static void Fail(ForgeAuthoringResult result, string message) => result.Issues.Add(new ForgeAuthoringIssue("automatic.settings.setup_failed", message, "Correct the setup and review again."));
     }
 }

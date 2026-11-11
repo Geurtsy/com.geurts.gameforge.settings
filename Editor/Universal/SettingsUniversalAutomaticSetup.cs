@@ -13,7 +13,7 @@ namespace Geurts.GameForge.Settings.Editor.Universal
     /// <summary>Contributes the installed official URP provider's supported controls and explicit Volume ownership.</summary>
     public sealed class SettingsUniversalAutomaticSetup : ISettingsAutomaticSetupExtension
     {
-        private const string Owner = "automatic_rendering_settings";
+        private const string Owner = "automatic.settings.rendering";
 
         /// <summary>Reads supported pipeline and Volume baselines without replacing authored rendering assets.</summary>
         public void Contribute(SettingsAutomaticSetupPlan plan)
@@ -28,7 +28,7 @@ namespace Geurts.GameForge.Settings.Editor.Universal
             {
                 string key = "universal." + keys[index];
                 var value = index == 1 ? ForgeSettingValue.String(pipeline.upscalingFilter.ToString(), true) : index == 3 || index == 5 || index == 6 || index == 7 ? ForgeSettingValue.Integer((int)minimum[index]) : ForgeSettingValue.Float((float)minimum[index]);
-                var draft = plan.Add("automatic_" + labels[index].ToLowerInvariant().Replace(' ', '_'), Owner, labels[index], "Graphics", key, value, minimum[index], maximum[index], index == 1 ? Enum.GetNames(typeof(UpscalingFilterSelection)) : null);
+                var draft = plan.Add("automatic.settings." + labels[index].ToLowerInvariant().Replace(' ', '_'), Owner, labels[index], "Graphics", key, value, minimum[index], maximum[index], index == 1 ? Enum.GetNames(typeof(UpscalingFilterSelection)) : null);
                 using (var provider = new SettingsUniversalProvider(Owner, new[] { draft }))
                 {
                     draft.AdoptDefault(provider.Settings[0].Adapter.Read()); string unavailable = provider.Settings[0].Adapter.UnavailableReason(draft.Describe());
@@ -57,7 +57,7 @@ namespace Geurts.GameForge.Settings.Editor.Universal
             void AddVolume<T>(string label, string key, double lower, double upper, string[] choices = null) where T : VolumeComponent
             {
                 if (!volumeOwner.sharedProfile.TryGet<T>(out var component) || !component.active) { plan.Findings.Add(label + " omitted: the authored profile does not enable " + typeof(T).Name + "."); return; }
-                var draft = plan.Add("automatic_" + label.ToLowerInvariant().Replace(' ', '_'), Owner, label, "Post-processing", "volume." + key, choices == null ? ForgeSettingValue.Float((float)lower) : ForgeSettingValue.String(choices[0], true), lower, upper, choices);
+                var draft = plan.Add("automatic.settings." + label.ToLowerInvariant().Replace(' ', '_'), Owner, label, "Post-processing", "volume." + key, choices == null ? ForgeSettingValue.Float((float)lower) : ForgeSettingValue.String(choices[0], true), lower, upper, choices);
                 using (var provider = new SettingsVolumeProvider(Owner, volumeOwner, camera, new[] { draft }))
                 {
                     draft.AdoptDefault(provider.Settings[0].Adapter.Read());
