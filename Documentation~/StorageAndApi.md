@@ -1,4 +1,4 @@
-# Storage and API — 0.7.6
+# Storage and API â€” 0.8.0
 `SettingsService` owns one proposal, accepted desired state, effective owner readback and last known persisted state. `Snapshot()` returns immutable facets. `Stage` and `Reset` only edit the proposal; `ApplyAsync` validates the whole proposal, applies ordered independent units and saves accepted values. `Cancel` discards drafts. A successful runtime effect can remain Applied Not Saved after an I/O failure; `RetrySaveAsync` retries storage without replaying the effect.
 
 ## Owner contract
@@ -60,7 +60,7 @@ Trusted `ISettingsMigration` implementations run on detached supported documents
 ```json
 {
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.7.6",
+  "packageVersion": "0.8.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",

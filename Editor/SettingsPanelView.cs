@@ -95,9 +95,10 @@ namespace Geurts.GameForge.Settings.Editor
             _draft.Consumers = connection.Consumers.ToArray(); _draft.ConsumersReadLive = connection.ConsumersReadLive; _draft.Scope = connection.transform.parent != null ? connection.transform.parent.gameObject : connection.gameObject;
             _draft.Host = Resources.FindObjectsOfTypeAll<SettingsProviderHost>().FirstOrDefault(host => !EditorUtility.IsPersistent(host) && host.Sources.Contains(connection));
         }
+        /// <summary>Builds individual and automatic settings authoring without changing project assets.</summary>
         private void BuildDefinitions()
         {
-            ReleaseInspector(); var area = ClearArea(0); var browser = Section(area, 0, "Choose a setting", "Your Settings"); browser.Add(Text("Your Settings", "forge-eyebrow"));
+            ReleaseInspector(); var area = ClearArea(0); BuildAutomaticSetup(area); var browser = Section(area, 0, "Choose a setting", "Your Settings"); browser.Add(Text("Your Settings", "forge-eyebrow"));
             browser.Add(new Button(() => BeginDraft()) { text = "Create Setting", name = "create_setting" });
             ObjectField(browser, "Edit an existing setting", typeof(SettingDefinition), _draft?.ExistingDefinition, value => { if (value != null) BeginDraft((SettingDefinition)value); }, false, "definition_selection");
             if (_draft == null) { browser.Add(Text("Start with a built-in setting, or create a custom setting for a game object.")); return; }
@@ -213,8 +214,11 @@ namespace Geurts.GameForge.Settings.Editor
         private VisualElement ClearArea(int index) { foreach (var section in _sections[index]) section.Dispose(); _sections[index].Clear(); _areas[index].Clear(); return _areas[index]; }
         private VisualElement Section(VisualElement parent, int area, string title, string scope, bool expanded = true)
         { var section = new ForgeAuthoringSection(title, scope, _validation, expanded); _sections[area].Add(section); parent.Add(section.Root); return section.Controls; }
+        /// <summary>Aggregates individual, automatic and menu authoring findings for visible and hidden sections.</summary>
         private IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring()
         {
+            if (_automaticPlan != null) yield return new ForgeAuthoringObjectResult("Automatic setup", FORGE_AUTHORING_STATE.CHECKED,
+                _automaticPlan.Errors.Select(error => new ForgeAuthoringFinding("Your Settings/Automatic setup", "Targets", error, FORGE_AUTHORING_SEVERITY.ERROR)), "Review is read-only; Create and Connect All rechecks freshness.");
             foreach (var result in SettingsAuthoringRules.Draft(_draft)) yield return result;
             var issue = ForgeSettingsAuthoring.MenuEligibility(out _);
             var findings = new List<ForgeAuthoringFinding>();
@@ -236,7 +240,7 @@ namespace Geurts.GameForge.Settings.Editor
         }
         /// <summary>Releases this owner&apos;s subscriptions, views and disposable resources; repeated cleanup retains unrelated state.</summary>
         public void Dispose()
-        { if (_disposed) return; _disposed = true; EditorApplication.update -= Poll; EditorApplication.projectChanged -= ProjectChanged; AssemblyReloadEvents.beforeAssemblyReload -= Dispose; EditorApplication.quitting -= Dispose; _previewWork?.Pause(); _feedbackWork?.Pause(); _preview?.Dispose(); ReleaseInspector(); foreach (var sections in _sections) foreach (var section in sections) section.Dispose(); _validation.Invalidated -= ScheduleFeedback; _validation.Dispose(); _draft?.Dispose(); _draft = null; Root.RemoveFromHierarchy(); }
+        { if (_disposed) return; _disposed = true; InvalidateAutomaticSetup(); EditorApplication.update -= Poll; EditorApplication.projectChanged -= ProjectChanged; AssemblyReloadEvents.beforeAssemblyReload -= Dispose; EditorApplication.quitting -= Dispose; _previewWork?.Pause(); _feedbackWork?.Pause(); _preview?.Dispose(); ReleaseInspector(); foreach (var sections in _sections) foreach (var section in sections) section.Dispose(); _validation.Invalidated -= ScheduleFeedback; _validation.Dispose(); _draft?.Dispose(); _draft = null; Root.RemoveFromHierarchy(); }
         private static VisualElement Card(VisualElement parent) { var card = new VisualElement(); card.AddToClassList("forge-card"); parent.Add(card); return card; }
         private static Label Text(string text, string style = null) { var label = new Label(text); label.style.whiteSpace = WhiteSpace.Normal; if (style != null) label.AddToClassList(style); return label; }
         private static ObjectField ObjectField(VisualElement parent, string label, Type type, UnityEngine.Object value, Action<UnityEngine.Object> changed, bool scene = true, string name = null)

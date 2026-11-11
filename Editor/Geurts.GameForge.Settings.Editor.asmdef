@@ -6,6 +6,7 @@
     "Geurts.GameForge.God",
     "Geurts.GameForge.God.Editor",
     "QFSW.QC"
+    ,"Unity.InputSystem", "Unity.ugui"
   ],
   "includePlatforms": [
     "Editor"

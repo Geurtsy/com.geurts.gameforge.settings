@@ -131,4 +131,6 @@ namespace Geurts.GameForge.Settings.Editor
     [CustomEditor(typeof(SettingsProviderSource), true), CanEditMultipleObjects] public sealed class SettingsProviderSourceInspector : SettingsAuthoringEditor { }
     /// <summary>Provides the shared Forge theme for the provider host.</summary>
     [CustomEditor(typeof(SettingsProviderHost)), CanEditMultipleObjects] public sealed class SettingsProviderHostInspector : SettingsAuthoringEditor { }
+    /// <summary>Uses the canonical Odin theme for automatic setup references and local Help.</summary>
+    [CustomEditor(typeof(SettingsAutomaticSetupConnection)), CanEditMultipleObjects] public sealed class SettingsAutomaticSetupConnectionInspector : SettingsAuthoringEditor { }
 }

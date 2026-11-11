@@ -4,7 +4,7 @@ See [release capabilities and supported AI usage](Documentation~/AIUsability.md)
 
 This release requires **God 0.38.3**. Optional peer integrations retain their existing boundaries.
 
-**Version:** 0.7.6 preview · **Package:** com.geurts.gameforge.settings · **Unity:** 6000.6.3f1
+**Version:** 0.8.0 preview Â· **Package:** com.geurts.gameforge.settings Â· **Unity:** 6000.6.3f1
 
 ## Implemented scope
 
@@ -18,9 +18,11 @@ This release requires the accompanying **God 0.38.3** neutral contracts and **Un
 
 Open **Tools > Geurts Game Forge > Game Forge God**, refresh the catalogue and install this brick. To update an installed copy, check for updates and use God's explicit Update action. A catalogue refresh alone does not update installed packages. Install only the verified immutable Git source. Source checkouts are authoring workspaces; push a candidate to Git and pin that commit in an isolated validation project while the consumer keeps its previous published version. Private repository access requires an authenticated Git client.
 
+For bulk native settings, use **Your Settings > Automatic Unity settings setup > Find Unity targets > Review Automatic Setup > Create and Connect All**. It creates the supported definitions, Resources catalogue and Unity provider connections together. Save the affected scene, then hook your UI. Missing authored owners and hardware limitations are shown explicitly. See [automatic setup](Documentation~/Authoring.md#automatic-unity-setup).
+
 Open **Tools > Geurts Game Forge > Settings System** or its entry in God's **Installed Brick Menus**. Use **Your Settings**, **Connections**, and **Auto Settings Menu**:
 
-**Create Setting → choose type/default → Connect Target and consumers → Create and Connect → configure Auto Settings Menu → preview → Connect to My Menu → check in the game.**
+**Create Setting â†’ choose type/default â†’ Connect Target and consumers â†’ Create and Connect â†’ configure Auto Settings Menu â†’ preview â†’ Connect to My Menu â†’ check in the game.**
 
 The panel and public APIs share reviewed setup, Undo, duplicate prevention, conflict checks and explicit saving. Supported serialized fields need no adapter script. ScriptableObject changes use one owned runtime copy wired to selected consumers; authored source assets remain unchanged. Preview uses isolated values and the real renderer. Auto Settings Menu additionally requires optional UI Foundations 0.11.0; native layout/input acceptance remains unverified. Read the [short guide and support boundary](Documentation~/Authoring.md#quick-start).
 
@@ -61,7 +63,7 @@ Use [Authoring](Documentation~/Authoring.md) for the Editor-only setup workflow 
 ```json
 {
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.7.6",
+  "packageVersion": "0.8.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",

@@ -1,6 +1,22 @@
 # Settings Panel and Auto Settings Menu
 
-Version 0.7.0 preview. Requires God 0.38.3. Auto Settings Menu authoring and preview additionally require UI Foundations 0.11.0. Native layout, scaling, focus and physical-input acceptance remain unverified.
+Version 0.8.0 preview. Requires God 0.38.3. Auto Settings Menu authoring and preview additionally require UI Foundations 0.11.0. Native layout, scaling, focus and physical-input acceptance remain unverified.
+
+## Automatic Unity setup
+
+Use **Your Settings > Automatic Unity settings setup > Find Unity targets**. This prepares a draft only. Select the loaded provider scope (normally the retained bootstrap root), camera, optional terrain, PlayerInput and comma-separated gameplay maps. Automatic discovery accepts only unambiguous targets. UI navigation maps are excluded; existing composites, modifier combinations and authored gamepad bindings are retained.
+
+Select **Review Automatic Setup**, inspect the complete setting list and findings, then **Create and Connect All**. The action creates missing definition assets, a Resources catalogue, an owned scene root and real provider references with Undo. Save the affected scene. Connect the returned catalogue and the shared Apply/Cancel actions to the game's UI; no UI package is required for setup.
+
+- Display: one linked mode, resolution/window-size and refresh group, monitor when enumeration is available, plus HDR. Keep/Revert and Windows/hardware availability remain required.
+- Performance/graphics: VSync, frame cap, background execution, queued frames, texture streaming/budgets/uploads, mip limits, anisotropic filtering and LOD. Queued frames remain Direct3D 11 only.
+- Scene: explicit camera field of view, view distance and occlusion; terrain controls when a terrain is assigned. Scene targets must belong to the selected loaded scene.
+- Input: the existing provider registers the selected authored bindings dynamically; it does not manufacture gameplay actions or duplicate their definitions.
+- URP: conditional integration creates pipeline controls and available authored post-processing controls. It preserves the active pipeline/profile. Post-processing requires one global Volume with a profile and URP camera data in the selected scene. Missing/ambiguous effects and inactive overrides receive explicit findings, without silently changing the game's look.
+
+An exact repeat reuses the same assets and providers. Existing defaults and identities are retained; incompatible owners, changed provider targets, collisions and stale reviews block mutation. Setup never applies effects, changes project rendering/input backends, installs peers, saves unrelated scene edits or replaces authored profiles. The owner scene must remain loaded while its providers are needed. Missing authored targets need explicit selection before their controls can work; hardware controls remain conditional in players.
+
+**Code/automation:** `SettingsAutomaticSetup.Suggest()` proposes targets. Own/dispose the plan from `SettingsAutomaticSetup.Review(request)`, inspect `Errors`, `Findings`, `Definitions` and `CanCommit`, then explicitly invoke `SettingsAutomaticSetup.Commit(plan)`. `commit_automatic_setup` accepts that exact plan as its typed payload; operation inspection supplies no new review authority. The Editor controls and public API use the same transaction and stale-review guard. Custom package integrations implement `ISettingsAutomaticSetupExtension` and contribute definitions plus serialized provider configuration through the plan.
 
 ## Quick start
 
@@ -99,7 +115,7 @@ Authoring errors have stable codes, human messages, suggested actions and object
 ```json
 {
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.7.6",
+  "packageVersion": "0.8.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.7.6",
+  "packageVersion": "0.8.0",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -72,6 +72,19 @@
       "validation": [
         "existing_runtime_contracts_not_feature_execution"
       ]
+    },
+    {
+      "id": "automatic_unity_settings_setup",
+      "description": "Bulk native settings definitions and explicit scene/input/conditional URP provider wiring through SettingsAutomaticSetup.Review and Commit.",
+      "implemented": true,
+      "maturity": "pre_release",
+      "provider": "editor",
+      "operations": [
+        "commit_automatic_setup"
+      ],
+      "validation": [
+        "automatic_setup_integration_pending"
+      ]
     }
   ],
   "operations": [
@@ -85,6 +98,13 @@
     {
       "id": "commit_setup",
       "description": "Commit an explicit Settings draft and its owner-generated review; stale fingerprints are rechecked.",
+      "source": "Editor/SettingsAutomationProvider.cs",
+      "symbol": "SettingsAutomationProvider",
+      "confirmationRequired": false
+    },
+    {
+      "id": "commit_automatic_setup",
+      "description": "Create native definitions and connect real Unity providers from an explicit fresh automatic setup plan.",
       "source": "Editor/SettingsAutomationProvider.cs",
       "symbol": "SettingsAutomationProvider",
       "confirmationRequired": false
