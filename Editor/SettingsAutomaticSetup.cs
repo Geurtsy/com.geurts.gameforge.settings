@@ -167,6 +167,13 @@ namespace Geurts.GameForge.Settings.Editor
                     if (catalogue == null) { catalogue = ScriptableObject.CreateInstance<SettingsCatalogue>(); CreateAsset(catalogue, CataloguePath(request), createdPaths, createdFolders); result.Created.Add(catalogue); }
                     var merged = catalogue.Definitions.Concat(definitions.Values).Distinct().ToArray();
                     if (!merged.SequenceEqual(catalogue.Definitions)) { Undo.RecordObject(catalogue, "Include automatic settings"); catalogue.Configure(merged); EditorUtility.SetDirty(catalogue); result.Changed.Add(catalogue); }
+                    if (request.IncludeInput)
+                    {
+                        // Menu membership needs the same typed action source as the runtime provider, not duplicate definition assets.
+                        Undo.RecordObject(catalogue, "Include gameplay controls");
+                        catalogue.ConfigureInput(request.Player.actions, InputOwner, request.GameplayMaps);
+                        EditorUtility.SetDirty(catalogue); if (!result.Changed.Contains(catalogue)) result.Changed.Add(catalogue);
+                    }
                     var connection = fresh.Existing;
                     if (connection == null)
                     {

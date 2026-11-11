@@ -46,7 +46,7 @@ namespace Geurts.GameForge.Settings
                         {
                             string id = owner + ".binding." + action.id.ToString("N") + "." + binding.id.ToString("N");
                             var adapter = new BindingAdapter(this, action.id, binding.id, maps);
-                            var definition = new ForgeSettingDescriptor(id, owner, action.name + (string.IsNullOrEmpty(binding.name) ? "" : " / " + binding.name), "Choose the control used for " + action.name + ". Capture stages an edit; Apply changes the runtime action.", adapter.Read(), "Controls / " + map.name);
+                            var definition = new ForgeSettingDescriptor(id, owner, action.name + (string.IsNullOrEmpty(binding.name) ? "" : " / " + binding.name), "Choose the control used for " + action.name + ". Capture stages an edit; Apply changes the runtime action.", adapter.Read(), "Controls / " + map.name, group: owner + ".controls");
                             _settings.Add(new ForgeSettingRegistration(definition, adapter));
                         }
                 // Keep the published per-binding identities intact; alternates are additive action-owned settings.
@@ -57,7 +57,7 @@ namespace Geurts.GameForge.Settings
                         string id = owner + ".alternates." + action.id.ToString("N");
                         var definition = new ForgeSettingDescriptor(id, owner, action.name + " / Additional bindings",
                             "Add or remove alternate controls for " + action.name + ". Each control triggers the same action. Apply accepts the complete draft; Cancel discards edits.",
-                            EncodeAdditional(action.id, Array.Empty<KeyValuePair<Guid, string>>()), "Controls / " + map.name);
+                            EncodeAdditional(action.id, Array.Empty<KeyValuePair<Guid, string>>()), "Controls / " + map.name, group: owner + ".controls");
                         _settings.Add(new ForgeSettingRegistration(definition, adapter));
                     }
             }

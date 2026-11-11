@@ -104,7 +104,8 @@ namespace Geurts.GameForge.Settings.Tests
             _service.Stage(_provider.Settings[1].Definition.Id, SettingsInputProvider.Encode(use.id, use.bindings[0].id, "<Keyboard>/space", "", ""));
             Assert.That(_service.Validate().Count, Is.EqualTo(1));
             _service.Stage(_provider.Settings[0].Definition.Id, SettingsInputProvider.Encode(jump.id, jump.bindings[0].id, "<Keyboard>/q", "", ""));
-            Assert.That(_service.Validate(), Is.Empty); await _service.ApplyAsync(); Assert.That(jump.bindings.Count, Is.EqualTo(2));
+            Assert.That(_service.Validate(), Is.Empty); var accepted = await _service.ApplyAsync();
+            Assert.That(_service.HasPending, Is.False, string.Join("; ", accepted.Outcomes.Values)); Assert.That(jump.bindings.Count, Is.EqualTo(2));
         }
         /// <summary>Cancellation releases capture without any staged override or authored mutation.</summary>
         /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>

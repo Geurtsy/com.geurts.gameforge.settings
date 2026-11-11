@@ -11,6 +11,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEditor.UIElements;
 using UnityEngine.UIElements;
+using UnityEngine.InputSystem;
 
 namespace Geurts.GameForge.Settings.Tests
 {
@@ -138,6 +139,38 @@ namespace Geurts.GameForge.Settings.Tests
         {
             var button = root.Q<Button>(name); Assert.That(button, Is.Not.Null, name); Assert.That(button.enabledInHierarchy, Is.True, name + ": " + string.Join("\n", root.Query<HelpBox>().ToList().Select(box => box.text)));
             using (var submit = NavigationSubmitEvent.GetPooled()) typeof(Clickable).GetMethod("Invoke", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(button.clickable, new object[] { submit });
+        }
+
+        /// <summary>Normal setup controls retain typed action references and expose dynamic control rows in the selected menu catalogue.</summary>
+        [Test] public void PanelIncludesPlayerBindingsInItsSavedCatalogue()
+        {
+            string sourcePath = "Assets/INPUT_Settings_MappingControls" + Guid.NewGuid().ToString("N") + ".asset";
+            var source = ScriptableObject.CreateInstance<InputActionAsset>();
+            source.AddActionMap("Gameplay").AddAction("Inventory", InputActionType.Button, "<Keyboard>/i");
+            AssetDatabase.CreateAsset(source, sourcePath); string original = source.ToJson();
+            try
+            {
+                _request.Player = _scope.AddComponent<PlayerInput>(); _request.Player.actions = source;
+                _request.GameplayMaps = new[] { "Gameplay" }; _request.IncludeInput = true;
+                using (var panel = new SettingsPanelView())
+                {
+                    panel.PrepareAutomaticSetup(_request); Submit(panel.Root, "automatic_review"); Submit(panel.Root, "automatic_commit");
+                }
+                var catalogue = _request.Catalogue; Assert.That(catalogue, Is.Not.Null);
+                var controls = catalogue.DescribeSettings().Where(setting => setting.Category == "Controls / Gameplay").ToArray();
+                Assert.That(controls.Length, Is.EqualTo(2)); Assert.That(controls.Any(setting => setting.Default.Codec == "InputBindingList"), Is.True);
+                var restored = ScriptableObject.CreateInstance<SettingsCatalogue>();
+                try
+                {
+                    EditorJsonUtility.FromJsonOverwrite(EditorJsonUtility.ToJson(catalogue), restored);
+                    Assert.That(restored.DescribeSettings().Select(setting => setting.Id), Is.EqualTo(catalogue.DescribeSettings().Select(setting => setting.Id)));
+                }
+                finally { UnityEngine.Object.DestroyImmediate(restored); }
+                using (var repeat = SettingsAutomaticSetup.Review(_request)) Assert.That(SettingsAutomaticSetup.Commit(repeat).Succeeded, Is.True);
+                Assert.That(catalogue.DescribeSettings().Count(setting => setting.Default.Codec == "InputBindingList"), Is.EqualTo(1));
+                Assert.That(source.ToJson(), Is.EqualTo(original));
+            }
+            finally { AssetDatabase.DeleteAsset(sourcePath); }
         }
     }
 }
