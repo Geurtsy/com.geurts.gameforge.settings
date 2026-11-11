@@ -110,10 +110,10 @@ namespace Geurts.GameForge.Settings.Tests
             _request.IncludeInput = false;
             using (var plan = SettingsAutomaticSetup.Review(_request)) Assert.That(SettingsAutomaticSetup.Commit(plan).Succeeded, Is.True);
             var definition = _request.Catalogue.Definitions.First();
-            definition.Configure(definition.Id, "another_owner", "External", "External owner", ForgeSettingValue.Integer(0), "performance.verticalSync", 0, 4);
+            definition.Configure(definition.Id, "another.owner", "External", "External owner", ForgeSettingValue.Integer(0), "performance.verticalSync", 0, 4);
             using (var plan = SettingsAutomaticSetup.Review(_request))
             { Assert.That(plan.CanCommit, Is.False); Assert.That(plan.Errors.Any(error => error.Contains("incompatible owner")), Is.True); }
-            Assert.That(definition.Describe().Owner, Is.EqualTo("another_owner"));
+            Assert.That(definition.Describe().Owner, Is.EqualTo("another.owner"));
         }
 
         /// <summary>Exercises the actual no-code panel controls without desktop input or opening a native window.</summary>
@@ -139,7 +139,7 @@ namespace Geurts.GameForge.Settings.Tests
         /// <summary>Invokes the actual UI Toolkit button callback in process, without operating the user's desktop.</summary>
         private static void Submit(VisualElement root, string name)
         {
-            var button = root.Q<Button>(name); Assert.That(button, Is.Not.Null, name); Assert.That(button.enabledInHierarchy, Is.True, name);
+            var button = root.Q<Button>(name); Assert.That(button, Is.Not.Null, name); Assert.That(button.enabledInHierarchy, Is.True, name + ": " + string.Join("\n", root.Query<HelpBox>().ToList().Select(box => box.text)));
             using (var submit = NavigationSubmitEvent.GetPooled()) typeof(Clickable).GetMethod("Invoke", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(button.clickable, new object[] { submit });
         }
     }
