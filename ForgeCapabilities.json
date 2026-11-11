@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.8.0",
+  "packageVersion": "0.9.0",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -86,6 +86,17 @@
         "core_automatic_setup_integration_passed",
         "generated_urp_connection_apply_and_preservation_passed",
         "complete_74_assembly_default_diagnostic_qualification_passed"
+      ]
+    },
+    {
+      "id": "player_alternate_bindings",
+      "description": "Player-added simple alternate bindings per existing action, shared-draft capture, stable XML identities and complete collision-pair validation.",
+      "implemented": true,
+      "maturity": "pre_release",
+      "provider": "runtime",
+      "operations": [],
+      "validation": [
+        "focused_input_persistence_and_conflict_checks"
       ]
     }
   ],

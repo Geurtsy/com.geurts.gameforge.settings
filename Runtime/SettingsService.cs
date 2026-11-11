@@ -203,7 +203,14 @@ namespace Geurts.GameForge.Settings
                 }
             }
             foreach (var rule in _rules)
-            { try { var conflict = rule.Validate(projected); if (conflict != null) conflicts.Add(conflict); } catch (Exception error) { conflicts.Add(new ForgeSettingsConflict(rule.Settings, "Validator failed: " + error.Message)); } }
+            {
+                try
+                {
+                    if (rule is ISettingsConflictCollection collection) conflicts.AddRange(collection.ValidateAll(projected));
+                    else { var conflict = rule.Validate(projected); if (conflict != null) conflicts.Add(conflict); }
+                }
+                catch (Exception error) { conflicts.Add(new ForgeSettingsConflict(rule.Settings, "Validator failed: " + error.Message)); }
+            }
             try { Units(); } catch (Exception error) { conflicts.Add(new ForgeSettingsConflict(_entries.Keys, error.Message)); }
             return conflicts;
         }

@@ -1,12 +1,12 @@
 # Geurts Game Forge Settings System
 
-**0.8.0:** Automatic setup and generated URP connections pass focused nonvisual checks. All 74 actual compiler assemblies pass default-diagnostic qualification using the explicitly approved private Unity source-repair profile. See [exact evidence and limits](Documentation~/AIUsabilityValidation.json). Consumer updates remain explicit.
+**0.9.0:** Automatic setup and generated URP connections pass focused nonvisual checks. All 74 actual compiler assemblies pass default-diagnostic qualification using the explicitly approved private Unity source-repair profile. See [exact evidence and limits](Documentation~/AIUsabilityValidation.json). Consumer updates remain explicit.
 
 See [release capabilities and supported AI usage](Documentation~/AIUsability.md) for operation inputs and [this release validation](Documentation~/AIUsabilityValidation.json) for tested scope. Older fixture counts below are historical evidence and do not certify this release.
 
 This release requires **God 0.38.3**. Optional peer integrations retain their existing boundaries.
 
-**Version:** 0.8.0 preview · **Package:** com.geurts.gameforge.settings · **Unity:** 6000.6.3f1
+**Version:** 0.9.0 preview · **Package:** com.geurts.gameforge.settings · **Unity:** 6000.6.3f1
 
 ## Implemented scope
 
@@ -40,6 +40,8 @@ Collapsed sections and inactive tabs show cached source findings and severity ic
 Read the consuming project's exact active Geurts documentation entry and manifest before extending this package. Developer policies remain in God's per-brick store. Player option XML lives under `Application.persistentDataPath/GeurtsGameForge/GameSettings`; Editor Play defaults to the project's `Library/GeurtsGameForge/SettingsPlayData`. Settings does not take over UI Appearance, Diagnostics preferences or game design documentation.
 
 ## Integration
+Player controls support additional independent bindings with no preset slot count. UI Foundations 0.14.0 supplies Add Binding, Remove Binding and stacked editable conflict popups. Apply validates the complete draft before activating it. See [mapping setup, API and limits](Documentation~/StorageAndApi.md#help-player-control-mapping).
+
 
 `SettingsProvider` pairs immutable `ForgeSettingDescriptor` values with real `IForgeSettingAdapter` implementations. Register through God-owned `IForgeSettingsProviderRegistry`; the returned token withdraws only that owner. `ForgeSettingsProviderConnection` handles either God capability startup order. Registration and UI hydration do not execute adapters. Invoke initialization and explicit scene/new-run boundaries from the owning lifecycle; do not infer a new run from an arbitrary scene event.
 
@@ -65,7 +67,7 @@ Use [Authoring](Documentation~/Authoring.md) for the Editor-only setup workflow 
 ```json
 {
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.8.0",
+  "packageVersion": "0.9.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",
