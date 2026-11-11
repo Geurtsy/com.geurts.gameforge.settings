@@ -1,0 +1,414 @@
+{
+  "status": "validated_approved_private_repairs",
+  "scope": "Two source-line removals in SRP Core 17.6.0 shipped with official Unity 6000.6.8f1. No compiler warning filters or generated-cache edits.",
+  "changes": [
+    {
+      "path": "Runtime/Debugging/DebugManager.cs",
+      "inputSha256": "7414cf9c342e7f381a10f19eba2e26eafbd08a7fa1fb7dfe0950ef05b26d4a70",
+      "deleteExactLine": "        string m_RequestedPanel;",
+      "identifierOccurrences": [
+        {
+          "path": "Runtime/Debugging/DebugManager.cs",
+          "count": 1
+        }
+      ],
+      "reason": "Unused private declaration; no source reads or assignments exist.",
+      "outputSha256": "67e4d59a4d2387bd9592ea5a2065fd56399cbdbc099ee169ca3582fa7f08f7d6"
+    },
+    {
+      "path": "Runtime/RenderGraph/RenderGraph.cs",
+      "inputSha256": "b9e53152990331e7f0908844d8717f5df5c19a8ef91731a1183cb74de0fd70d5",
+      "deleteExactLine": "        CommandBuffer m_PreviousCommandBuffer;",
+      "identifierOccurrences": [
+        {
+          "path": "Runtime/RenderGraph/RenderGraph.cs",
+          "count": 1
+        }
+      ],
+      "reason": "Unused private declaration; no source reads or assignments exist.",
+      "outputSha256": "aece9fa65c7fb9bf2aa519795ad15ab7c3a0f4d8b4d1cd3c28c08317275cd2a2"
+    }
+  ],
+  "blockedBy": "GeurtsUnityTechnique.md: Supported render pipeline and official Unity packages prohibits patched/embedded copies and vendor-source edits, including to clear warnings.",
+  "approval": "Current user: check recent catalogue updates first; if unresolved, allow the two source repairs. Catalogue main e46bf465ce0b0e449fe95dbefcf75de8166e80b9 verified God 0.45.0 / Compatibility 0.2.0 do not repair URP/Core.",
+  "sourceRoot": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.6.3f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.render-pipelines.core",
+  "preparedRoot": "C:\\gfs-urp-core",
+  "editor": "6000.6.3f1",
+  "changedFiles": [
+    "Runtime/Debugging/DebugManager.cs",
+    "Runtime/RenderGraph/RenderGraph.cs"
+  ],
+  "memberCount": 3107,
+  "onlyApprovedDeclarationsChanged": true,
+  "originalsUnchanged": true,
+  "notAnOfficialUnityRelease": true,
+  "additionalApproval": "Current user explicitly allowed necessary unused-declaration fixes after the next strict build exposed five further Core warnings.",
+  "additionalChanges": [
+    {
+      "path": "Runtime/GPUDriven/CoreDataSystems/InstanceDataSystem.cs",
+      "originalSha256": "83a17638c90d3c20bc5efe352c31a124e36cc75bc0e6557be37027a22ee5eb00",
+      "preparedSha256": "51f870406c0c5b910690d73e123130dc467013358ea63cf30dcc5d9841a08d86",
+      "removed": "        private int m_LODUpdateKernel;\n"
+    },
+    {
+      "path": "Runtime/GPUDriven/Culling/OcclusionCullingCommon.cs",
+      "originalSha256": "c0537fed8b9e994dd14649087c14826e6c0f27a28ec284d02c6d9958fbb4bce5",
+      "preparedSha256": "60a4f9ce68baec5b8baf884257165036831ff65089519eefd60229c46a71b861",
+      "removed": "        private struct DebugOccluderViewData\n        {\n            public int passIndex;\n            public Rect viewport;\n            public bool valid;\n        }\n\n"
+    },
+    {
+      "path": "Runtime/Lighting/SurfaceCache/SurfaceCache.cs",
+      "originalSha256": "75ac168f9ffffd5909db57ab817a5e0a01264890c53b25abff7c1bec2794d32e",
+      "preparedSha256": "74e14ede1e4a1441223dc1bb21de4ade94918e1df39860541472788c3e0018e1",
+      "removed": "            internal uint OddIterationPatchOffset;\n"
+    }
+  ],
+  "preparedGitCommit": "a5f0e4f5721f49270fbc47a95915ec1d01939fc4",
+  "necessaryRepairs": [
+    {
+      "package": "com.unity.render-pipelines.core",
+      "path": "Editor/RenderGraph/RenderGraphViewer.cs",
+      "inputSha256": "8cfa250fd274782781ee9d899b1f7f877090997b11e004b46f55ed341652f21f",
+      "outputSha256": "00ac1123fa41a559c6a2a122c7e32c4ac77cf7587e6f2fc5666b8df76c83b331",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.core",
+      "path": "Editor/Settings/DefaultVolumeProfileEditor.cs",
+      "inputSha256": "ad655b41fc4a342390b6204594e35a668bfe8d0957b83de473960091602f54fd",
+      "outputSha256": "a2d105dea5f9d722667a056fa03552ec1e8c83548a6ef27586524d5f3cd10d6c",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.core",
+      "path": "Runtime/Debugging/DebugManager.cs",
+      "inputSha256": "7414cf9c342e7f381a10f19eba2e26eafbd08a7fa1fb7dfe0950ef05b26d4a70",
+      "outputSha256": "67e4d59a4d2387bd9592ea5a2065fd56399cbdbc099ee169ca3582fa7f08f7d6",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.core",
+      "path": "Runtime/GPUDriven/CoreDataSystems/InstanceDataSystem.cs",
+      "inputSha256": "83a17638c90d3c20bc5efe352c31a124e36cc75bc0e6557be37027a22ee5eb00",
+      "outputSha256": "51f870406c0c5b910690d73e123130dc467013358ea63cf30dcc5d9841a08d86",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.core",
+      "path": "Runtime/GPUDriven/Culling/OcclusionCullingCommon.cs",
+      "inputSha256": "c0537fed8b9e994dd14649087c14826e6c0f27a28ec284d02c6d9958fbb4bce5",
+      "outputSha256": "60a4f9ce68baec5b8baf884257165036831ff65089519eefd60229c46a71b861",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.core",
+      "path": "Runtime/Lighting/SurfaceCache/SurfaceCache.cs",
+      "inputSha256": "75ac168f9ffffd5909db57ab817a5e0a01264890c53b25abff7c1bec2794d32e",
+      "outputSha256": "72e6c00508951eadcc95826b8dde4f13f594f5de750e6a5400de94b7d91b477d",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.core",
+      "path": "Runtime/RenderGraph/RenderGraph.cs",
+      "inputSha256": "b9e53152990331e7f0908844d8717f5df5c19a8ef91731a1183cb74de0fd70d5",
+      "outputSha256": "aece9fa65c7fb9bf2aa519795ad15ab7c3a0f4d8b4d1cd3c28c08317275cd2a2",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "path": "Editor/Analytics/AssetReimporterAnalytic.cs",
+      "inputSha256": "61303b58b8e99f7eb6b47f49578c96c4a7dd009db44468b6c0afa36783fa29a3",
+      "outputSha256": "b902186a0560b85c4f704ec1fe6f0f4d0088581174ebb2a1593d19e09bbc544b",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "path": "Editor/Decal/DecalProjectorEditor.cs",
+      "inputSha256": "49254b757f9def7187885d9f5600e10c23a2175ac625eede1e199a4186ec8e62",
+      "outputSha256": "6c650a9751b650f87f458fe3bd5717200f2fead89918c1cf4729c4fd28ba5760",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "path": "Editor/RendererFeatures/OnTilePostProcessFeatureEditor.cs",
+      "inputSha256": "22608cfc37964e648d6bee9262ffb9bca01c7e2f6bdced6e1ca24fff2dc2cde2",
+      "outputSha256": "a32e33b69bec48a6bd8f4c111f943401f8773f16d5046af7ef3b5b0e409ad16d",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "path": "Editor/ShaderBuildPreprocessor.cs",
+      "inputSha256": "88666fd9e7d36b20276abdfbc59ff1ebfd332c72983621fe187b986bf96c93ef",
+      "outputSha256": "65e9f79df0b408ad5c87a04a0282a214bb57f9ce6952e054b1e4d229f13da03a",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "path": "Editor/ShaderGraph/Nodes/FetchSceneDepthNode.cs",
+      "inputSha256": "36cf60f815b61b0d44d81890ae9acf1af0f4b723cde1d54c03f5f8b483bdecce",
+      "outputSha256": "00f336eaeb0245571ba45743c92da8d8d6b73140f492be29e58157e9352ec356",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "path": "Editor/ShaderGraph/Targets/UniversalDecalSubTarget.cs",
+      "inputSha256": "f17319c243814dcc145d6a8e9d14006b083c1c17c4e86ab56b8f4e9f7935e4d3",
+      "outputSha256": "afd2011370ec14c511413a6612cd8cbca68b223cb41f149db1db9b7161c5ed90",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "path": "Editor/ShaderGraph/Targets/UniversalTarget.cs",
+      "inputSha256": "74b4df40a9d6f3bbbd3b23a51f9bbea5935c02438c8cdc84d616f8e1bcc6858a",
+      "outputSha256": "2e1f5a6c564cc023aa36606d338385232b15ee21ae3f5aecda77326330a6fc3e",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "path": "Editor/ShaderGraph/Targets/UniversalUISubTarget.cs",
+      "inputSha256": "f69d29a60dbdddd838ddc4f23440a602b3ad274f446e1559f2deb67d8044957b",
+      "outputSha256": "030adea09e8f0396560c2135f79485aa1ee3c3a514f987fc4ea7b035879a47d8",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "path": "Runtime/2D/Lights/Light2D.cs",
+      "inputSha256": "8b39eeb2861995694b47f3e1f6f25b176e515aaf1781a02e5619ed79bcfd9f63",
+      "outputSha256": "19d87a5b1be05e27d6f54637b56a89c8f0ed496833d9ff03817ac4373056a71f",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "path": "Runtime/2D/PixelPerfectCamera.cs",
+      "inputSha256": "8833e5547febea032719b8d428f275aa031c7c309f345f55447124b3e612191f",
+      "outputSha256": "ba6c73b8de087a05ba2b91030fca66e680295e31a8663bab0f79355fd751fc4b",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "path": "Runtime/2D/Shadows/ShadowCaster2D.cs",
+      "inputSha256": "fa5473cac45a93383451338423a8f91e0b43e78917ce299259855e1dcfbb8950",
+      "outputSha256": "a31317588feab89943e75c3d637ff07478183b0c3d35789d6e9f433157f87932",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "path": "Runtime/Data/UniversalRenderPipelineAsset.cs",
+      "inputSha256": "46d4bce69feb53cc9af148d5b554c87bb46fe56b91603c0080d1d7d658ce94af",
+      "outputSha256": "c9aba2730029572a5b23bd5d9ec4413dacab63f9a08e76bff4396a191862d1a7",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "path": "Runtime/Decal/DBuffer/DBufferRenderPass.cs",
+      "inputSha256": "58198cb2a2d03d94b534e50869a55692572391b43981672b78f9752c4620eda0",
+      "outputSha256": "1a4701a88ed457937653ee54f71e7aea3f05d4cb3ea020edb033cac933fe5e13",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "path": "Runtime/Deprecated.cs",
+      "inputSha256": "4528f725dab168971d0e4703e4f3d3c5cc8c67c704e4432aa000e44d239d5cef",
+      "outputSha256": "357c4d92d16d2cea38ab2afba7b419e4a4f91519cba8c404162b838274afdb36",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "path": "Runtime/ForwardRendererData.cs",
+      "inputSha256": "993fc1b3786b26f8d31dadb8a2f487f0b34b2e1abdb780629c68e27ed64f87ff",
+      "outputSha256": "bce0e40104bdfcb1da1606121be0c85fd0e056edaa8f2d8d8d33ff2c213f7770",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "path": "Runtime/MipGen/MipGenerator.cs",
+      "inputSha256": "0fcf1891ef1dbd978bb33301f6fda48adffed1f8d3770d83052254df942f0edd",
+      "outputSha256": "1c2e24630161b9a839615c1b0629aa5a38a70745b402957f5900ab942bdd7031",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "path": "Runtime/Passes/AdditionalLightsShadowCasterPass.cs",
+      "inputSha256": "ab5444feef59fcc438c4c11dd5c58b83973477d319218cfb1e57f5e3b4e524ec",
+      "outputSha256": "43043ce9b0156578b92bbfd318db40bfcd3ae7facd4d97ceacf81d8069e248e0",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "path": "Runtime/Passes/CopyColorPass.cs",
+      "inputSha256": "f11ce56d73d721e955ea6bfdc8483670f8e2fc4e8b567592e4724336b7a09223",
+      "outputSha256": "e1363195bc28068df9b84c01a02c2e372d9b2ee0ec0a9237f12be329d7f5e6fb",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "path": "Runtime/Passes/DeferredPass.cs",
+      "inputSha256": "e45b7aa1a0ed99667974a793b810b6789176fc802e6de2b254dcde33b7fa4dd3",
+      "outputSha256": "90becd734a9f902d7347428bdadef279e727e21e3bfea2920a78ca2e134d9126",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "path": "Runtime/Passes/MainLightShadowCasterPass.cs",
+      "inputSha256": "89af6c54aa047145f16c2069d88d077a11e840a09778d2f4702eb9c885c094d5",
+      "outputSha256": "cfc6b97907af86cde5343ed49b9fcd5025d887eb7eae568a6008b2051b617a80",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "path": "Runtime/Passes/MotionVectorRenderPass.cs",
+      "inputSha256": "4183085810eb0069672bb0c713d224cf2cff1337273b94bcbf3908d6d64ea36d",
+      "outputSha256": "4f574c521fa652387662ad03ec78420cbee3d5494c93fb5658dd6fb5da2b1fe3",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "path": "Runtime/Passes/PostProcess/DepthOfFieldBokehProcessPass.cs",
+      "inputSha256": "0e2b2b073f06b58d114d6d14a3c458712799f43e9654f672d95e21472186b691",
+      "outputSha256": "f3a152657edeeaafdd24b634c3c111f9e82b574f0e9300eba379ce748b6dfa7d",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "path": "Runtime/Passes/PostProcess/UberPostProcessPass.cs",
+      "inputSha256": "e1d962377518b8773b2ead394eb2c75fb13a6fb993cb66778869b7abd61401d6",
+      "outputSha256": "d30e40e1b484f1cdcaf645322eefa6ffd7954e72cedab83a1c310002b995d896",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "path": "Runtime/Passes/RenderObjectsPass.cs",
+      "inputSha256": "4173dabcdb153a6042fe8fc79f0f4867404e57eefc1e669b024afaa880fc60db",
+      "outputSha256": "7ec492c730d76a317d3c2b3f64308561c72c94e529d3be08e1f138fc5f3e59b9",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "path": "Runtime/RendererFeatures/OnTilePostProcessPass.cs",
+      "inputSha256": "a6bafe1ac9de8ed318334a960e8875f9541590e3d3d643e4cdc710a98a1bda74",
+      "outputSha256": "77332c80dc9ff28fc9c32303280786a6b7e7f0401a49fab80a2e3c6066853884",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "path": "Runtime/Settings/RenderGraphSettings.cs",
+      "inputSha256": "adcbb9e617863bcd749f823d6f7a49ba0d76ce616064eaace5eae2df9cc16112",
+      "outputSha256": "44949db084e355b87b1c33b1ac3f88c6ceac63b5412c869971659de9ccedfd2b",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "path": "Runtime/Settings/URPDefaultVolumeProfileSetting.cs",
+      "inputSha256": "8d01e5d64285f1a56f9b012c4514fe858b64bf422b70fdab0c86c6f6a1cc412d",
+      "outputSha256": "98804ee057df854a7cd56d58e0be91d9cb379e7d088f010b9a5af0b1ac928b8f",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "path": "Runtime/Settings/URPShaderStrippingSetting.cs",
+      "inputSha256": "63bc3cafd10d96e8560952e7050db6f5a381cc79e8892f0bdcec93c009a05b1d",
+      "outputSha256": "9c40c7eaaa08c58702a4ef2a12fbcfc524909e4785658f2bbf86ed10f2694ede",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "path": "Runtime/Settings/URPTerrainShaderSetting.cs",
+      "inputSha256": "84931f6bcf698755aefe5fb711902b6ebe175e0181475751c185cfeef35a2cbb",
+      "outputSha256": "ce0a8c7880f16e68f595c36f8ab58478c5bb6d2cad36934094fd0e268e0f65de",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "path": "Runtime/Tiling/TilingJob.cs",
+      "inputSha256": "23dda2e4d6e5bbdf2a18746458d6a98d820d039fdf0a5401567852eaeb200913",
+      "outputSha256": "d75bc2480374740c1d59f7e676ba84de40d693c39df6ca1e4c8faebfbff7bfe1",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "path": "Runtime/UniversalRenderPipelineGlobalSettings.cs",
+      "inputSha256": "f95cc8ff5caf49b207413dc5d3c32e089f370de41ccbfc35423dc77bdff8e9bb",
+      "outputSha256": "b48b1c817b2b2d6cde7477c2b93e064d5a3e4a27de86812bd6c767d3b27e6ae7",
+      "scope": "Reviewed unused-declaration repair; serialized fields/defaults and existing public API retained."
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "path": "Runtime/RendererFeatures/OnTilePostProcessPass.cs",
+      "additionalRepair": "Explicit null initializer for XRPass xr; field identity and null default retained."
+    },
+    {
+      "package": "com.unity.shadergraph",
+      "path": "Editor/Data/Nodes/Channel/SwizzleNode.cs",
+      "inputSha256": "2323d2227a140606ce59f032a849cfe548ecfbc4b60956d0b12b0b9071f207f3",
+      "outputSha256": "0adf1e3b6c2f7f8713d00ffde24ac3174a6e7b95e0d43eff741de643afb0b441"
+    },
+    {
+      "package": "com.unity.shadergraph",
+      "path": "Editor/Data/Nodes/Input/Gradient/GradientNode.cs",
+      "inputSha256": "a7cde440b314a28e872b3df62c57cc65c66d93630155e87f602ab203d09e1d09",
+      "outputSha256": "8da4a068f9c2add039254e63c14a8edbf6aa77bc1f57c1c95d8e2fc15492af66"
+    },
+    {
+      "package": "com.unity.shadergraph",
+      "path": "Editor/Drawing/Controls/GradientControl.cs",
+      "inputSha256": "96cd1fd759d0d971ae0d3c3fc9c4185409eb142a68ff1792e1874822655e2774",
+      "outputSha256": "e7c32bd84bfbd1db2384789cd4ca2c11399e32263df18023c8942451b47695db"
+    },
+    {
+      "package": "com.unity.shadergraph",
+      "path": "Editor/Drawing/Inspector/MasterPreviewView.cs",
+      "inputSha256": "b7e6323ab6e13dcd81c6b105eaf186de71903ab8b784fe9b3663638d8b0f0991",
+      "outputSha256": "ee91c19c4313ae1a962acce41d18a297d30b27e82c8acc898756a69b65ccb206"
+    },
+    {
+      "package": "com.unity.shadergraph",
+      "path": "Editor/Drawing/SearchWindowProvider.cs",
+      "inputSha256": "51955ff2499d5960aaf5567b21c15fad2b7c8a1be4b7596d2f0b73fd28dfd191",
+      "outputSha256": "ce3d0d013a6843b5a9ddf98437155dbd767fcf1d65e6eecbf27ccade321622ef"
+    },
+    {
+      "package": "com.unity.shadergraph",
+      "path": "Editor/Drawing/Views/PropertySheet.cs",
+      "inputSha256": "360c96e843de4aa2aca9da1126ec0acf93ed93ad16cea0cb050eedda2d8a22e6",
+      "outputSha256": "fe313727227601173fec66cedc46ee0060eee0ccc482463000adab56d7abdf20"
+    },
+    {
+      "package": "com.unity.shadergraph",
+      "path": "Editor/Drawing/Views/ReorderableSlotListView.cs",
+      "inputSha256": "3a4d73f33ef56cd15d35fe74b58d3c172c869c78d6e78089c2bd1d4132e3c8e9",
+      "outputSha256": "c925e63b88afe76cce52adf3cd4dc05d1ebc5d36015cc434a2fcb9f77a6f4996"
+    },
+    {
+      "package": "com.unity.shadergraph",
+      "path": "Editor/Drawing/Views/ReorderableTextListView.cs",
+      "inputSha256": "dcdeb9edb53b514db9df032cf53bedd9f3f3d242b68795a7dab812d24e42a9d0",
+      "outputSha256": "53135139b73d6dcf548cc56783c7558b142073555e868b673fa55b9f5beb994f"
+    },
+    {
+      "package": "com.unity.shadergraph",
+      "path": "Editor/Drawing/Views/ShaderGroup.cs",
+      "inputSha256": "9e677fb782d3d9a895ceb9556e655b5306f981a6bae09be51e8eae4b76660ac9",
+      "outputSha256": "0f55d2e833b63b98382cc4b801a7e17b0e06dd364f965640244a170c4a5fb1e8"
+    },
+    {
+      "package": "com.unity.shadergraph",
+      "path": "Editor/Importers/ShaderSubGraphImporter.cs",
+      "inputSha256": "c8b5d0fd9fb5199fa234edfb0390edcda522f2256b1b738c29e50c45a4f63de2",
+      "outputSha256": "a1614ae28086a2cd6ab32ae6be82a604bb89e59e119ddb903b154c1df37f2933"
+    },
+    {
+      "package": "com.unity.shadergraph",
+      "path": "Editor/ProviderSystem/Model/ProviderNode.cs",
+      "inputSha256": "a88401861886ae9d92cc28e43ec57e481b07c6fda3316b5147817270a11a3f24",
+      "outputSha256": "2e820aa2ceecb0b3ac1e873d798b7b678c9c254c4585193e49030194650bdbd0"
+    }
+  ],
+  "preparedGitCommits": {
+    "com.unity.render-pipelines.core": "7da8c7e29bb6477bdfd5a3b1323fdd8da62f5d31",
+    "com.unity.render-pipelines.universal": "93473b3f09559838777181559fcb9334e33c04ef",
+    "com.unity.shadergraph": "23cf60ecf172a016c766e0acb78d84fb47b453d6"
+  },
+  "serializationPreservation": "Retain serialized names/types/attributes and implicit zero/null defaults; no public API changes or warning filters. Unused private nonserialized declarations removed; legacy native-serialized storage made assembly-visible without removing fields.",
+  "additionalXrPreservation": "Explicit null defaults for BeginXRPassData.cameraData and EndXRPassData.cameraData; fields retained.",
+  "qualification": "urp-qualification-summary.json"
+}

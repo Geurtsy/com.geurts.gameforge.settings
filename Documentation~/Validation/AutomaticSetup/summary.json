@@ -16,5 +16,7 @@
       "CS0169 RenderGraph.m_PreviousCommandBuffer"
     ]
   },
-  "sourceScope": "Core candidate matches tested Git commit; URP integration remains unqualified."
+  "sourceScope": "Core candidate matches tested Git commit; URP integration remains unqualified.",
+  "historicalCandidateSnapshot": true,
+  "supersededBy": "urp-qualification-summary.json and ../../AIUsabilityValidation.json"
 }

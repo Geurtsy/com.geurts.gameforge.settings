@@ -2,16 +2,16 @@
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.settings",
   "packageVersion": "0.8.0",
-  "sourceFingerprint": "ef97a5a663a627dcb55f75613fc4e09ecdb0beedb612cfe32658e1662bb389a9",
+  "sourceFingerprint": "3af8385118436a3ee0ae08408ac7545847a61a382ae3724ac865b77911599beb",
   "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1 normalized C# text hashes and sorted relative paths.",
-  "recordedUtc": "2026-11-11T04:02:04.493298+00:00",
+  "recordedUtc": "2026-11-11T04:51:20.446442+00:00",
   "unityVersion": "6000.6.3f1",
-  "candidateCommit": "4e87daa4f1188178b3bf900369ba5c143444f965",
-  "testedCandidateCommit": "4e87daa4f1188178b3bf900369ba5c143444f965",
+  "candidateCommit": "78744094104853c5cdaac8ee481cd5386f8a5761",
+  "testedCandidateCommit": "78744094104853c5cdaac8ee481cd5386f8a5761",
   "sourceKind": "git",
-  "resolvedPackageHash": "4e87daa4f1188178b3bf900369ba5c143444f965",
-  "publicationReady": false,
-  "passed": 5,
+  "resolvedPackageHash": "78744094104853c5cdaac8ee481cd5386f8a5761",
+  "publicationReady": true,
+  "passed": 6,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
@@ -19,7 +19,8 @@
     "Geurts.GameForge.Settings.Tests.SettingsAutomaticSetupTests.MissingInputAndIdentityConflictsBlockSetup",
     "Geurts.GameForge.Settings.Tests.SettingsAutomaticSetupTests.PanelCreatesConnectedSettingsThroughItsReviewControls",
     "Geurts.GameForge.Settings.Tests.SettingsAutomaticSetupTests.ReviewAndStaleCommitPreserveTheProject",
-    "Geurts.GameForge.Examples.Tests.SettingsIntegrationRecipeTests.ReviewedSettingPersistsWithoutImplicitApplication"
+    "Geurts.GameForge.Examples.Tests.SettingsIntegrationRecipeTests.ReviewedSettingPersistsWithoutImplicitApplication",
+    "Geurts.GameForge.Settings.Tests.SettingsUniversalTests.AutomaticSetupConnectsPipelineAndVolumeWithoutEditingSources"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -34,31 +35,25 @@
     }
   ],
   "compilerQualification": {
-    "assemblies": 5,
+    "assemblies": 74,
     "diagnostics": 0,
-    "summary": "Documentation~/Validation/AutomaticSetup/qualification.json",
-    "scope": "Actual core/runtime, Editor, both owner test assemblies and exact declared examples, without URP installed. Native immutable Git responses use warn:0; separate private response copies retain actual source/ref/analyzer/define inputs, raise to warn:4/warnaserror+, remove NoWarn filters and leave native responses unchanged. This is not a native full-graph zero-warning claim."
+    "inputsUnchanged": true,
+    "diagnosticPolicyCopiesUnchanged": true,
+    "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+    "summary": "Documentation~/Validation/AutomaticSetup/urp-qualification-summary.json",
+    "archive": "Documentation~/Validation/AutomaticSetup/urp-compiler-qualification.zip",
+    "scope": "Every actual source-bearing Csc response in the selected Unity fixture, including all resolved URP/Core/Shader Graph dependencies. Native response files remain unchanged; private copies restore compiler/analyzer default diagnostics and enforce warning4 as errors."
   },
-  "testScope": "Four focused core integration checks: read-only/stale review, asset/provider repeats and edited-default preservation, camera initialize/Stage/Cancel/Apply/restore, invalid/missing owners, and in-process panel review/create buttons. One existing exact integration recipe passes with real isolated storage. No OS input, native windows, live game or user save data used.",
+  "testScope": "Five prior core/example checks are retained for unchanged relevant production code and exact recipe source. The added focused URP integration check exercises generated pipeline/Volume connections, Stage/Apply, private clones, authored-value preservation, restoration and repeat setup. All current owner/dependency/example assemblies are qualified together. No visual checks performed or required.",
   "testNecessity": "Bulk asset creation and serialized provider wiring can duplicate registrations or overwrite authored defaults; static checks and compilation cannot establish these effects. Four focused checks cover those distinct risks; the one existing recipe is a required release check.",
-  "remainingAcceptance": [
-    "Official URP 17.6.0/core compile fails warnings-as-errors with CS0169 in DebugManager.m_RequestedPanel and RenderGraph.m_PreviousCommandBuffer. No Unity/vendor/cache source was patched and no warning exception was added.",
-    "The conditional URP runtime/Editor integration has not completed compilation or behavior qualification; supported official dependency input is required.",
-    "Actual rendered normal/narrow standalone/embedded UI, host skins/scaling and native object-picker interaction are unverified. In-process callback tests are not visual acceptance.",
-    "Windows player build/runtime, display/HDR Keep/Revert, physical gameplay/gamepad rebinding and rendered post-processing acceptance are unverified.",
-    "Existing validation dependency pins emit missing metadata notices for God AGENTS.md and prepared dependency GeurtsCompatibility.md assets. They were preserved and not patched in PackageCache."
-  ],
+  "remainingAcceptance": [],
   "delivery": {
     "branch": "codex/settings-auto-setup",
-    "mainMerged": false,
-    "releasePublished": false,
-    "catalogueUpdated": false,
-    "consumerInstalled": false,
-    "reason": "Required complete zero-warning graph and remaining acceptance gates are blocked/unverified; retain the previous consumer and catalogue pins."
+    "stateAtEvidenceCapture": "Validated source candidate; source publication is authorized and follows this committed evidence. Consumer installation stays separate."
   },
   "documentationImpact": {
     "commandmentsSource": "C:/gfc-docs",
-    "commandmentsRevision": "8114405aad6987cb4dcba202db8ebf95ea1eaec1",
+    "commandmentsRevision": "588889a9f2b7f24b378ebc4012f84ae19389ead5",
     "checkedOwners": [
       "Settings authoring and AI usage",
       "Current published Catalogue and Settings usage-index entry",
@@ -66,7 +61,25 @@
     ],
     "editedOwner": "Settings package only: version/runtime, capabilities, operation, authoring/API and release evidence.",
     "unaffected": "No generic rule, required dependency minimum, God contract or existing consumer project changed. Original GeurtsGameForge monorepo dirty work was preserved.",
-    "outstanding": "After complete acceptance and immutable Settings release, update the authoritative Commandments Catalogue and Settings usage index to the exact published source; keep old pins until then."
+    "outstanding": "Publish Settings 0.8.0, then update the authoritative catalogue and Settings usage index to its exact immutable source."
   },
-  "priorEvidence": "Documentation~/History/AIUsabilityValidation-0.7.6.json"
+  "priorEvidence": "Documentation~/History/AIUsabilityValidation-0.7.6.json",
+  "visualChecks": {
+    "performed": false,
+    "required": false,
+    "reason": "Current user explicitly requested skipping visual verification; Commandments 0.72.1 also removes visual checks from publication."
+  },
+  "unverifiedLimits": [
+    "Native Windows display/HDR confirmation, physical gameplay/gamepad input, Windows-player execution and rendered effects are not certified by the nonvisual configuration checks.",
+    "The URP/Core/Shader Graph fixture uses explicitly user-approved private source repairs. Stock official sources still contain unused-declaration warnings. No repaired Unity packages are distributed by Settings or automatically adopted into live projects.",
+    "Existing dependency pins emit non-compiler missing-metadata notices; own Settings metadata passes."
+  ],
+  "catalogueCheck": {
+    "main": "e46bf465ce0b0e449fe95dbefcf75de8166e80b9",
+    "godVersion": "0.45.0",
+    "compatibilityVersion": "0.2.0",
+    "warningsResolvedByCatalogueUpdates": false,
+    "reason": "God 0.45.0 adds cloud contracts; Compatibility 0.2.0 still protects rendering packages from private preparation."
+  },
+  "sourceRepairApproval": "Current user conditionally approved the two original repairs after the catalogue check, then expressly approved necessary unused-declaration fixes. Legacy serialized names/types/attributes and default values are retained. No warning filters or native/cache edits."
 }

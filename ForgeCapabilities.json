@@ -84,7 +84,8 @@
       ],
       "validation": [
         "core_automatic_setup_integration_passed",
-        "conditional_urp_qualification_blocked"
+        "generated_urp_connection_apply_and_preservation_passed",
+        "complete_74_assembly_default_diagnostic_qualification_passed"
       ]
     }
   ],
@@ -113,7 +114,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "Editor APIs, owner source rules, metadata and supported examples. See matching release evidence.",
+    "scope": "Focused nonvisual core/recipe and generated URP setup checks, metadata, and complete actual 74-assembly default-diagnostic qualification. Exact approved private Unity dependency profile and unverified device/player limits are in AIUsabilityValidation.json.",
     "unverified": [
       "Interactive desktop and physical input acceptance.",
       "Declared runtime features have not been exercised by merely capturing a report."

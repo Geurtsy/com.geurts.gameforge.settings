@@ -1,6 +1,6 @@
 # Geurts Game Forge Settings System
 
-**0.8.0 candidate:** core automatic setup checks pass; publication and consumer adoption are blocked pending official URP compilation and the remaining acceptance recorded in [validation evidence](Documentation~/AIUsabilityValidation.json).
+**0.8.0:** Automatic setup and generated URP connections pass focused nonvisual checks. All 74 actual compiler assemblies pass default-diagnostic qualification using the explicitly approved private Unity source-repair profile. See [exact evidence and limits](Documentation~/AIUsabilityValidation.json). Consumer updates remain explicit.
 
 See [release capabilities and supported AI usage](Documentation~/AIUsability.md) for operation inputs and [this release validation](Documentation~/AIUsabilityValidation.json) for tested scope. Older fixture counts below are historical evidence and do not certify this release.
 
