@@ -47,6 +47,7 @@ namespace Geurts.GameForge.Settings
             foreach (var prefab in catalogues.Select(catalogue => catalogue.ProviderPrefab).Where(prefab => prefab != null).Distinct())
             { var instance = Instantiate(prefab, transform); instance.name = prefab.name; _providerObjects.Add(instance); }
         }
+        /// <summary>Initializes scoped storage and setting effects, then starts external-file observation.</summary>
         private async void Start()
         {
             if (_service == null) return;
@@ -73,12 +74,14 @@ namespace Geurts.GameForge.Settings
             catch (OperationCanceledException) when (_lifetime.IsCancellationRequested) { }
             catch (Exception error) { if (!_lifetime.IsCancellationRequested) ForgeLog.Error("Settings initialization failed: " + error.Message, FORGE_AUDIENCE.DEVELOPER, this, "Settings"); }
         }
+        /// <summary>Checks for relevant external changes after the watcher or its fallback requests a read.</summary>
         private void CheckExternal()
         {
             if (!_initialized || _service.IsBusy || _fileChanges == null) return;
             if (_fileChanges.Degraded && !_watcherWarning) { _watcherWarning = true; ForgeLog.Warning("Settings file watcher is unavailable; using configured polling. Manual reload remains available.", FORGE_AUDIENCE.DEVELOPER, null, "Settings"); }
             if (_fileChanges.ShouldCheck() || _service.HasPendingExternalCheck) _service.CheckExternalChanges();
         }
+        /// <summary>Activates newly registered providers and checks pending external changes on the runtime cadence.</summary>
         private async void Update()
         {
             if (!_initialized || Time.realtimeSinceStartupAsDouble < _nextCheck) return;
@@ -103,6 +106,7 @@ namespace Geurts.GameForge.Settings
             _providerObjects.Clear();
             _service = null;
         }
+        /// <summary>Shuts down provider work and file observation when Unity destroys the host.</summary>
         private void OnDestroy() { Shutdown(); }
     }
 }

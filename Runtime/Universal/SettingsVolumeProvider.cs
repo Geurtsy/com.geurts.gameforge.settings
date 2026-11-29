@@ -36,6 +36,9 @@ namespace Geurts.GameForge.Settings.Universal
                 _settings.Add(new ForgeSettingRegistration(descriptor, Create(definition.Adapter)));
             }
         }
+        /// <summary>Checks whether the selected URP Volume and camera can support the authored effect.</summary>
+        /// <typeparam name="T">The specific Volume effect component.</typeparam>
+        /// <returns>A readiness reason when the effect is unavailable.</returns>
         private string Availability<T>() where T : VolumeComponent
         {
             if (_disposed || _volume == null || _camera == null) return "The selected Volume or camera owner is absent.";
@@ -46,8 +49,12 @@ namespace Geurts.GameForge.Settings.Universal
             if (!_source.TryGet<T>(out var component) || !component.active) return "The selected authored profile does not enable " + typeof(T).Name + "; its build inclusion is not guaranteed.";
             return null;
         }
+        /// <summary>Resolves the selected effect from the active profile owned by this connection.</summary>
+        /// <typeparam name="T">The specific Volume effect component.</typeparam>
+        /// <returns>The effect attached to the current profile.</returns>
         private T Component<T>() where T : VolumeComponent
         { if (Current == null || !Current.TryGet<T>(out var component)) throw new InvalidOperationException("The authored profile lacks " + typeof(T).Name); return component; }
+        /// <summary>Creates and assigns a private Volume profile and component copies on the first owned write.</summary>
         private void EnsureClone()
         {
             if (_clone != null) return;
@@ -56,20 +63,36 @@ namespace Geurts.GameForge.Settings.Universal
             { var component = UnityEngine.Object.Instantiate(source); component.hideFlags = HideFlags.HideAndDontSave; _clone.components.Add(component); }
             _volume.sharedProfile = _clone;
         }
+        /// <summary>Creates a bounded adapter for an explicitly overridden Volume float parameter.</summary>
+        /// <param name="parameter">The selector for the effect's float parameter.</param>
+        /// <param name="minimum">The inclusive lower bound.</param>
+        /// <param name="maximum">The inclusive upper bound.</param>
+        /// <typeparam name="T">The Volume effect holding the parameter.</typeparam>
+        /// <returns>The adapter for the selected Volume parameter.</returns>
         private IForgeSettingAdapter Number<T>(Func<T, FloatParameter> parameter, double minimum, double maximum) where T : VolumeComponent
             => new SettingsValueAdapter(() => ForgeSettingValue.Float(parameter(Component<T>()).value), value => { EnsureClone(); parameter(Component<T>()).value = (float)value.AsNumber(); },
                 availability: () => Availability<T>() ?? (parameter(Component<T>()).overrideState ? null : "Enable this parameter's authored override before exposing it."),
                 validate: (definition, value, projected) => value.Type != FORGE_SETTING_TYPE.FLOAT || value.AsNumber() < minimum || value.AsNumber() > maximum ? "Use a float within " + minimum + " to " + maximum + "." : null);
+        /// <summary>Creates the tone-mapping mode adapter for the authored Volume override.</summary>
+        /// <returns>The owned tone-mapping adapter.</returns>
         private IForgeSettingAdapter ToneMapping()
             => new SettingsValueAdapter(() => ForgeSettingValue.String(Component<Tonemapping>().mode.value.ToString(), true), value => { EnsureClone(); Component<Tonemapping>().mode.value = (TonemappingMode)Enum.Parse(typeof(TonemappingMode), value.Text); },
                 availability: () => Availability<Tonemapping>() ?? (Component<Tonemapping>().mode.overrideState ? null : "Enable the authored tone-mapping override."),
                 validate: (definition, value, projected) => value.Type != FORGE_SETTING_TYPE.CHOICE || !Enum.IsDefined(typeof(TonemappingMode), value.Text) ? "Choose a supported tone-mapping mode." : null);
+        /// <summary>Creates an adapter for the selected Volume effect's active state.</summary>
+        /// <typeparam name="T">The Volume effect controlled by this adapter.</typeparam>
+        /// <returns>The owned active-state adapter.</returns>
         private IForgeSettingAdapter Enabled<T>() where T : VolumeComponent
             => new SettingsValueAdapter(() => ForgeSettingValue.Boolean(Component<T>().active), value => { EnsureClone(); Component<T>().active = value.AsBoolean(); }, availability: () => Availability<T>());
+        /// <summary>Creates the depth-of-field mode adapter subject to the selected renderer and authored override.</summary>
+        /// <returns>The owned depth-of-field mode adapter.</returns>
         private IForgeSettingAdapter DepthOfFieldModeAdapter()
             => new SettingsValueAdapter(() => ForgeSettingValue.String(Component<DepthOfField>().mode.value.ToString(), true), value => { EnsureClone(); Component<DepthOfField>().mode.value = (DepthOfFieldMode)Enum.Parse(typeof(DepthOfFieldMode), value.Text); },
                 availability: () => Availability<DepthOfField>() ?? (!(_camera.scriptableRenderer is UniversalRenderer) ? "Depth of field requires a supported 3D renderer." : !Component<DepthOfField>().mode.overrideState ? "Enable the authored depth-of-field mode override." : null),
                 validate: (definition, value, projected) => value.Type != FORGE_SETTING_TYPE.CHOICE || !Enum.IsDefined(typeof(DepthOfFieldMode), value.Text) ? "Choose a supported depth-of-field mode." : null);
+        /// <summary>Selects the supported adapter for a configured Volume effect or parameter.</summary>
+        /// <param name="key">The code-registered Volume adapter key.</param>
+        /// <returns>The adapter for the configured effect property.</returns>
         private IForgeSettingAdapter Create(string key)
         {
             switch (key)
@@ -112,6 +135,8 @@ namespace Geurts.GameForge.Settings.Universal
             foreach (var component in _clone.components) Destroy(component);
             _clone.components.Clear(); Destroy(_clone); _clone = null;
         }
+        /// <summary>Destroys an owned Volume object at the appropriate Unity lifecycle boundary.</summary>
+        /// <param name="instance">The private profile or component being released.</param>
         private static void Destroy(UnityEngine.Object instance)
         { if (Application.isPlaying) UnityEngine.Object.Destroy(instance); else UnityEngine.Object.DestroyImmediate(instance); }
     }

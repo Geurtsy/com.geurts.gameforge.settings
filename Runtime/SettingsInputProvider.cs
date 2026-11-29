@@ -216,6 +216,9 @@ namespace Geurts.GameForge.Settings
         /// <returns>The encode result described above.</returns>
         public static ForgeSettingValue Encode(Guid action, Guid binding, string path, string processors, string interactions)
         { string Text(string value) => Convert.ToBase64String(Encoding.UTF8.GetBytes(value ?? "")); return ForgeSettingValue.Structured("InputBinding", action.ToString("D") + "|" + binding.ToString("D") + "|" + Text(path) + "|" + Text(processors) + "|" + Text(interactions)); }
+        /// <summary>Decodes a typed binding record into its stable identifiers and inert payload fields.</summary>
+        /// <param name="value">The encoded input-binding setting value.</param>
+        /// <returns>The decoded action, binding, path, processor and interaction fields.</returns>
         private static (Guid action, Guid binding, string path, string processors, string interactions) Decode(ForgeSettingValue value)
         {
             if (value == null || value.Codec != "InputBinding") throw new ArgumentException("A typed InputBinding value is required.");
@@ -227,11 +230,17 @@ namespace Geurts.GameForge.Settings
         public void Dispose()
         { if (_disposed) return; _disposed = true; _lifetime.Cancel(); if (RuntimeActions != null) { RuntimeActions.Disable(); if (Application.isPlaying) UnityEngine.Object.Destroy(RuntimeActions); else UnityEngine.Object.DestroyImmediate(RuntimeActions); } }
 
+        /// <summary>Owns readback, validation and capture for one binding on the private action clone.</summary>
         private sealed class BindingAdapter : IForgeSettingAdapter, IForgeSettingCapture
         {
             private readonly SettingsInputProvider _owner;
             private readonly Guid _action, _binding;
             private readonly InputActionMap[] _maps;
+            /// <summary>Retains the binding identity and gameplay maps for one input adapter.</summary>
+            /// <param name="owner">The provider that owns the runtime action clone.</param>
+            /// <param name="action">The stable action identifier.</param>
+            /// <param name="binding">The stable binding identifier.</param>
+            /// <param name="maps">The gameplay maps suspended during capture or apply.</param>
             internal BindingAdapter(SettingsInputProvider owner, Guid action, Guid binding, InputActionMap[] maps) { _owner = owner; _action = action; _binding = binding; _maps = maps; }
             internal InputAction Action => _owner.RuntimeActions.FindAction(_action.ToString("D"), true);
             private int Index => Enumerable.Range(0, Action.bindings.Count).Single(index => Action.bindings[index].id == _binding);
@@ -246,6 +255,9 @@ namespace Geurts.GameForge.Settings
                     return -1;
                 }
             }
+            /// <summary>Builds a conflict signature from the projected control path or ordered chord components.</summary>
+            /// <param name="projected">The proposed settings keyed by binding identity.</param>
+            /// <returns>The path or chord signature used by collision validation.</returns>
             internal string Signature(IReadOnlyDictionary<string, ForgeSettingValue> projected)
             {
                 string Path(InputBinding binding)

@@ -123,8 +123,24 @@ namespace Geurts.GameForge.Settings
                 default: return null;
             }
         }
+        /// <summary>Creates an owner adapter for a bounded integer property.</summary>
+        /// <param name="read">The owner readback callback.</param>
+        /// <param name="apply">The owner setter.</param>
+        /// <param name="minimum">The inclusive lower bound.</param>
+        /// <param name="maximum">The inclusive upper bound.</param>
+        /// <returns>An adapter for the selected integer property.</returns>
         private static IForgeSettingAdapter Integer(Func<int> read, Action<int> apply, int minimum, int maximum) => new SettingsValueAdapter(() => ForgeSettingValue.Integer(read()), value => apply(value.AsInteger()), validate: (definition, value, projected) => value.Type != FORGE_SETTING_TYPE.INTEGER || value.AsInteger() < minimum || value.AsInteger() > maximum ? "Choose an integer from " + minimum + " through " + maximum + "." : null);
+        /// <summary>Creates an owner adapter for a bounded finite float property.</summary>
+        /// <param name="read">The owner readback callback.</param>
+        /// <param name="apply">The owner setter.</param>
+        /// <param name="minimum">The inclusive lower bound.</param>
+        /// <param name="maximum">The inclusive upper bound.</param>
+        /// <returns>An adapter for the selected float property.</returns>
         private static IForgeSettingAdapter Float(Func<float> read, Action<float> apply, double minimum, double maximum) => new SettingsValueAdapter(() => ForgeSettingValue.Float(read()), value => apply((float)value.AsNumber()), validate: (definition, value, projected) => value.Type != FORGE_SETTING_TYPE.FLOAT || value.AsNumber() < minimum || value.AsNumber() > maximum ? "Choose a float from " + minimum + " through " + maximum + "." : null);
+        /// <summary>Creates an owner adapter for a Boolean property.</summary>
+        /// <param name="read">The owner readback callback.</param>
+        /// <param name="apply">The owner setter.</param>
+        /// <returns>An adapter for the selected Boolean property.</returns>
         private static IForgeSettingAdapter Boolean(Func<bool> read, Action<bool> apply) => new SettingsValueAdapter(() => ForgeSettingValue.Boolean(read()), value => apply(value.AsBoolean()));
     }
 }

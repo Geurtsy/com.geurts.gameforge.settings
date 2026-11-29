@@ -32,8 +32,17 @@ namespace Geurts.GameForge.Settings
             }
             catch (Exception) { Interlocked.Exchange(ref _failed, 1); _watcher?.Dispose(); _watcher = null; }
         }
+        /// <summary>Records the time of a relevant settings file event outside backup and recovery storage.</summary>
+        /// <param name="sender">The native watcher that raised the event.</param>
+        /// <param name="args">The changed path and change kind.</param>
         private void Changed(object sender, FileSystemEventArgs args) { if (!args.FullPath.Contains(Path.DirectorySeparatorChar + "Backups" + Path.DirectorySeparatorChar) && !args.FullPath.Contains(Path.DirectorySeparatorChar + "Recovery" + Path.DirectorySeparatorChar)) Interlocked.Exchange(ref _lastEvent, Stopwatch.GetTimestamp()); }
+        /// <summary>Routes a rename event through the same settings file filters.</summary>
+        /// <param name="sender">The native watcher that raised the event.</param>
+        /// <param name="args">The rename notification.</param>
         private void Renamed(object sender, RenamedEventArgs args) => Changed(sender, args);
+        /// <summary>Marks the native file watcher degraded so polling can resume.</summary>
+        /// <param name="sender">The native watcher reporting failure.</param>
+        /// <param name="args">The watcher error notification.</param>
         private void Failed(object sender, ErrorEventArgs args) { Interlocked.Exchange(ref _failed, 1); Interlocked.Exchange(ref _lastEvent, Stopwatch.GetTimestamp()); }
         /// <summary>Returns true once after a 500 ms quiet interval, or every two seconds after watcher failure.</summary>
         /// <returns>The should check result described above.</returns>

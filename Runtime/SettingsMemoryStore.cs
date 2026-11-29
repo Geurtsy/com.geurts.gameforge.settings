@@ -13,6 +13,7 @@ namespace Geurts.GameForge.Settings
         private bool _disposed;
         public bool ReadOnly => false;
         public string Root => "memory://settings-preview";
+        /// <summary>Rejects memory-store access after its owner has disposed it.</summary>
         private void Check() { if (_disposed) throw new ObjectDisposedException(nameof(SettingsMemoryStore)); }
         /// <summary>Reads the requested owned value through this implementation&apos;s path and type checks without changing it.</summary>
         /// <param name="path">Explicit destination or lookup path interpreted by this owner&apos;s documented asset or filesystem contract.</param>

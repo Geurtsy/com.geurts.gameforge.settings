@@ -36,6 +36,9 @@ namespace Geurts.GameForge.Settings.Universal
                 _settings.Add(new ForgeSettingRegistration(descriptor, adapter));
             }
         }
+        /// <summary>Checks active quality and render pipeline ownership and optional 3D renderer requirements.</summary>
+        /// <param name="threeDimensional">Whether the property requires a 3D Universal Renderer.</param>
+        /// <returns>The current availability reason, when present.</returns>
         private string Availability(bool threeDimensional = false)
         {
             if (_disposed) return "Rendering owner stopped.";
@@ -45,12 +48,16 @@ namespace Geurts.GameForge.Settings.Universal
             if (threeDimensional && !(Current.scriptableRenderer is UniversalRenderer)) return "This lighting or shadow option requires the 3D Universal Renderer; the active renderer does not provide it.";
             return null;
         }
+        /// <summary>Creates a private runtime URP asset when needed and assigns it at the existing override scope.</summary>
         private void EnsureClone()
         {
             string reason = Availability(); if (reason != null) throw new InvalidOperationException(reason);
             if (_clone == null) { _clone = UnityEngine.Object.Instantiate(_source); _clone.name = _source.name; _clone.hideFlags = HideFlags.DontSave; }
             if (_qualityOverride) QualitySettings.renderPipeline = _clone; else GraphicsSettings.defaultRenderPipeline = _clone;
         }
+        /// <summary>Selects the supported adapter for a URP pipeline property.</summary>
+        /// <param name="key">The code-registered pipeline adapter key.</param>
+        /// <returns>The property adapter or null for an unsupported key.</returns>
         private IForgeSettingAdapter Create(string key)
         {
             switch (key)
@@ -68,8 +75,23 @@ namespace Geurts.GameForge.Settings.Universal
                 default: return null;
             }
         }
+        /// <summary>Creates a bounded float adapter that applies writes through the owned runtime pipeline clone.</summary>
+        /// <param name="read">The current property readback.</param>
+        /// <param name="write">The selected property setter.</param>
+        /// <param name="minimum">The inclusive lower bound.</param>
+        /// <param name="maximum">The inclusive upper bound.</param>
+        /// <param name="threeDimensional">Whether the property requires a 3D renderer.</param>
+        /// <param name="extra">Additional current availability checks.</param>
+        /// <returns>The owned pipeline number adapter.</returns>
         private IForgeSettingAdapter Number(Func<float> read, Action<float> write, double minimum, double maximum, bool threeDimensional = false, Func<string> extra = null)
             => new SettingsValueAdapter(() => ForgeSettingValue.Float(read()), value => { EnsureClone(); write((float)value.AsNumber()); }, availability: () => Availability(threeDimensional) ?? extra?.Invoke(), validate: (definition, value, projected) => value.Type != FORGE_SETTING_TYPE.FLOAT || value.AsNumber() < minimum || value.AsNumber() > maximum ? "Use a float within the supported URP range " + minimum + " to " + maximum + "." : null);
+        /// <summary>Creates a discrete integer adapter that applies writes through the owned runtime pipeline clone.</summary>
+        /// <param name="read">The current property readback.</param>
+        /// <param name="write">The selected property setter.</param>
+        /// <param name="supported">The explicitly supported integer values.</param>
+        /// <param name="threeDimensional">Whether the property requires a 3D renderer.</param>
+        /// <param name="extra">Additional current availability checks.</param>
+        /// <returns>The owned pipeline integer adapter.</returns>
         private IForgeSettingAdapter Integer(Func<int> read, Action<int> write, int[] supported, bool threeDimensional = false, Func<string> extra = null)
             => new SettingsValueAdapter(() => ForgeSettingValue.Integer(read()), value => { EnsureClone(); write(value.AsInteger()); }, availability: () => Availability(threeDimensional) ?? extra?.Invoke(), validate: (definition, value, projected) => value.Type != FORGE_SETTING_TYPE.INTEGER || !supported.Contains(value.AsInteger()) ? "Choose a supported URP value: " + string.Join(", ", supported) : null);
         /// <summary>Restores only this owner's pipeline assignment and destroys only its clone; external switches remain untouched.</summary>

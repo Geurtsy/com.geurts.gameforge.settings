@@ -19,6 +19,8 @@ namespace Geurts.GameForge.Settings
             CheckThread(); if (offset < 0 || count < 1 || count > 1000) throw new ArgumentOutOfRangeException(nameof(count), "Request between 1 and 1000 visible rows; library count is unlimited.");
             return Array.AsReadOnly(EnumeratePresets().Where(preset => string.IsNullOrEmpty(search) || preset.Name.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0).Skip(offset).Take(count).ToArray());
         }
+        /// <summary>Streams the protected Default and stored preset metadata, with actionable unreadable entries.</summary>
+        /// <returns>The available preset rows in library order.</returns>
         private IEnumerable<ForgeSettingsPreset> EnumeratePresets()
         {
             yield return new ForgeSettingsPreset(Guid.Empty, "Default", "The game's current authored defaults", true);
@@ -116,27 +118,49 @@ namespace Geurts.GameForge.Settings
         /// <returns>The export preset result described above.</returns>
         public byte[] ExportPreset(Guid id, string expectedFingerprint = null)
         { CheckThread(); RequireCustom(id); return _codec.Encode(ReadPreset(PresetPath(id), expectedFingerprint)); }
+        /// <summary>Reads a preset, verifies its expected file version and checks its stable identity.</summary>
+        /// <param name="path">The store-relative preset path.</param>
+        /// <param name="expectedFingerprint">The file version selected by the caller, when known.</param>
+        /// <returns>The validated preset document.</returns>
         private SettingsDocument ReadPreset(string path, string expectedFingerprint = null)
         {
             if (_store == null) throw new InvalidOperationException("Storage is not configured.");
             byte[] bytes = _store.Read(path) ?? throw new FileNotFoundException("Preset is missing.");
             CheckPresetFingerprint(bytes, expectedFingerprint); return DecodePreset(path, bytes);
         }
+        /// <summary>Rejects an operation when the selected preset has changed since review.</summary>
+        /// <param name="bytes">The current exact file bytes.</param>
+        /// <param name="expected">The reviewed file fingerprint, when required.</param>
         private static void CheckPresetFingerprint(byte[] bytes, string expected)
         { if (expected != null && SettingsFileStore.Hash(bytes) != expected) throw new InvalidOperationException("This preset changed outside the game. Refresh and select it again before using or modifying it."); }
+        /// <summary>Decodes a preset and validates its identity against the chosen filename.</summary>
+        /// <param name="path">The scoped path of the stored preset.</param>
+        /// <param name="bytes">The preset's encoded document.</param>
+        /// <returns>The validated same-game preset.</returns>
         private SettingsDocument DecodePreset(string path, byte[] bytes)
         {
             var document = _codec.Decode(bytes, _options.GameId, true);
             if (document.Id != Guid.Parse(Path.GetFileNameWithoutExtension(path))) throw new InvalidDataException("Preset identity does not match its stable filename.");
             return document;
         }
+        /// <summary>Writes a preset through scoped optimistic concurrency and validates preserved previous bytes.</summary>
+        /// <param name="document">The preset document to persist.</param>
+        /// <param name="hash">The expected previous fingerprint.</param>
         private void WritePreset(SettingsDocument document, string hash) => _store.Write(PresetPath(document.Id), _codec.Encode(document), hash, bytes => _codec.Decode(bytes, _options.GameId, true));
+        /// <summary>Requires a configured preset store whose owner holds the writer lease.</summary>
         private void RequireWritable() { if (_store == null) throw new InvalidOperationException("Configure storage first."); if (_store.ReadOnly) throw new IOException("Settings are read-only; another process or access policy owns the writer lease."); }
+        /// <summary>Rejects reserved, malformed or duplicate custom preset names.</summary>
+        /// <param name="name">The proposed player-visible name.</param>
+        /// <param name="ignore">The selected preset excluded during its own rename.</param>
         private void ValidatePresetName(string name, Guid? ignore = null)
         {
             if (string.IsNullOrWhiteSpace(name) || name.Length > 256 || name != name.Trim() || name.Equals("Default", StringComparison.OrdinalIgnoreCase)) throw new ArgumentException("Choose a non-reserved, nonblank preset name of at most 256 characters.");
             if (EnumeratePresets().Any(preset => preset.Id != ignore && preset.Name.Equals(name, StringComparison.OrdinalIgnoreCase))) throw new ArgumentException("A preset already uses this name; choose another name.");
         }
+        /// <summary>Extracts library metadata from a validated custom preset.</summary>
+        /// <param name="document">The decoded preset document.</param>
+        /// <param name="fingerprint">The associated file version, when available.</param>
+        /// <returns>The row shown in the preset library.</returns>
         private static ForgeSettingsPreset Metadata(SettingsDocument document, string fingerprint = null) => new ForgeSettingsPreset(document.Id, document.Name, document.Description, fingerprint: fingerprint);
         /// <summary>Returns only valid same-game backups matching this selected custom identity.</summary>
         /// <param name="preset">Whether this document is a named partial preset.</param>
@@ -163,7 +187,12 @@ namespace Geurts.GameForge.Settings
             if (SettingsFileStore.Hash(original) != expectedFingerprint) throw new InvalidOperationException("The selected preset changed; refresh its recovery review.");
             _store.Recover(path, bytes, expectedFingerprint, candidate => _codec.Decode(candidate, _options.GameId, true)); Notify();
         }
+        /// <summary>Rejects mutation of the protected developer Default preset.</summary>
+        /// <param name="id">The candidate custom preset identity.</param>
         private static void RequireCustom(Guid id) { if (id == Guid.Empty) throw new InvalidOperationException("The developer Default preset is protected."); }
+        /// <summary>Builds the store-relative path for a validated custom preset identity.</summary>
+        /// <param name="id">The nondefault preset identifier.</param>
+        /// <returns>The scoped XML path for that preset.</returns>
         private static string PresetPath(Guid id) { RequireCustom(id); return "Presets/" + id.ToString("D") + ".xml"; }
     }
 }

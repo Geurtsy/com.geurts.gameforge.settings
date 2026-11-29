@@ -17,6 +17,10 @@ namespace Geurts.GameForge.Settings
         public Type ValueType => _fields[_fields.Length - 1].FieldType;
         public string Path { get; }
         public IReadOnlyList<FieldInfo> Fields => Array.AsReadOnly(_fields);
+        /// <summary>Retains the exact reflected field chain selected for a supported target type.</summary>
+        /// <param name="root">The allowed root type.</param>
+        /// <param name="path">The selected member path.</param>
+        /// <param name="fields">The validated field segments in traversal order.</param>
         private SettingsFieldPath(Type root, string path, FieldInfo[] fields) { RootType = root; Path = path; _fields = fields; }
 
         /// <summary>Resolves metadata only. Intermediate Unity objects and polymorphic/collection paths are excluded.</summary>
@@ -43,6 +47,10 @@ namespace Geurts.GameForge.Settings
                 throw new ArgumentException(reference ? "Choose a serialized ScriptableObject reference." : ValueIssue(current));
             return new SettingsFieldPath(root, path, fields.ToArray());
         }
+        /// <summary>Finds the named field along the type hierarchy up to Unity's object base.</summary>
+        /// <param name="type">The starting type for lookup.</param>
+        /// <param name="name">The exact field name.</param>
+        /// <returns>The first matching declared field, when available.</returns>
         private static FieldInfo FindField(Type type, string name)
         {
             for (var current = type; current != null && current != typeof(UnityEngine.Object); current = current.BaseType)
@@ -88,10 +96,18 @@ namespace Geurts.GameForge.Settings
             for (int i = 0; i < _fields.Length; i++) { CheckParent(value, _fields[i]); value = _fields[i].GetValue(value); if (i < _fields.Length - 1) CheckShape(value, _fields[i].FieldType); }
             return value;
         }
+        /// <summary>Rejects a missing or incompatible runtime root before using its reflected field path.</summary>
+        /// <param name="target">The selected target instance.</param>
         private void CheckRoot(object target)
         { if (target == null || !RootType.IsInstanceOfType(target) || (target is UnityEngine.Object unity && unity == null)) throw new InvalidOperationException("The selected runtime target is unavailable or has changed type."); }
+        /// <summary>Rejects traversal into a missing nested parent.</summary>
+        /// <param name="value">The current parent instance.</param>
+        /// <param name="field">The field that would be read from that parent.</param>
         private static void CheckParent(object value, FieldInfo field)
         { if (value == null) throw new InvalidOperationException("The parent of " + field.Name + " is null. Initialize it in the authored target first."); }
+        /// <summary>Rejects a nested runtime object whose shape differs from the declared type.</summary>
+        /// <param name="value">The nested runtime value.</param>
+        /// <param name="declared">The exact declared field type.</param>
         private static void CheckShape(object value, Type declared)
         { if (value != null && value.GetType() != declared) throw new InvalidOperationException("A nested field contains a polymorphic value. Use an owner-supplied adapter."); }
 

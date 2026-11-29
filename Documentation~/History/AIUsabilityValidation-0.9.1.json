@@ -1,0 +1,119 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.settings",
+  "packageVersion": "0.9.1",
+  "sourceFingerprint": "f14d480339f3fd2cc8257e325fdcabbceec5d670b21ca11eadc1bb962490a0d1",
+  "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1 normalized C# text hashes and sorted relative paths.",
+  "recordedUtc": "2026-11-11T05:53:47.964220+00:00",
+  "unityVersion": "6000.6.3f1",
+  "candidateCommit": "f9619eb71ca7d94056990e6fc5b76819814c8fdc",
+  "testedCandidateCommit": "f9619eb71ca7d94056990e6fc5b76819814c8fdc",
+  "sourceKind": "git",
+  "resolvedPackageHash": "f9619eb71ca7d94056990e6fc5b76819814c8fdc",
+  "publicationReady": true,
+  "passed": 12,
+  "failed": 0,
+  "skipped": 0,
+  "passedTests": [
+    "Geurts.GameForge.Examples.Tests.SettingsIntegrationRecipeTests.ReviewedSettingPersistsWithoutImplicitApplication",
+    "Geurts.GameForge.Settings.Tests.SettingsAutomaticSetupTests.PanelIncludesPlayerBindingsInItsSavedCatalogue",
+    "Geurts.GameForge.Settings.Tests.SettingsInputTests.AlternateConflictsExposeBothFieldsAndBlockApply",
+    "Geurts.GameForge.Settings.Tests.SettingsInputTests.ApplyDoesNotReleaseAnotherInputOwner",
+    "Geurts.GameForge.Settings.Tests.SettingsInputTests.CancelCaptureHasNoEffect",
+    "Geurts.GameForge.Settings.Tests.SettingsInputTests.DuplicateBindingBlocksApply",
+    "Geurts.GameForge.Settings.Tests.SettingsInputTests.ModifierConflictUsesWholeChord",
+    "Geurts.GameForge.Settings.Tests.SettingsInputTests.MultipleAlternatesPersistAndCancelWithoutChangingTheSource",
+    "Geurts.GameForge.Settings.Tests.SettingsInputTests.ReorderedModifierSlotsStillConflict",
+    "Geurts.GameForge.Settings.Tests.SettingsInputTests.SafeStartPreservesSavedBindingWithoutActivatingIt",
+    "Geurts.GameForge.Settings.Tests.SettingsInputTests.StageThenApplyChangesRuntimeCloneOnly",
+    "Geurts.GameForge.Settings.Tests.SettingsInputTests.SuspendedCoactiveMapsStillRejectDuplicates"
+  ],
+  "examplesCompiled": true,
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "compiled": true,
+      "failed": 0,
+      "skipped": 0,
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.SettingsIntegrationRecipeTests.ReviewedSettingPersistsWithoutImplicitApplication"
+      ]
+    }
+  ],
+  "compilerQualification": {
+    "passed": true,
+    "assemblies": 80,
+    "diagnostics": 0,
+    "inputsUnchanged": true,
+    "diagnosticPolicyCopiesUnchanged": true,
+    "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+    "archiveSha256": "04f2236b682983a335d5b86c9073c579f3a61321a2dda7aa14c4f4084a7b7dd3",
+    "scope": "Compare every actual current native response/source/reference/analyzer/policy input with the successful 80-assembly baseline. Requalify every changed assembly with the same default-diagnostic policy; reuse only byte-identical complete inputs. No source/cache/policy files are edited.",
+    "testedPackageVersions": {
+      "settings": "0.9.1",
+      "userinterface": "0.14.1",
+      "god": "0.44.0"
+    },
+    "testedGitPins": {
+      "settings": "f9619eb71ca7d94056990e6fc5b76819814c8fdc",
+      "userinterface": "ed32ed31906530d61f0d9f2fea6b4ac59fce925d"
+    },
+    "owningCSharpSourceFingerprint": "f14d480339f3fd2cc8257e325fdcabbceec5d670b21ca11eadc1bb962490a0d1",
+    "summary": "Documentation~/Validation/PlayerKeyMapping/qualification-summary.json",
+    "archive": "Documentation~/Validation/PlayerKeyMapping/default-diagnostics.zip",
+    "requalifiedAssemblies": 14,
+    "reusedAssemblies": 66
+  },
+  "functionalEvidence": {
+    "caseResults": {
+      "Geurts.GameForge.Examples.Tests.SettingsIntegrationRecipeTests.ReviewedSettingPersistsWithoutImplicitApplication": "mapping2.xml",
+      "Geurts.GameForge.Settings.Tests.SettingsAutomaticSetupTests.PanelIncludesPlayerBindingsInItsSavedCatalogue": "catalogue.xml",
+      "Geurts.GameForge.Settings.Tests.SettingsInputTests.AlternateConflictsExposeBothFieldsAndBlockApply": "mapping2.xml",
+      "Geurts.GameForge.Settings.Tests.SettingsInputTests.ApplyDoesNotReleaseAnotherInputOwner": "mapping2.xml",
+      "Geurts.GameForge.Settings.Tests.SettingsInputTests.CancelCaptureHasNoEffect": "mapping2.xml",
+      "Geurts.GameForge.Settings.Tests.SettingsInputTests.DuplicateBindingBlocksApply": "mapping2.xml",
+      "Geurts.GameForge.Settings.Tests.SettingsInputTests.ModifierConflictUsesWholeChord": "mapping2.xml",
+      "Geurts.GameForge.Settings.Tests.SettingsInputTests.MultipleAlternatesPersistAndCancelWithoutChangingTheSource": "mapping2.xml",
+      "Geurts.GameForge.Settings.Tests.SettingsInputTests.ReorderedModifierSlotsStillConflict": "mapping2.xml",
+      "Geurts.GameForge.Settings.Tests.SettingsInputTests.SafeStartPreservesSavedBindingWithoutActivatingIt": "mapping2.xml",
+      "Geurts.GameForge.Settings.Tests.SettingsInputTests.StageThenApplyChangesRuntimeCloneOnly": "mapping2.xml",
+      "Geurts.GameForge.Settings.Tests.SettingsInputTests.SuspendedCoactiveMapsStillRejectDuplicates": "mapping2.xml"
+    },
+    "interpretation": "Latest successful result per relevant check. Earlier failures are retained in the raw reports and superseded only as described below.",
+    "resolvedFailures": [
+      "The first input conflict check exposed independent application order; input-owned settings now form one restoration group, and the same check passes in mapping2.xml.",
+      "The first no-code catalogue check found the isolated fixture lacked Commandments. The exact 0.73.0 snapshot was added outside Assets; the unchanged check then passes in catalogue.xml."
+    ],
+    "reusedEvidence": "Two neutral-service UI withdrawal/readiness checks from mapping.xml retain identical UI production/fixture inputs. All changed Settings input checks and both supported integration recipes pass in mapping2.xml.",
+    "patchReuse": {
+      "functionalPackageVersion": "0.9.0",
+      "functionalCandidate": "91a54a0a80c5e2582a1f5b6cb199224e164ef0f4",
+      "reason": "All C# is byte-identical except the owning PackageVersion constant. Existing successful functional checks and exact recipe sources are reused; every affected current compiler input is requalified."
+    }
+  },
+  "documentationImpact": {
+    "commandmentsSource": "C:/gf-keys-docs",
+    "commandmentsRevision": "e7a000fc856f862bf96edf3b940b01393de6be42",
+    "editedOwners": [
+      "Settings control provider, catalogue membership and owning guides",
+      "UI control rows, collision popup ownership and owning guides",
+      "Commandments catalogue and relevant usage-index sections"
+    ],
+    "unaffected": "No God contract, mandatory dependency minimum or live game project changed.",
+    "outstanding": "Publish both validated owners and update their exact catalogue/usage pins."
+  },
+  "visualChecks": {
+    "performed": false,
+    "required": false,
+    "reason": "Commandments forbids visual checks; all UI checks inspect programmatic state and callbacks without desktop control."
+  },
+  "unverifiedLimits": [
+    "Physical keyboard/gamepad input and rendered layout were not tested.",
+    "The compiler fixture reuses the existing reviewed private Input System, test-framework, uGUI and URP/Core/Shader Graph source profile. Original vendor/cache files were not patched by this task; stock sources are not certified by this result.",
+    "No live game or installed consumer was updated. Additional lists retain the existing bounded structured-value/XML storage limits."
+  ],
+  "packagingCorrection": {
+    "previousPackageVersion": "0.9.0",
+    "currentArchive": "Reports/logs/responses/policy only; no compiled dependencies or symbols. Earlier immutable Git releases remain historical; use the corrected current catalogue cohort."
+  }
+}
