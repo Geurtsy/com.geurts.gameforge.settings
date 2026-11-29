@@ -27,6 +27,7 @@ namespace Geurts.GameForge.Settings.Editor
         /// <returns>The SettingsSetupReview result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static SettingsSetupReview ReviewMetadata(SettingsSetupDraft draft)
             => Review(draft, false);
+        /// <summary>Builds a read-only setup plan and checks provider metadata only when requested.</summary>
         private static SettingsSetupReview Review(SettingsSetupDraft draft, bool inspectProviders)
         {
             var review = new SettingsSetupReview();
@@ -145,6 +146,7 @@ namespace Geurts.GameForge.Settings.Editor
             catch (Exception error) { Issue("setup_invalid", error.Message, "Correct the selected fields, then review again.", draft.Target); }
             return review;
         }
+        /// <summary>Evaluates existing connection, provider and consumer ownership in the draft's exact scope.</summary>
         private static void ValidateScope(SettingsSetupDraft draft, SettingsSetupReview review, bool inspectProviders)
         {
             if (draft.Scope == null || EditorUtility.IsPersistent(draft.Scope) || !draft.Scope.scene.IsValid()) review.Issues.Add(new ForgeAuthoringIssue("scope_missing", "Choose a scene object or an object in an open provider prefab stage.", "Select where this provider belongs."));
@@ -163,6 +165,7 @@ namespace Geurts.GameForge.Settings.Editor
                 }
             }
         }
+        /// <summary>Adds actionable findings for invalid, occupied or unsupported asset destinations.</summary>
         private static void ValidateAssetPath(string path, bool catalogue, SettingsSetupReview review)
         {
             if (string.IsNullOrWhiteSpace(path) || !path.StartsWith("Assets/_Project/", StringComparison.Ordinal) || !path.EndsWith(".asset", StringComparison.OrdinalIgnoreCase) || path.Contains("..") || path.Contains('\\'))
@@ -174,13 +177,18 @@ namespace Geurts.GameForge.Settings.Editor
             }
             if (catalogue && (path == null || !path.Contains("/Resources/", StringComparison.Ordinal))) review.Issues.Add(new ForgeAuthoringIssue("catalogue_not_included", "A new runtime catalogue must be in a Resources folder.", "Choose the Settings Resources destination."));
         }
+        /// <summary>Finds the exact existing definition selected by the draft or its authored destination.</summary>
         private static SettingDefinition Existing(SettingsSetupDraft draft) => draft.ExistingDefinition != null ? draft.ExistingDefinition :
             AssetDatabase.FindAssets("t:SettingDefinition", new[] { "Assets" }).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<SettingDefinition>).SingleOrDefault(definition => definition != null && definition.Id == draft.Definition.Id);
+        /// <summary>Finds connections belonging to the loaded scene that contains the selected scope.</summary>
         private static SettingsTargetConnection[] SceneConnections(SettingsSetupDraft draft) => draft.Scope != null && draft.Scope.scene.IsValid() ?
             draft.Scope.scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<SettingsTargetConnection>(true)).ToArray() : Array.Empty<SettingsTargetConnection>();
+        /// <summary>Compares the existing connection's consumer targets and live-read policy with the draft.</summary>
         private static bool ConsumersMatch(SettingsTargetConnection connection, SettingsSetupDraft draft) => connection.ConsumersReadLive == draft.ConsumersReadLive &&
             connection.Consumers.Count == draft.Consumers.Length && connection.Consumers.All(existing => draft.Consumers.Any(consumer => consumer.Consumer == existing.Consumer && consumer.Path == existing.Path));
+        /// <summary>Checks whether a connection belongs to the selected scene or prefab scope object.</summary>
         private static bool InScope(Component connection, SettingsSetupDraft draft) => connection.gameObject == draft.Scope || connection.transform.parent == draft.Scope?.transform;
+        /// <summary>Checks whether two descriptors use the same saved-value contract.</summary>
         private static bool SameContract(ForgeSettingDescriptor a, ForgeSettingDescriptor b)
         {
             foreach (var property in typeof(ForgeSettingDescriptor).GetProperties())
@@ -191,8 +199,11 @@ namespace Geurts.GameForge.Settings.Editor
             }
             return true;
         }
+        /// <summary>Serializes the known authored contents for review snapshot comparison.</summary>
         private static string Json(UnityEngine.Object value) => value == null ? "null" : value is MonoBehaviour || value is ScriptableObject ? JsonUtility.ToJson(value) : EditorJsonUtility.ToJson(value);
+        /// <summary>Captures stable and session object identity for freshness checks.</summary>
         private static string Identity(UnityEngine.Object value) => value == null ? "null" : GlobalObjectId.GetGlobalObjectIdSlow(value).ToString() + ":" + value.GetEntityId();
+        /// <summary>Binds the reviewed setup to its exact draft, authorship and target state.</summary>
         private static string Fingerprint(SettingsSetupDraft draft)
         {
             var text = new StringBuilder(Json(draft.Definition));
@@ -306,6 +317,7 @@ namespace Geurts.GameForge.Settings.Editor
                 result.Created.Clear(); result.Changed.Clear(); result.Issues.Add(new ForgeAuthoringIssue("commit_failed", error.Message, "Review the corrected setup and retry.")); return result;
             }
         }
+        /// <summary>Creates one reviewed asset and records its identity and new parents for rollback.</summary>
         private static void CreateAsset(ScriptableObject asset, string path, List<(string path, string guid)> assets, List<string> folders)
         {
             string blocked = ForgeAssetDestination.InspectNew(path, true); if (blocked != null) throw new IOException(blocked);
@@ -316,6 +328,7 @@ namespace Geurts.GameForge.Settings.Editor
             if (string.IsNullOrEmpty(guid) || AssetDatabase.GUIDToAssetPath(guid) != path || AssetDatabase.LoadMainAssetAtPath(path) != asset) throw new IOException("Unity did not create the expected asset identity at " + path + ". Inspect the destination before retrying.");
             assets.Add((path, guid)); Undo.RegisterCreatedObjectUndo(asset, "Create setting asset");
         }
+        /// <summary>Creates only missing asset parents and records the folders created by this operation.</summary>
         private static void EnsureFolder(string path, List<string> created)
         {
             string blocked = ForgeAssetDestination.InspectFolder(path); if (blocked != null) throw new IOException(blocked);
@@ -326,6 +339,7 @@ namespace Geurts.GameForge.Settings.Editor
             if (string.IsNullOrEmpty(guid) || AssetDatabase.GUIDToAssetPath(guid) != path || !AssetDatabase.IsValidFolder(path)) throw new IOException("Unity did not create the expected folder identity at " + path + ". Existing paths were preserved.");
             created.Add(path);
         }
+        /// <summary>Marks an edited component dirty and preserves prefab override bookkeeping.</summary>
         private static void Record(Component component)
         { EditorUtility.SetDirty(component); if (PrefabUtility.IsPartOfPrefabInstance(component)) PrefabUtility.RecordPrefabInstancePropertyModifications(component); if (component.gameObject.scene.IsValid()) EditorSceneManager.MarkSceneDirty(component.gameObject.scene); }
     }

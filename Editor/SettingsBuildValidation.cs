@@ -83,6 +83,7 @@ namespace Geurts.GameForge.Settings.Editor
             }
             return errors.ToArray();
         }
+        /// <summary>Collects authored setting definitions referenced by active connections in one hierarchy.</summary>
         private static void CollectConnectedDefinitions(GameObject root, HashSet<SettingDefinition> connected)
         {
             foreach (var host in root.GetComponentsInChildren<SettingsProviderHost>(true))
@@ -105,12 +106,14 @@ namespace Geurts.GameForge.Settings.Editor
                 }
             }
         }
+        /// <summary>Checks the authored activation state of the target and its parent hierarchy.</summary>
         private static bool AuthoredActive(Transform target)
         { for (var current = target; current != null; current = current.parent) if (!current.gameObject.activeSelf) return false; return true; }
     }
     /// <summary>Preserves Odin's serialized/Undo workflow while evaluating every selected source through actual metadata rules.</summary>
     public abstract class SettingsAuthoringEditor : ForgeThemedEditor
     {
+        /// <summary>Runs source validation for the selected assets and components without starting settings providers.</summary>
         protected override IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring()
         { foreach (var item in targets) yield return SettingsAuthoringRules.Source(item); }
     }

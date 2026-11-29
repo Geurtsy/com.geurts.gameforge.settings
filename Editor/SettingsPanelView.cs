@@ -36,6 +36,7 @@ namespace Geurts.GameForge.Settings.Editor
         private bool _refreshingFeedback;
         private string _lastSetupEligibility;
         private static readonly string[] _areaNames = { "Your Settings", "Connections", "Auto Settings Menu" };
+        /// <summary>Creates the beginner Settings view and subscribes to the Editor events it owns.</summary>
         public SettingsPanelView()
         {
             _validation = new ForgeAuthoringValidation(EvaluateAuthoring);
@@ -87,6 +88,7 @@ namespace Geurts.GameForge.Settings.Editor
             Changed(); BuildDefinitions(); BuildConnections(); ShowArea(0);
             Status(existing != null ? "Edit the draft, then review and Save Changes. The source stays unchanged until you save." : "1. Choose a starting setting. Set its type and Authored Default, then continue to Connections.");
         }
+        /// <summary>Copies an unambiguous existing connection into the editable draft.</summary>
         private void LoadExistingConnection(SettingDefinition definition)
         {
             var connections = Resources.FindObjectsOfTypeAll<SettingsTargetConnection>().Where(connection => !EditorUtility.IsPersistent(connection) && connection.Bindings.Any(binding => binding.Definition == definition)).ToArray();
@@ -151,6 +153,7 @@ namespace Geurts.GameForge.Settings.Editor
             CatalogueFields(details);
             details.Add(new Button(() => { BuildConnections(); ShowArea(1); }) { text = "Next: Connect Target", name = "connect_target" });
         }
+        /// <summary>Binds the authored-default control appropriate for the selected setting type.</summary>
         private void BuildDefault(VisualElement parent, FORGE_SETTING_TYPE type)
         {
             var property = _serialized.FindProperty("_defaultValue"); string text = property.stringValue;
@@ -165,6 +168,7 @@ namespace Geurts.GameForge.Settings.Editor
             }
             else StringField(parent, "Authored Default", text, Set, "authored_default");
         }
+        /// <summary>Changes the draft value type while retaining a previous default that remains valid.</summary>
         private void ChangeType(FORGE_SETTING_TYPE type, string[] choices = null)
         {
             using (var serialized = new SerializedObject(_draft.Definition))
@@ -180,7 +184,9 @@ namespace Geurts.GameForge.Settings.Editor
             }
             Changed();
         }
+        /// <summary>Normalizes draft-generated keys and names to the supported lowercase word format.</summary>
         private static string Slug(string value) => System.Text.RegularExpressions.Regex.Replace((value ?? "setting").Trim().ToLowerInvariant(), "[^a-z0-9]+", "_").Trim('_') is string slug && slug.Length > 0 ? slug : "setting";
+        /// <summary>Shows catalogue selection and explicit draft destinations for a new catalogue.</summary>
         private void CatalogueFields(VisualElement parent)
         {
             parent.Add(Text("Use one runtime catalogue for related settings. Add to an existing catalogue whenever possible.", "forge-secondary"));
@@ -188,7 +194,9 @@ namespace Geurts.GameForge.Settings.Editor
             StringField(parent, "New catalogue path (only if none selected)", _draft.CataloguePath, value => { _draft.CataloguePath = value; Changed(); }, "catalogue_path");
             parent.Add(new Button(() => { _draft.Catalogue = null; _draft.CataloguePath = "Assets/_Project/Settings/Settings/Resources/DATA_Settings_Catalogue.asset"; Changed(); BuildDefinitions(); BuildConnections(); }) { text = "Prepare a new runtime catalogue" });
         }
+        /// <summary>Adds a bound field for one serialized property of the current draft.</summary>
         private void Property(VisualElement parent, string property, string label) { parent.Add(new PropertyField(_serialized.FindProperty(property), label)); }
+        /// <summary>Invalidates stale setup evidence and schedules active preview work after a draft edit.</summary>
         private void Changed()
         {
             _review = null;
@@ -197,7 +205,9 @@ namespace Geurts.GameForge.Settings.Editor
             _reviewRoot?.Q<Button>("create_and_connect")?.SetEnabled(false);
             if (_preview?.Session != null) { _previewWork?.Pause(); _previewWork = Root.schedule.Execute(RefreshPreview).StartingIn(350); }
         }
+        /// <summary>Invalidates review and preview evidence when project content changes.</summary>
         private void ProjectChanged() { if (_disposed) return; _review = null; _reviewRoot?.Clear(); _validation.Invalidate(); if (_preview?.Session != null) { _previewWork?.Pause(); _previewWork = Root.schedule.Execute(RefreshPreview).StartingIn(350); } }
+        /// <summary>Periodically refreshes authoring availability and reports changes to the current view.</summary>
         private void Poll()
         {
             if (_disposed || EditorApplication.timeSinceStartup < _nextCheck) return; _nextCheck = EditorApplication.timeSinceStartup + 0.5;
@@ -207,11 +217,17 @@ namespace Geurts.GameForge.Settings.Editor
             RefreshFeedback();
             var label = _areas[1].Q<Label>("setup_eligibility"); if (label != null) label.text = issue?.ToString() ?? "Settings authoring is available.";
         }
+        /// <summary>Checks the shared mutation guard and the Settings module prerequisite.</summary>
         private static ForgeAuthoringIssue SetupEligibility() => ForgeSettingsAuthoring.MutationIssue() ?? ForgeSettingsAuthoring.ModuleIssue(SettingsBrick.PackageId, new Version(0, 5, 0));
+        /// <summary>Unbinds draft fields and releases the temporary serialized object and inspector.</summary>
         private void ReleaseInspector() { _areas[0].Unbind(); _serialized?.Dispose(); _serialized = null; if (_inspector != null) UnityEngine.Object.DestroyImmediate(_inspector); _inspector = null; }
+        /// <summary>Shows the latest operation status using the shared theme text color.</summary>
         private void Status(string message) { _status.text = message; _status.style.color = ForgeEditorTheme.Text; }
+        /// <summary>Discards the unsaved setup draft and rebuilds its controls without committing changes.</summary>
         private void CancelDraft() { ReleaseInspector(); _draft?.Dispose(); _draft = null; Changed(); BuildDefinitions(); BuildConnections(); Status("Draft discarded. No setup was created."); }
+        /// <summary>Disposes current validation sections before rebuilding the selected area.</summary>
         private VisualElement ClearArea(int index) { foreach (var section in _sections[index]) section.Dispose(); _sections[index].Clear(); _areas[index].Clear(); return _areas[index]; }
+        /// <summary>Adds an owned foldout backed by the shared authoring cache.</summary>
         private VisualElement Section(VisualElement parent, int area, string title, string scope, bool expanded = true)
         { var section = new ForgeAuthoringSection(title, scope, _validation, expanded); _sections[area].Add(section); parent.Add(section.Root); return section.Controls; }
         /// <summary>Aggregates individual, automatic and menu authoring findings for visible and hidden sections.</summary>
@@ -227,7 +243,9 @@ namespace Geurts.GameForge.Settings.Editor
             if (_menuRequest.Catalogue) findings.AddRange(SettingsAuthoringRules.Source(_menuRequest.Catalogue).Findings.Select(problem => new ForgeAuthoringFinding("Auto Settings Menu", problem.Field, problem.Message, problem.Severity)));
             yield return new ForgeAuthoringObjectResult("Menu authoring", FORGE_AUTHORING_STATE.CHECKED, findings, "Menu connections and previews require explicit review. Source metadata does not certify runtime effects or input.");
         }
+        /// <summary>Coalesces validation events into one queued feedback refresh.</summary>
         private void ScheduleFeedback() { if (_disposed || _feedbackWork != null || _refreshingFeedback) return; _feedbackWork = Root.schedule.Execute(() => { _feedbackWork = null; RefreshFeedback(); }); }
+        /// <summary>Refreshes tab summaries and all authoring sections from the current validation cache.</summary>
         private void RefreshFeedback()
         {
             if (_disposed || _refreshingFeedback) return; _refreshingFeedback = true;
@@ -241,10 +259,14 @@ namespace Geurts.GameForge.Settings.Editor
         /// <summary>Releases this owner&apos;s subscriptions, views and disposable resources; repeated cleanup retains unrelated state.</summary>
         public void Dispose()
         { if (_disposed) return; _disposed = true; InvalidateAutomaticSetup(); EditorApplication.update -= Poll; EditorApplication.projectChanged -= ProjectChanged; AssemblyReloadEvents.beforeAssemblyReload -= Dispose; EditorApplication.quitting -= Dispose; _previewWork?.Pause(); _feedbackWork?.Pause(); _preview?.Dispose(); ReleaseInspector(); foreach (var sections in _sections) foreach (var section in sections) section.Dispose(); _validation.Invalidated -= ScheduleFeedback; _validation.Dispose(); _draft?.Dispose(); _draft = null; Root.RemoveFromHierarchy(); }
+        /// <summary>Appends a themed content container to an existing view.</summary>
         private static VisualElement Card(VisualElement parent) { var card = new VisualElement(); card.AddToClassList("forge-card"); parent.Add(card); return card; }
+        /// <summary>Creates a wrapping label with optional shared theme styling.</summary>
         private static Label Text(string text, string style = null) { var label = new Label(text); label.style.whiteSpace = WhiteSpace.Normal; if (style != null) label.AddToClassList(style); return label; }
+        /// <summary>Adds an object picker that constrains target type and reports explicit selection changes.</summary>
         private static ObjectField ObjectField(VisualElement parent, string label, Type type, UnityEngine.Object value, Action<UnityEngine.Object> changed, bool scene = true, string name = null)
         { var field = new ObjectField(label) { objectType = type, allowSceneObjects = scene, value = value, name = name }; field.RegisterValueChangedCallback(change => changed(change.newValue)); parent.Add(field); return field; }
+        /// <summary>Adds a text field that forwards edits to its draft owner.</summary>
         private static TextField StringField(VisualElement parent, string label, string value, Action<string> changed, string name = null)
         { var field = new TextField(label) { value = value ?? "", name = name }; field.RegisterValueChangedCallback(change => changed(change.newValue)); parent.Add(field); return field; }
     }

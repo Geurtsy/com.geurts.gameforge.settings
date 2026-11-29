@@ -13,6 +13,7 @@ namespace Geurts.GameForge.Settings.Editor
     public sealed partial class SettingsPanelView
     {
         private string _targetKind = "ScriptableObject";
+        /// <summary>Builds the target, provider and review controls for the current draft.</summary>
         private void BuildConnections()
         {
             var area = ClearArea(1); var card = Section(area, 1, "Target and provider", "Connections"); card.Add(Text("Connections", "forge-eyebrow"));
@@ -42,6 +43,7 @@ namespace Geurts.GameForge.Settings.Editor
             card.Add(new Button(CheckConnection) { text = "Check Connection", name = "check_connection" });
             if (_review != null) DrawReview();
         }
+        /// <summary>Presents supported serialized fields and explains why other fields cannot be selected.</summary>
         private void BuildMembers(VisualElement parent)
         {
             var members = SettingsMemberDiscovery.Discover(_draft.Target.GetType()); var supported = members.Where(member => member.Supported).ToArray();
@@ -72,6 +74,7 @@ namespace Geurts.GameForge.Settings.Editor
             var unsupported = new Foldout { text = "Unsupported members and reasons", value = false }; parent.Add(unsupported);
             foreach (var member in members.Where(member => !member.Supported)) unsupported.Add(Text(member.Path + ": " + member.Issue.Message));
         }
+        /// <summary>Shows the selected target value and verifies its freshness before adopting it into the draft.</summary>
         private void ReviewTargetValue(VisualElement parent)
         {
             try
@@ -91,6 +94,7 @@ namespace Geurts.GameForge.Settings.Editor
             }
             catch (Exception error) { Status("Could not read the selected field: " + error.Message); }
         }
+        /// <summary>Builds typed consumer reference controls without modifying the authored consumers.</summary>
         private void BuildConsumers(VisualElement parent)
         {
             parent.Add(Text("Select each component that reads this configuration, then its reference field. Runtime values use a shared copy; the source asset stays unchanged."));
@@ -112,6 +116,7 @@ namespace Geurts.GameForge.Settings.Editor
             parent.Add(Text("Consumers that cache values, initialize before this connection, or load the asset separately need an owner-specific adapter. A copy alone does not connect those behaviors.", "forge-secondary"));
             var replace = new Toggle("Replace Selected Consumer References") { value = _draft.ReplaceConsumerReferences }; replace.RegisterValueChangedCallback(change => { _draft.ReplaceConsumerReferences = change.newValue; Changed(); }); parent.Add(replace);
         }
+        /// <summary>Shows existing provider selection and offers an explicit metadata inspection action.</summary>
         private void BuildProvider(VisualElement parent)
         {
             ObjectField(parent, "Existing provider", typeof(SettingsProviderSource), _draft.ExistingProvider, value => { _draft.ExistingProvider = value as SettingsProviderSource; Changed(); BuildConnections(); }, true, "existing_provider");
@@ -120,6 +125,7 @@ namespace Geurts.GameForge.Settings.Editor
             var results = new VisualElement(); parent.Add(results);
             parent.Add(new Button(() => { results.Clear(); DrawProviderMetadata(results); }) { text = "Review provider settings", name = "review_provider_settings" });
         }
+        /// <summary>Uses one owned provider lease to show metadata and connect selectable authored definitions.</summary>
         private void DrawProviderMetadata(VisualElement parent)
         {
             if (_draft?.ExistingProvider == null) return;
@@ -128,10 +134,13 @@ namespace Geurts.GameForge.Settings.Editor
                 var provider = _draft.ExistingProvider.CreateProvider();
                 try
                 {
+                    var scannedDefinitions = new Dictionary<string, SettingDefinition>(StringComparer.Ordinal);
+                    string[] assetGuids = null;
+                    int nextAsset = 0;
                     foreach (var registration in provider.Settings)
                     {
                         var metadata = registration.Definition; parent.Add(Text(metadata.Label + " · " + metadata.Owner + " · " + metadata.Timing));
-                        var definition = AssetDatabase.FindAssets("t:SettingDefinition", new[] { "Assets" }).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<SettingDefinition>).FirstOrDefault(item => item != null && item.Id == metadata.Id);
+                        var definition = FindProviderDefinition(metadata.Id, scannedDefinitions, ref assetGuids, ref nextAsset);
                         if (definition != null) parent.Add(new Button(() =>
                         {
                             var source = _draft.ExistingProvider; var scope = _draft.Scope; var host = _draft.Host;
@@ -144,8 +153,31 @@ namespace Geurts.GameForge.Settings.Editor
             }
             catch (Exception error) { parent.Add(Text("Provider metadata unavailable: " + error.Message)); }
         }
+
+        /// <summary>Finds an authored setting while retaining the first match and the inventory cursor for this review.</summary>
+        /// <param name="id">The exact setting identity declared by the provider.</param>
+        /// <param name="scannedDefinitions">The first authored asset seen for each previously visited identity.</param>
+        /// <param name="assetGuids">The review's lazily discovered Assets inventory.</param>
+        /// <param name="nextAsset">The index of the next asset that has not been inspected.</param>
+        /// <returns>The first matching definition, or null when the review has exhausted the inventory.</returns>
+        private static SettingDefinition FindProviderDefinition(string id, Dictionary<string, SettingDefinition> scannedDefinitions,
+            ref string[] assetGuids, ref int nextAsset)
+        {
+            if (scannedDefinitions.TryGetValue(id, out var match)) return match;
+            assetGuids ??= AssetDatabase.FindAssets("t:SettingDefinition", new[] { "Assets" });
+            // Advance only as far as needed and retain every earlier match for later registrations.
+            while (nextAsset < assetGuids.Length)
+            {
+                var definition = AssetDatabase.LoadAssetAtPath<SettingDefinition>(AssetDatabase.GUIDToAssetPath(assetGuids[nextAsset++]));
+                if (definition == null || definition.Id == null) continue;
+                scannedDefinitions.TryAdd(definition.Id, definition);
+                if (definition.Id == id) return definition;
+            }
+            return null;
+        }
         /// <summary>Builds an actionable review of the selected settings inputs without committing assets or consumer changes.</summary>
         public void ReviewSetup() { if (_draft == null) return; _review = SettingsAuthoring.Review(_draft); _validation.Invalidate(); DrawReview(); }
+        /// <summary>Presents the current setup review and exposes commit only when the review permits it.</summary>
         private void DrawReview()
         {
             if (_reviewRoot == null) return; _reviewRoot.Clear(); _reviewRoot.Add(Text("3. Review, then create and connect.", "forge-eyebrow"));
@@ -164,6 +196,7 @@ namespace Geurts.GameForge.Settings.Editor
             _menuRequest.Catalogue = _draft.Catalogue; _areas[2].Q<UnityEditor.UIElements.ObjectField>("menu_catalogue")?.SetValueWithoutNotify(_draft.Catalogue); Changed(); BuildDefinitions(); BuildConnections();
             Status("Setup saved. Save your edited scene or prefab when ready. Next: configure Auto Settings Menu, preview it, then Connect to My Menu.");
         }
+        /// <summary>Reports the draft's connection findings without applying settings or committing setup.</summary>
         private void CheckConnection()
         {
             Status(string.Join("\n", SettingsConnectionStatus.Inspect(_draft)));

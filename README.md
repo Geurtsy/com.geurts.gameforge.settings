@@ -6,9 +6,11 @@ Settings reuses snapshot ordering and checks provider availability once per row.
 
 See [release capabilities and supported AI usage](Documentation~/AIUsability.md) for operation inputs and [this release validation](Documentation~/AIUsabilityValidation.json) for tested scope. Older fixture counts below are historical evidence and do not certify this release.
 
+An explicit existing-provider review scans the authored Settings definitions at most once and retains the first exact match for each identity during that review. Missing definitions remain visible. See the [0.9.3 evidence](Documentation~/History/AIUsabilityValidation-0.9.3.json) for the earlier runtime snapshot measurements.
+
 This release requires **God 0.38.3**. Optional peer integrations retain their existing boundaries.
 
-**Version:** 0.9.3 preview · **Package:** com.geurts.gameforge.settings · **Unity:** 6000.6.3f1
+**Version:** 0.9.4 preview · **Package:** com.geurts.gameforge.settings · **Unity:** 6000.6.3f1
 
 ## Implemented scope
 
@@ -69,7 +71,7 @@ Use [Authoring](Documentation~/Authoring.md) for the Editor-only setup workflow 
 ```json
 {
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.9.3",
+  "packageVersion": "0.9.4",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",

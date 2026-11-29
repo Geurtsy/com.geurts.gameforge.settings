@@ -19,14 +19,70 @@ namespace Geurts.GameForge.Settings.Tests
     /// <summary>Exercises the actual panel's draft controls and window lifetime without desktop interaction.</summary>
     public sealed class SettingsBeginnerWindowTests
     {
-        private static void Submit(VisualElement root, string name)
+        /// <summary>Submits the named control through the native click handler.</summary>
+        private static void Submit(VisualElement root, string name) => Submit(root.Q<Button>(name));
+
+        /// <summary>Exercises the actual button callback without desktop input.</summary>
+        private static void Submit(Button button)
         {
-            var button = root.Q<Button>(name); Assert.That(button, Is.Not.Null, name); Assert.That(button.enabledInHierarchy, Is.True, name);
+            Assert.That(button, Is.Not.Null); Assert.That(button.enabledInHierarchy, Is.True, button.name);
             // Invoke Unity's actual Clickable callback in process; no OS input or foreground-window control.
             using (var submit = NavigationSubmitEvent.GetPooled()) typeof(Clickable).GetMethod("Invoke", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(button.clickable, new object[] { submit });
         }
+        /// <summary>Creates only the missing parent folders of the owned test fixture.</summary>
         private static void Folder(string path)
         { if (AssetDatabase.IsValidFolder(path)) return; Folder(Path.GetDirectoryName(path).Replace('\\', '/')); AssetDatabase.CreateFolder(Path.GetDirectoryName(path).Replace('\\', '/'), Path.GetFileName(path)); }
+
+        /// <summary>Checks that a multi-setting provider review preserves first-match selection and explicitly reports missing assets.</summary>
+        [Test]
+        public void ProviderReviewUsesFirstByIdentityAndReportsMissingDefinition()
+        {
+            string token = Guid.NewGuid().ToString("N");
+            string folder = "Assets/_Project/Testing/Fixtures/provider_" + token;
+            Folder(folder);
+            var scope = new GameObject("provider_review_scope");
+            var window = ScriptableObject.CreateInstance<SettingsWindow>();
+            var missing = ScriptableObject.CreateInstance<SettingDefinition>();
+            try
+            {
+                string owner = "game.review_" + token;
+                var first = ScriptableObject.CreateInstance<SettingDefinition>();
+                first.Configure(owner + ".shared", owner, "Shared", "Provider review", ForgeSettingValue.Float(1), SettingsTargetConnection.AdapterKey);
+                AssetDatabase.CreateAsset(first, folder + "/first.asset");
+                var duplicate = Object.Instantiate(first);
+                AssetDatabase.CreateAsset(duplicate, folder + "/duplicate.asset");
+                var second = ScriptableObject.CreateInstance<SettingDefinition>();
+                second.Configure(owner + ".second", owner, "Second", "Provider review", ForgeSettingValue.Float(1), SettingsTargetConnection.AdapterKey);
+                AssetDatabase.CreateAsset(second, folder + "/second.asset");
+                missing.Configure(owner + ".missing", owner, "Missing", "Provider review", ForgeSettingValue.Float(1), SettingsTargetConnection.AdapterKey);
+                var expected = AssetDatabase.FindAssets("t:SettingDefinition", new[] { "Assets" }).Select(AssetDatabase.GUIDToAssetPath)
+                    .Select(AssetDatabase.LoadAssetAtPath<SettingDefinition>).First(item => item != null && item.Id == first.Id);
+                var provider = scope.AddComponent<SettingsMetadataProbe>();
+                provider.Definition = second;
+                provider.AdditionalDefinitions = new[] { first, missing };
+                window.Show(); window.CreateGUI(); window.Panel.BeginDraft(); window.Panel.ShowArea(1);
+                var root = window.rootVisualElement;
+                root.Q<DropdownField>("target_kind").value = "Existing Provider";
+                root.Q<ObjectField>("provider_scope").value = scope;
+                root.Q<ObjectField>("existing_provider").value = provider;
+                Submit(root, "review_provider_settings");
+                var buttons = root.Query<Button>().ToList();
+                Assert.That(buttons.Any(button => button.text == "Use Second"), Is.True);
+                Assert.That(buttons.Any(button => button.text == "Use Missing"), Is.False);
+                Assert.That(root.Query<Label>().ToList().Any(label => label.text.Contains("no selectable saved definition")), Is.True);
+                Submit(buttons.Single(button => button.text == "Use Shared"));
+                Assert.That(window.Panel.Draft.ExistingDefinition, Is.SameAs(expected));
+                Assert.That(provider.Created, Is.EqualTo(1)); Assert.That(provider.Released, Is.EqualTo(1));
+                Assert.That(provider.Read, Is.Zero); Assert.That(provider.Applied, Is.Zero);
+            }
+            finally
+            {
+                Object.DestroyImmediate(window);
+                Object.DestroyImmediate(scope);
+                Object.DestroyImmediate(missing);
+                AssetDatabase.DeleteAsset(folder);
+            }
+        }
         /// <summary>Asserts panel Controls Create Numeric Setting And Wire Scriptable Object Without Code using isolated fixture state.</summary>
         [Test] public void PanelControlsCreateNumericSettingAndWireScriptableObjectWithoutCode()
         {

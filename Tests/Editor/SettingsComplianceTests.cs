@@ -19,11 +19,13 @@ namespace Geurts.GameForge.Settings.Tests
     /// <summary>Exercises Settings Compliance behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class SettingsComplianceTests
     {
+        /// <summary>Submits a named native button using its in-process click handler.</summary>
         private static void Submit(VisualElement root, string name)
         {
             var button = root.Q<Button>(name); Assert.That(button, Is.Not.Null, name); Assert.That(button.enabledInHierarchy, Is.True, name);
             using (var evt = NavigationSubmitEvent.GetPooled()) typeof(Clickable).GetMethod("Invoke", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(button.clickable, new object[] { evt });
         }
+        /// <summary>Checks the control's parent chain for a container of the specified type.</summary>
         private static bool HasAncestor<T>(VisualElement value) where T : VisualElement
         { for (var parent = value.parent; parent != null; parent = parent.parent) if (parent is T) return true; return false; }
 
