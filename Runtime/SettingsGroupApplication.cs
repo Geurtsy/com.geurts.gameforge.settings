@@ -10,6 +10,11 @@ namespace Geurts.GameForge.Settings
 {
     public sealed partial class SettingsService
     {
+        /// <summary>Applies the complete proposal through one group coordinator and verifies every member's readback.</summary>
+        /// <param name="unit">The entries sharing a coherent coordinator.</param>
+        /// <param name="values">The proposed values keyed by entry.</param>
+        /// <param name="cancellation">The caller's cancellation token.</param>
+        /// <returns>A combined failure and recovery result, or null on success.</returns>
         private async Task<string> ExecuteCoherentGroup(Entry[] unit, Dictionary<Entry, ForgeSettingValue> values, CancellationToken cancellation)
         {
             var owners = unit.ToDictionary(entry => entry, entry => entry.Adapter);
@@ -31,6 +36,11 @@ namespace Geurts.GameForge.Settings
                 return error.Message + (recovery == null ? " Previous group restored." : " Group recovery incomplete: " + recovery);
             }
         }
+        /// <summary>Restores a linked group through its original coordinator and verifies the captured member values.</summary>
+        /// <param name="unit">The group entries to restore.</param>
+        /// <param name="captured">The previously observed values.</param>
+        /// <param name="owners">The original member adapters, when retained.</param>
+        /// <returns>The recovery failure, or null when restoration was verified.</returns>
         private async Task<string> RestoreCoherentGroup(Entry[] unit, Dictionary<Entry, ForgeSettingValue> captured, Dictionary<Entry, IForgeSettingAdapter> owners)
         {
             owners = owners ?? unit.ToDictionary(entry => entry, entry => entry.Adapter);
@@ -46,6 +56,14 @@ namespace Geurts.GameForge.Settings
             catch (Exception error)
             { foreach (var entry in unit) entry.Effective = entry.OperationUncertain ? null : SafeRead(entry); return error.Message; }
         }
+        /// <summary>Runs a group transition under a deadline and blocks its members while a timed-out owner remains active.</summary>
+        /// <param name="unit">The entries controlled by the group.</param>
+        /// <param name="owners">The exact participating member adapters.</param>
+        /// <param name="group">The group coordinator.</param>
+        /// <param name="values">The proposed values for the transition.</param>
+        /// <param name="captured">The previous group values used for recovery.</param>
+        /// <param name="restoring">Whether this operation restores an earlier state.</param>
+        /// <param name="cancellation">The caller's cancellation token.</param>
         private async Task BoundGroupOperation(Entry[] unit, Dictionary<Entry, IForgeSettingAdapter> owners, IForgeSettingsGroup group,
             Dictionary<Entry, ForgeSettingValue> values, Dictionary<Entry, ForgeSettingValue> captured, bool restoring, CancellationToken cancellation)
         {
@@ -62,6 +80,13 @@ namespace Geurts.GameForge.Settings
                 await operation; cancellation.ThrowIfCancellationRequested();
             }
         }
+        /// <summary>Waits for a timed-out group operation to finish before attempting or verifying recovery.</summary>
+        /// <param name="unit">The entries affected by the unresolved operation.</param>
+        /// <param name="owners">The adapters that owned the original operation.</param>
+        /// <param name="group">The group coordinator.</param>
+        /// <param name="operation">The unresolved owner task.</param>
+        /// <param name="captured">The expected restored values.</param>
+        /// <param name="restoring">Whether the outstanding operation is already restoration.</param>
         private async void ObserveLateGroup(Entry[] unit, Dictionary<Entry, IForgeSettingAdapter> owners, IForgeSettingsGroup group, Task operation,
             Dictionary<Entry, ForgeSettingValue> captured, bool restoring)
         {

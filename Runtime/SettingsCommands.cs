@@ -11,6 +11,8 @@ namespace Geurts.GameForge.Settings
     [Preserve]
     public static class SettingsCommands
     {
+        /// <summary>Resolves the active neutral Settings capability for an explicit console command.</summary>
+        /// <returns>The running service, when available.</returns>
         private static IForgeSettingsService Service()
         { if (BrickHost.Current != null && BrickHost.Current.TryGet<IForgeSettingsService>(out var service)) return service; throw new InvalidOperationException("Settings is not running."); }
         /// <summary>Inspects up to 100 matching state rows without changing values.</summary>

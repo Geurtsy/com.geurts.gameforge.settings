@@ -10,6 +10,10 @@ namespace Geurts.GameForge.Settings
 {
     public sealed partial class SettingsService : IForgeSettingsActivation
     {
+        /// <summary>Exposes the coordinator's activation boundary through the neutral God capability.</summary>
+        /// <param name="timing">The selected activation phase.</param>
+        /// <param name="cancellation">The caller's cancellation token.</param>
+        /// <returns>The task for activation of the selected settings.</returns>
         Task IForgeSettingsActivation.ActivateAsync(FORGE_SETTING_TIMING timing, CancellationToken cancellation)
         {
             if (timing != FORGE_SETTING_TIMING.NEXT_SCENE && timing != FORGE_SETTING_TIMING.NEXT_RUN) throw new ArgumentException("Game lifecycle hooks accept only next-scene or next-run success.");
@@ -158,10 +162,18 @@ namespace Geurts.GameForge.Settings
                 finally { _operation = null; IsBusy = false; if (!_disposed) Notify(); }
             }
         }
+        /// <summary>Promotes one accepted proposal and its default provenance to committed state.</summary>
+        /// <param name="entry">The setting whose staged value was accepted.</param>
         private static void Commit(Entry entry)
         { entry.Committed = entry.Pending; entry.FollowsDefault = entry.PendingDefault; entry.Pending = null; entry.Message = ""; }
+        /// <summary>Reads the owner's effective value when the adapter is available and reading succeeds.</summary>
+        /// <param name="entry">The registered setting to observe.</param>
+        /// <returns>The observed value or null when unavailable.</returns>
         private static ForgeSettingValue SafeRead(Entry entry)
         { try { return entry.Adapter?.Read(); } catch { return null; } }
+        /// <summary>Acquires trial leases from distinct adapters and releases any partial acquisition on failure.</summary>
+        /// <param name="unit">The entries affected by the trial.</param>
+        /// <returns>A token that releases the acquired leases in reverse order.</returns>
         private static IDisposable BeginTrial(Entry[] unit)
         {
             var leases = new List<IDisposable>();
@@ -170,6 +182,11 @@ namespace Geurts.GameForge.Settings
             return new Release(() => { foreach (var lease in leases.AsEnumerable().Reverse()) lease?.Dispose(); });
         }
 
+        /// <summary>Applies one transaction unit and verifies readback, restoring previous effective values after a failure.</summary>
+        /// <param name="unit">The ordered set of settings in the transaction.</param>
+        /// <param name="changes">The requested values keyed by transaction entry.</param>
+        /// <param name="cancellation">The owning operation's cancellation token.</param>
+        /// <returns>A failure and recovery result, or null after successful application.</returns>
         private async Task<string> ExecuteUnit(Entry[] unit, Dictionary<Entry, ForgeSettingValue> changes, CancellationToken cancellation)
         {
             if (unit.Any(entry => entry.Adapter is IForgeSettingGroupMember)) return await ExecuteCoherentGroup(unit, changes, cancellation);
@@ -210,6 +227,11 @@ namespace Geurts.GameForge.Settings
                 return error.Message + (restore == null ? " Previous effective values restored." : " Recovery incomplete: " + restore + ". Restart or safe start may be required; unsaved changes can be lost.");
             }
         }
+        /// <summary>Restores touched entries in reverse order and verifies the recovered owner values.</summary>
+        /// <param name="unit">The settings to restore.</param>
+        /// <param name="captured">The previously observed values.</param>
+        /// <param name="restorationOwners">The original adapters, when already captured.</param>
+        /// <returns>The restoration errors, or null when restoration was verified.</returns>
         private async Task<string> RestoreUnit(Entry[] unit, Dictionary<Entry, ForgeSettingValue> captured, Dictionary<Entry, IForgeSettingAdapter> restorationOwners = null)
         {
             if (unit.Length > 0 && unit.Any(entry => (restorationOwners != null ? restorationOwners[entry] : entry.Adapter) is IForgeSettingGroupMember))
@@ -236,6 +258,11 @@ namespace Geurts.GameForge.Settings
             }
             return errors.Count == 0 ? null : string.Join("; ", errors);
         }
+        /// <summary>Observes a timed-out effect and attempts restoration after its owner finishes mutating.</summary>
+        /// <param name="entry">The setting blocked by the unresolved effect.</param>
+        /// <param name="adapter">The exact owner that started the effect.</param>
+        /// <param name="effect">The task still executing on the owner.</param>
+        /// <param name="captured">The previous effective value.</param>
         private async void ObserveLateEffect(Entry entry, IForgeSettingAdapter adapter, Task effect, ForgeSettingValue captured)
         {
             try
@@ -254,6 +281,10 @@ namespace Geurts.GameForge.Settings
             }
             catch (Exception error) { if (!_disposed) { entry.Message = "Late recovery failed: " + error.Message; Notify(); } }
         }
+        /// <summary>Observes a timed-out restoration and checks its readback before unblocking the setting.</summary>
+        /// <param name="entry">The setting blocked by the unresolved restoration.</param>
+        /// <param name="restore">The task still restoring the previous state.</param>
+        /// <param name="captured">The expected restored value.</param>
         private async void ObserveLateRestore(Entry entry, Task restore, ForgeSettingValue captured)
         {
             try
@@ -264,6 +295,10 @@ namespace Geurts.GameForge.Settings
             }
             catch (Exception error) { if (!_disposed) { entry.Message = "Late restoration failed: " + error.Message; Notify(); } }
         }
+        /// <summary>Requests display confirmation and defaults to reversion when approval is absent or expired.</summary>
+        /// <param name="unit">The display settings affected by the trial.</param>
+        /// <param name="cancellation">The owning operation's cancellation token.</param>
+        /// <returns>Whether the presenter explicitly kept the trial within its deadline.</returns>
         private async Task<bool> ConfirmDisplayAsync(Entry[] unit, CancellationToken cancellation)
         {
             var presenter = _presenter;
@@ -287,6 +322,8 @@ namespace Geurts.GameForge.Settings
         }
 
         // Stable topological ordering applies dependencies before consumers; groups are disjoint and share one timing.
+        /// <summary>Builds deterministic dependency order for independent settings and coherent groups.</summary>
+        /// <returns>The dependency-ordered units with compatible activation timings.</returns>
         private List<Entry[]> Units()
         {
             var grouped = _entries.Values.GroupBy(entry => entry.Definition.Group.Length == 0 ? "setting:" + entry.Definition.Id : "group:" + entry.Definition.Group)

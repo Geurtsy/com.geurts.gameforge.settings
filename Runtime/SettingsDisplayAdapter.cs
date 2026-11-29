@@ -22,11 +22,13 @@ namespace Geurts.GameForge.Settings
         /// <summary>Temporarily keeps frame processing alive during focus loss so the real-time safety deadline can restore the display.</summary>
         /// <returns>The begin trial result described above.</returns>
         public IDisposable BeginTrial() => new BackgroundLease();
+        /// <summary>Keeps the application running during active display trials and restores the previous setting on release.</summary>
         private sealed class BackgroundLease : IDisposable
         {
             private static int _leases;
             private static bool _previous;
             private bool _disposed;
+            /// <summary>Acquires a reference-counted background execution lease and records the previous value for the first lease.</summary>
             internal BackgroundLease() { if (_leases++ == 0) _previous = Application.runInBackground; Application.runInBackground = true; }
             /// <summary>Restores the caller's prior unfocused execution policy once.</summary>
             public void Dispose() { if (_disposed) return; _disposed = true; if (--_leases == 0 && Application.runInBackground) Application.runInBackground = _previous; }
@@ -93,6 +95,9 @@ namespace Geurts.GameForge.Settings
         /// <param name="denominator">Nonzero refresh-rate denominator.</param>
         /// <returns>The encode result described above.</returns>
         public static ForgeSettingValue Encode(int width, int height, FullScreenMode mode, uint numerator = 0, uint denominator = 1) => ForgeSettingValue.Structured("DisplayConfiguration", string.Join(";", width.ToString(CultureInfo.InvariantCulture), height.ToString(CultureInfo.InvariantCulture), ((int)mode).ToString(CultureInfo.InvariantCulture), numerator.ToString(CultureInfo.InvariantCulture), denominator.ToString(CultureInfo.InvariantCulture)));
+        /// <summary>Decodes and validates the structured display dimensions, mode and refresh rate.</summary>
+        /// <param name="value">The typed display configuration payload.</param>
+        /// <returns>The validated dimensions, mode and refresh-rate fields.</returns>
         internal static (int width, int height, FullScreenMode mode, uint numerator, uint denominator) Decode(ForgeSettingValue value)
         {
             if (value.Codec != "DisplayConfiguration") throw new ArgumentException("Expected DisplayConfiguration codec.");

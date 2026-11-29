@@ -228,11 +228,14 @@ namespace Geurts.GameForge.Settings
         /// <returns>The hash result described above.</returns>
         public static string Hash(byte[] bytes)
         { if (bytes == null) return null; using (var algorithm = SHA256.Create()) return BitConverter.ToString(algorithm.ComputeHash(bytes)).Replace("-", ""); }
+        /// <summary>Rejects unsafe filesystem traversal through reparse points.</summary>
+        /// <param name="path">The resolved path being checked.</param>
         private static void Guard(string path)
         {
             for (string current = Path.GetFullPath(path); current != null; current = Path.GetDirectoryName(current))
                 if ((File.Exists(current) || Directory.Exists(current)) && (File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0) throw new IOException("Settings paths cannot cross symbolic links or junctions.");
         }
+        /// <summary>Rejects file-store access after the owned store has been disposed.</summary>
         private void Check() { if (_disposed) throw new ObjectDisposedException(nameof(SettingsFileStore)); }
         /// <summary>Releases this process's writer lease without deleting preferences.</summary>
         public void Dispose() { if (_disposed) return; _disposed = true; _lease?.Dispose(); _lease = null; }

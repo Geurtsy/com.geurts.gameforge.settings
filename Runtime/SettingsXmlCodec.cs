@@ -139,7 +139,14 @@ namespace Geurts.GameForge.Settings
                 byte[] bytes = stream.ToArray(); Decode(bytes, document.GameId, document.IsPreset); return bytes;
             }
         }
+        /// <summary>Reads a required attribute while decoding an owned Settings document.</summary>
+        /// <param name="element">The current XML element.</param>
+        /// <param name="name">The exact required attribute name.</param>
+        /// <returns>The stored attribute value.</returns>
         private static string Required(XElement element, string name) => element.Attribute(name)?.Value ?? throw new InvalidDataException("Missing " + name + ".");
+        /// <summary>Creates the default shape needed when decoding the value for a default-following marker.</summary>
+        /// <param name="codec">The stored setting codec.</param>
+        /// <returns>A typed placeholder for the named codec.</returns>
         private static ForgeSettingValue Placeholder(string codec)
         {
             switch (codec) { case "Boolean": return ForgeSettingValue.Boolean(false); case "Integer": return ForgeSettingValue.Integer(0); case "Float": return ForgeSettingValue.Float(0); case "String": return ForgeSettingValue.String(""); case "Choice": return ForgeSettingValue.String("default", true); default: return ForgeSettingValue.Structured(codec, ""); }

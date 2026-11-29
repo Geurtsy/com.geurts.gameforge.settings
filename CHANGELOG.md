@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.2 — 2026-11-29
+
+- Reuse snapshot ordering between definition changes and derive each row's availability flag and reason from the same live observation.
+- Complete runtime XML summaries and document how consumers read Settings snapshots.
+- Accept release evidence from a final Unity Editor at or above the package minimum.
+
 ## 0.9.1 — 2026-11-11
 
 - Ship only validation logs, response files, diagnostic policy and reports; omit compiled dependency outputs from the evidence archive. Keymapping behavior is unchanged.

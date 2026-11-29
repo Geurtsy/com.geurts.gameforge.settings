@@ -22,6 +22,8 @@ namespace Geurts.GameForge.Settings
         private double _nextExternalRead;
         private int _externalReadFailures;
         internal bool HasPendingExternalCheck { get; private set; }
+        /// <summary>Reports unavailable persistence while preserving this session's ability to apply settings.</summary>
+        /// <param name="reason">The concrete storage condition reported to the player.</param>
         internal void ReportStorageUnavailable(string reason)
         { Request(FORGE_SETTINGS_REQUEST.ERROR, "Player settings storage is unavailable. Changes can run for this session but cannot be saved. " + reason); Notify(); }
         public bool TemporaryDefaults { get; private set; }
@@ -37,6 +39,9 @@ namespace Geurts.GameForge.Settings
         }
         /// <summary>Enables temporary recovery policy without deleting or rewriting saved choices.</summary>
         public void UseTemporaryDefaults() { CheckMutable(); TemporaryDefaults = true; Request(FORGE_SETTINGS_REQUEST.ERROR, "Safe start is active. Risky saved display values will not activate automatically. Saved options and presets remain intact until you review and Apply."); }
+        /// <summary>Loads and validates persisted settings before activation, retaining damaged storage for explicit recovery.</summary>
+        /// <param name="cancellation">The initialization operation's cancellation token.</param>
+        /// <returns>The completed task for the synchronous load and adoption.</returns>
         private Task LoadAsync(CancellationToken cancellation)
         {
             cancellation.ThrowIfCancellationRequested();
@@ -58,6 +63,8 @@ namespace Geurts.GameForge.Settings
             }
             return Task.CompletedTask;
         }
+        /// <summary>Checks stored contracts and values against registered definitions and applicable whole-document rules.</summary>
+        /// <param name="document">The decoded same-game settings document.</param>
         private void ValidateStored(SettingsDocument document)
         {
             var projected = _entries.ToDictionary(pair => pair.Key, pair => pair.Value.Definition.Default, StringComparer.Ordinal);
@@ -76,6 +83,8 @@ namespace Geurts.GameForge.Settings
                 if (failures.Count > 0) throw new InvalidDataException(string.Join("; ", failures.Select(conflict => conflict.Reason)));
             }
         }
+        /// <summary>Updates committed and persisted facets from the validated file and defers actual effects.</summary>
+        /// <param name="loaded">The accepted decoded document.</param>
         private void AdoptLoaded(SettingsDocument loaded)
         {
             foreach (var entry in _entries.Values)
@@ -85,6 +94,9 @@ namespace Geurts.GameForge.Settings
                 entry.Persisted = entry.Committed; entry.PersistedDefault = entry.FollowsDefault; entry.Deferred = true;
             }
         }
+        /// <summary>Saves only accepted values and preserves entries for absent providers.</summary>
+        /// <param name="cancellation">The save operation's cancellation token.</param>
+        /// <returns>Whether accepted values are durably saved or were already current.</returns>
         private Task<bool> SaveAcceptedAsync(CancellationToken cancellation)
         {
             cancellation.ThrowIfCancellationRequested();
@@ -121,6 +133,9 @@ namespace Geurts.GameForge.Settings
         /// <returns>An awaitable result completing after the documented operation.</returns>
         public async Task<bool> RetrySaveAsync(CancellationToken cancellation = default)
         { CheckMutable(); IsBusy = true; Notify(); try { return await SaveAcceptedAsync(cancellation); } finally { IsBusy = false; if (!_disposed) Notify(); } }
+        /// <summary>Explains why accepted runtime changes remain unsaved and adds available disk information when possible.</summary>
+        /// <param name="error">The failed storage operation's error.</param>
+        /// <returns>An actionable status for the player.</returns>
         private string DescribeSaveError(Exception error)
         {
             string space;
@@ -193,6 +208,7 @@ namespace Geurts.GameForge.Settings
                 if (!HasPendingExternalCheck) { Request(FORGE_SETTINGS_REQUEST.RECOVERY, "External settings remain unreadable after bounded retries. The original is unchanged and cannot be overwritten without review. Repair the file and retry. " + error.Message); Notify(); }
             }
         }
+        /// <summary>Releases the options storage owned by the service.</summary>
         private void DisposeStorage() { _store?.Dispose(); _store = null; }
     }
 
@@ -232,7 +248,15 @@ namespace Geurts.GameForge.Settings
             { if (resolutions == null || !resolutions.TryGetValue(id, out var value)) throw new InvalidOperationException("Resolve both values for " + id); Assign(result, id, value); }
             return result;
         }
+        /// <summary>Compares two optional persisted values with their complete stored metadata.</summary>
+        /// <param name="left">The first optional stored value.</param>
+        /// <param name="right">The second optional stored value.</param>
+        /// <returns>Whether both are absent or equal.</returns>
         private static bool Equal(SettingsStoredValue left, SettingsStoredValue right) => left == null ? right == null : left.Equals(right);
+        /// <summary>Assigns a stored entry or removes it when selecting an absent value.</summary>
+        /// <param name="document">The working document to update.</param>
+        /// <param name="id">The setting identity being changed.</param>
+        /// <param name="value">The selected stored value, when present.</param>
         private static void Assign(SettingsDocument document, string id, SettingsStoredValue value) { if (value == null) document.Values.Remove(id); else document.Values[id] = value; }
     }
 }

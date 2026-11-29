@@ -35,6 +35,9 @@ namespace Geurts.GameForge.Settings
             Owner = metadata[0].Owner;
             Settings = Array.AsReadOnly(_definitions.Values.Select(definition => new ForgeSettingRegistration(definition.Describe(), new Member(this, definition.Adapter))).ToArray());
         }
+        /// <summary>Reads one display field from the current coordinated owner state.</summary>
+        /// <param name="key">The supported display adapter key.</param>
+        /// <returns>The observed value for the selected display field.</returns>
         private ForgeSettingValue Field(string key)
         {
             var state = SettingsDisplayAdapter.Decode(_driver.Read());
@@ -46,8 +49,14 @@ namespace Geurts.GameForge.Settings
                 default: return ForgeSettingValue.Structured("DisplaySize", state.width + ";" + state.height);
             }
         }
+        /// <summary>Maps a complete proposal from setting identities to display adapter keys.</summary>
+        /// <param name="proposal">The current proposed values, keyed by setting identity.</param>
+        /// <returns>The display fields keyed by their adapter names.</returns>
         private Dictionary<string, ForgeSettingValue> Keys(IReadOnlyDictionary<string, ForgeSettingValue> proposal)
         { return _definitions.ToDictionary(pair => pair.Value.Adapter, pair => proposal.TryGetValue(pair.Key, out var value) ? value : throw new ArgumentException("The complete display group is required: " + pair.Key), StringComparer.Ordinal); }
+        /// <summary>Combines the linked display fields into a validated display configuration.</summary>
+        /// <param name="values">The display values keyed by adapter name.</param>
+        /// <returns>The encoded configuration passed to the display driver.</returns>
         private static ForgeSettingValue Configuration(Dictionary<string, ForgeSettingValue> values)
         {
             string[] size = (values.TryGetValue("display.resolution", out var resolution) ? resolution : values["display.windowSize"]).Text.Split(';');
@@ -59,6 +68,10 @@ namespace Geurts.GameForge.Settings
             var result = SettingsDisplayAdapter.Encode(int.Parse(size[0], CultureInfo.InvariantCulture), int.Parse(size[1], CultureInfo.InvariantCulture), mode, numerator, denominator);
             SettingsDisplayAdapter.Decode(result); return result;
         }
+        /// <summary>Validates the complete display proposal and checks that a requested monitor can be identified.</summary>
+        /// <param name="definition">The definition requesting group preflight.</param>
+        /// <param name="proposal">The complete proposed values.</param>
+        /// <returns>A validation reason or null when the transition can proceed.</returns>
         private string Validate(ForgeSettingDescriptor definition, IReadOnlyDictionary<string, ForgeSettingValue> proposal)
         {
             try
@@ -99,6 +112,10 @@ namespace Geurts.GameForge.Settings
                 throw new InvalidOperationException("The previous display could not be restored. A verified conservative window is active on the current monitor; saved desired values are unchanged. " + error.Message, error);
             }
         }
+        /// <summary>Moves to the requested monitor before applying its validated display configuration.</summary>
+        /// <param name="proposal">The complete target display values.</param>
+        /// <param name="cancellation">The caller's cancellation token.</param>
+        /// <param name="restoring">Whether to restore the previous window position.</param>
         private async Task Transition(IReadOnlyDictionary<string, ForgeSettingValue> proposal, CancellationToken cancellation, bool restoring)
         {
             using (var lease = _driver.BeginTrial())
@@ -119,19 +136,44 @@ namespace Geurts.GameForge.Settings
             await _driver.ApplyAsync(configuration, cancellation);
             }
         }
+        /// <summary>Exposes one display field through the common adapter while the group owns transitions.</summary>
         private sealed class Member : IForgeSettingAdapter, IForgeSettingGroupMember, IForgeSettingTrial
         {
             private readonly SettingsDisplayGroup _owner;
             private readonly string _key;
+            /// <summary>Associates the field adapter with its display group and key.</summary>
+            /// <param name="owner">The group coordinating the complete display state.</param>
+            /// <param name="key">The display field's adapter key.</param>
             internal Member(SettingsDisplayGroup owner, string key) { _owner = owner; _key = key; }
             public IForgeSettingsGroup Coordinator => _owner;
             public bool CanRestore => true;
+            /// <summary>Checks current availability through the display driver.</summary>
+            /// <param name="definition">The field whose availability is requested.</param>
+            /// <returns>The current unavailability reason, when present.</returns>
             public string UnavailableReason(ForgeSettingDescriptor definition) => _owner._driver.UnavailableReason(definition);
+            /// <summary>Validates the proposed display configuration through the group coordinator.</summary>
+            /// <param name="definition">The field requesting validation.</param>
+            /// <param name="value">The proposed field value.</param>
+            /// <param name="projected">All current proposed values.</param>
+            /// <returns>A rejection reason or null for an accepted proposal.</returns>
             public string Preflight(ForgeSettingDescriptor definition, ForgeSettingValue value, IReadOnlyDictionary<string, ForgeSettingValue> projected) => _owner.Validate(definition, projected);
+            /// <summary>Reports whether the display group can use the requested activation phase.</summary>
+            /// <param name="timing">The phase being checked.</param>
+            /// <returns>Whether the group supports that phase.</returns>
             public bool Supports(FORGE_SETTING_TIMING timing) => timing == FORGE_SETTING_TIMING.AFTER_APPLY;
+            /// <summary>Reads the current value of this display field.</summary>
+            /// <returns>The value observed through the coordinator.</returns>
             public ForgeSettingValue Read() => _owner.Field(_key);
+            /// <summary>Keeps the application active during its coordinated display trial.</summary>
+            /// <returns>The owned trial lease.</returns>
             public IDisposable BeginTrial() => _owner._driver.BeginTrial();
+            /// <summary>Rejects an independent display write so the coordinator can apply the complete group.</summary>
+            /// <param name="value">The requested field value.</param>
+            /// <param name="cancellation">The caller's cancellation token.</param>
             public Task ApplyAsync(ForgeSettingValue value, CancellationToken cancellation) => throw new InvalidOperationException("Display fields require their group coordinator.");
+            /// <summary>Rejects an independent display restore so the coordinator can restore the complete group.</summary>
+            /// <param name="value">The previous field value.</param>
+            /// <param name="cancellation">The caller's cancellation token.</param>
             public Task RestoreAsync(ForgeSettingValue value, CancellationToken cancellation) => throw new InvalidOperationException("Display fields require their group coordinator.");
         }
     }

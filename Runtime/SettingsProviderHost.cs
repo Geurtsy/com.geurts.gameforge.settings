@@ -12,6 +12,7 @@ namespace Geurts.GameForge.Settings
     public abstract class SettingsProviderSource : MonoBehaviour
     {
         public event Action ConnectionChanged;
+        /// <summary>Notifies the host that this source's provider connection needs to be reviewed.</summary>
         protected void NotifyConnectionChanged() => ConnectionChanged?.Invoke();
         /// <summary>Builds a provider from explicitly assigned scene owners and definitions.</summary>
         /// <returns>An inert provider whose registration does not apply effects.</returns>
@@ -39,10 +40,14 @@ namespace Geurts.GameForge.Settings
         /// <param name="sources">Explicit scene provider sources.</param>
         public void Configure(params SettingsProviderSource[] sources)
         { if (_service != null) throw new InvalidOperationException("Disable the provider host before reconfiguring."); _sources = (SettingsProviderSource[])sources.Clone(); }
+        /// <summary>Observes each configured source and connects to the running owner during play.</summary>
         private void OnEnable()
         { foreach (var source in _sources.Where(source => source != null).Distinct()) source.ConnectionChanged += SourcesChanged; if (Application.isPlaying) Reconnect(); }
+        /// <summary>Marks provider sources changed and reconnects them during play.</summary>
         private void SourcesChanged() { _sourcesChanged = true; if (Application.isPlaying) Reconnect(); }
+        /// <summary>Retries provider connection after independent scene startup callbacks.</summary>
         private void Start() { if (Application.isPlaying) Reconnect(); }
+        /// <summary>Checks periodically for replacement of the registry when its previous callbacks are unavailable.</summary>
         private void Update()
         {
             if (Time.realtimeSinceStartupAsDouble < _nextCheck) return;
@@ -89,16 +94,21 @@ namespace Geurts.GameForge.Settings
             catch (Exception error) { Release(); Status = error.Message; ForgeLog.Warning("Settings provider: " + error.Message, FORGE_AUDIENCE.DEVELOPER, this, "Settings"); }
             finally { _connecting = false; }
         }
+        /// <summary>Releases registrations before disposing owned providers in reverse order.</summary>
         private void Release()
         {
             ReleaseRegistrations();
             for (int index = _owned.Count - 1; index >= 0; index--) ReleaseOne(_owned[index]);
             _owned.Clear(); _providers.Clear();
         }
+        /// <summary>Detaches registration and rule tokens while retaining provider objects for a same-owner refresh.</summary>
         private void ReleaseRegistrations()
         { _service = null; for (int index = _registrations.Count - 1; index >= 0; index--) ReleaseOne(_registrations[index]); _registrations.Clear(); }
+        /// <summary>Disposes one owned resource and reports teardown failures without abandoning remaining cleanup.</summary>
+        /// <param name="resource">The owned registration or provider being released.</param>
         private void ReleaseOne(IDisposable resource)
         { try { resource.Dispose(); } catch (Exception error) { ForgeLog.Warning("Settings owner teardown failed: " + error.Message, FORGE_AUDIENCE.DEVELOPER, this, "Settings"); } }
+        /// <summary>Unsubscribes from provider sources and the registry and releases this host's resources.</summary>
         private void OnDisable()
         { foreach (var source in _sources.Where(source => source != null).Distinct()) source.ConnectionChanged -= SourcesChanged; if (_registry != null) _registry.Changed -= Reconnect; _registry = null; Release(); Status = "Provider stopped."; }
     }

@@ -13,6 +13,7 @@ namespace Geurts.GameForge.Settings
     public sealed partial class SettingsService : IForgeSettingsService, IForgeSettingsProviderRegistry, IDisposable
     {
         private readonly Dictionary<string, Entry> _entries = new Dictionary<string, Entry>(StringComparer.Ordinal);
+        private Entry[] _snapshotOrder;
         private readonly HashSet<string> _owners = new HashSet<string>(StringComparer.Ordinal);
         private readonly List<ForgeSettingsRequest> _requests = new List<ForgeSettingsRequest>();
         private readonly List<ISettingsRule> _rules = new List<ISettingsRule>();
@@ -51,6 +52,7 @@ namespace Geurts.GameForge.Settings
                 throw new ArgumentException("Catalogue definitions must have distinct identities.");
             foreach (var definition in pending)
                 if (_entries.ContainsKey(definition.Id)) throw new ArgumentException("Definition already declared: " + definition.Id);
+            _snapshotOrder = null;
             foreach (var definition in pending)
             {
                 var entry = new Entry(new ForgeSettingRegistration(definition, new SettingsValueAdapter(() => null, _ => { })));
@@ -80,6 +82,7 @@ namespace Geurts.GameForge.Settings
                     && (stored.Owner != item.Definition.Owner || stored.DefinitionVersion != item.Definition.Version || item.Definition.Validate(stored.Value) != null))
                     throw new ArgumentException("A saved-value migration is required before connecting " + item.Definition.Id);
             }
+            _snapshotOrder = null;
             _owners.Add(provider.Owner);
             foreach (var item in registrations)
             {
@@ -128,6 +131,7 @@ namespace Geurts.GameForge.Settings
                 if (entry.Definition.Owner != definition.Owner || entry.Definition.Default.Codec != definition.Default.Codec || entry.Definition.Version != definition.Version || entry.Definition.Timing != definition.Timing || entry.Definition.Group != definition.Group)
                     throw new InvalidOperationException("Owner, type, version, timing or group changes require an explicit provider restart/migration: " + definition.Id);
             }
+            _snapshotOrder = null;
             foreach (var definition in updates)
             {
                 var entry = _entries[definition.Id]; entry.Definition = definition;
@@ -144,15 +148,25 @@ namespace Geurts.GameForge.Settings
         public IDisposable RegisterRule(ISettingsRule rule)
         { CheckMutable(); if (rule == null) throw new ArgumentNullException(nameof(rule)); _rules.Add(rule); Notify(); return new Release(() => { _rules.Remove(rule); if (!_disposed) Notify(); }); }
 
-        /// <summary>Returns immutable facets. Unavailable providers retain pending and saved values.</summary>
-        /// <returns>The snapshot result described above.</returns>
+        /// <summary>Returns an ordered read-only snapshot using one current availability check per setting.</summary>
+        /// <returns>Captured draft, accepted, effective and persisted facets, including unavailable settings.</returns>
         public IReadOnlyList<ForgeSettingState> Snapshot()
         {
             CheckThread();
-            return Array.AsReadOnly(_entries.Values.OrderBy(e => e.Definition.Category, StringComparer.Ordinal).ThenBy(e => e.Definition.Order).ThenBy(e => e.Definition.Id, StringComparer.Ordinal)
-                .Select(entry => new ForgeSettingState(entry.Definition, entry.Committed, entry.Effective, entry.Pending, entry.Persisted,
-                    entry.FollowsDefault, entry.PendingDefault, entry.PersistedDefault, Availability(entry) == null, entry.Deferred,
-                    Availability(entry) ?? entry.Message, Revision)).ToArray());
+            // Only definition and membership changes affect row order. Sample values and availability on every read.
+            var entries = _snapshotOrder ??= _entries.Values.OrderBy(entry => entry.Definition.Category, StringComparer.Ordinal)
+                .ThenBy(entry => entry.Definition.Order).ThenBy(entry => entry.Definition.Id, StringComparer.Ordinal).ToArray();
+            var snapshot = new ForgeSettingState[entries.Length];
+            for (int index = 0; index < entries.Length; index++)
+            {
+                var entry = entries[index];
+                // The availability flag and message describe the same observation.
+                string unavailable = Availability(entry);
+                snapshot[index] = new ForgeSettingState(entry.Definition, entry.Committed, entry.Effective, entry.Pending, entry.Persisted,
+                    entry.FollowsDefault, entry.PendingDefault, entry.PersistedDefault, unavailable == null, entry.Deferred,
+                    unavailable ?? entry.Message, Revision);
+            }
+            return Array.AsReadOnly(snapshot);
         }
 
         /// <summary>Stages a locally valid edit. Cross-setting conflicts remain editable until Apply.</summary>
@@ -165,6 +179,11 @@ namespace Geurts.GameForge.Settings
         /// <returns>The reset result described above.</returns>
         public string Reset(string id)
         { CheckMutable(); return _entries.TryGetValue(id, out var entry) ? StageCore(id, entry.Definition.Default, true) : "Unknown setting: " + id; }
+        /// <summary>Validates and stages one proposal while tracking default provenance separately from its value.</summary>
+        /// <param name="id">The stable setting identity.</param>
+        /// <param name="value">The proposed typed value.</param>
+        /// <param name="followsDefault">Whether the proposal follows the authored default.</param>
+        /// <returns>The rejection reason, or null after staging.</returns>
         private string StageCore(string id, ForgeSettingValue value, bool followsDefault)
         {
             CheckMutable();
@@ -182,7 +201,13 @@ namespace Geurts.GameForge.Settings
         public IReadOnlyList<ForgeSettingsConflict> Validate()
         { CheckThread(); return ValidateProjected(Projected(), true).AsReadOnly(); }
 
+        /// <summary>Builds complete projected values from committed settings and current draft proposals.</summary>
+        /// <returns>The projected value for each registered identity.</returns>
         private Dictionary<string, ForgeSettingValue> Projected() => _entries.ToDictionary(pair => pair.Key, pair => pair.Value.Pending ?? pair.Value.Committed, StringComparer.Ordinal);
+        /// <summary>Validates the projected configuration and optionally checks owner readiness for staged changes.</summary>
+        /// <param name="projected">The complete proposed settings.</param>
+        /// <param name="preflight">Whether to check active adapter requirements and candidate application support.</param>
+        /// <returns>The actionable conflicts across definitions, owners and rules.</returns>
         private List<ForgeSettingsConflict> ValidateProjected(IReadOnlyDictionary<string, ForgeSettingValue> projected, bool preflight)
         {
             var conflicts = new List<ForgeSettingsConflict>();
@@ -214,20 +239,29 @@ namespace Geurts.GameForge.Settings
             try { Units(); } catch (Exception error) { conflicts.Add(new ForgeSettingsConflict(_entries.Keys, error.Message)); }
             return conflicts;
         }
+        /// <summary>Observes current owner capability and converts unresolved operations or callback failures to availability reasons.</summary>
+        /// <param name="entry">The registered setting whose readiness is being checked.</param>
+        /// <returns>A concrete reason when unavailable, otherwise null.</returns>
         private static string Availability(Entry entry)
         {
             if (entry.OperationUncertain) return "The previous owner operation has not stopped. Further changes are blocked until recovery or restart.";
             if (entry.Adapter == null) return "Provider stopped: " + entry.Definition.Owner;
             try { return entry.Adapter.UnavailableReason(entry.Definition); } catch (Exception error) { return "Capability check failed: " + error.Message; }
         }
+        /// <summary>Rejects access from outside the owning Unity thread or after disposal.</summary>
         private void CheckThread()
         {
             if (Thread.CurrentThread.ManagedThreadId != _thread) throw new InvalidOperationException("Use the owning Unity main thread.");
             if (_disposed) throw new ObjectDisposedException(nameof(SettingsService));
         }
+        /// <summary>Requires a live coordinator without a conflicting busy operation before mutation.</summary>
         private void CheckMutable() { CheckThread(); if (IsBusy) throw new InvalidOperationException("Settings operation is in progress."); }
+        /// <summary>Activates accepted values for newly registered providers through the ordinary application boundary.</summary>
+        /// <param name="cancellation">The host's lifetime cancellation token.</param>
+        /// <returns>The activation task for newly connected providers.</returns>
         internal Task ActivateNewProvidersAsync(CancellationToken cancellation)
         { HasNewProviders = false; return ActivateAsync(FORGE_SETTING_TIMING.AFTER_APPLY, cancellation); }
+        /// <summary>Advances the revision and notifies each current observer independently.</summary>
         private void Notify()
         {
             Revision++;
@@ -245,6 +279,10 @@ namespace Geurts.GameForge.Settings
             _presenter = presenter; _presentation = new CancellationTokenSource();
             return new Release(() => { if (_presenter != presenter) return; _presentation.Cancel(); _presenter = null; });
         }
+        /// <summary>Publishes the latest request of its kind against the current Settings revision.</summary>
+        /// <param name="kind">The owner request category.</param>
+        /// <param name="message">The action or outcome reported to the player.</param>
+        /// <param name="ids">The optional affected setting identities.</param>
         private void Request(FORGE_SETTINGS_REQUEST kind, string message, IEnumerable<string> ids = null)
         {
             _requests.RemoveAll(request => request.Kind == kind);
@@ -258,9 +296,10 @@ namespace Geurts.GameForge.Settings
         {
             if (_disposed) return;
             CheckThread(); _disposed = true; _lifetime.Cancel(); _presentation?.Cancel();
-            _presenter = null; Changed = null; _owners.Clear();
+            _presenter = null; Changed = null; _owners.Clear(); _snapshotOrder = null;
             DisposeStorage();
         }
+        /// <summary>Retains a registered setting's authored definition, current owner and transactional facets.</summary>
         private sealed class Entry
         {
             internal ForgeSettingDescriptor Definition;
@@ -269,12 +308,17 @@ namespace Geurts.GameForge.Settings
             internal bool FollowsDefault = true, PendingDefault, PersistedDefault = true, Deferred;
             internal bool OperationUncertain;
             internal string Message = "Not initialized; effects have not been read or applied.";
+            /// <summary>Initializes committed and persisted state from the definition's authored default.</summary>
+            /// <param name="registration">The immutable definition and its adapter.</param>
             internal Entry(ForgeSettingRegistration registration)
             { Definition = registration.Definition; Adapter = registration.Adapter; Committed = Definition.Default; Persisted = Definition.Default; }
         }
+        /// <summary>Owns a single once-only detachment or cleanup action.</summary>
         private sealed class Release : IDisposable
         {
             private Action _release;
+            /// <summary>Stores the release action for an owned registration.</summary>
+            /// <param name="release">The action to invoke when this token is disposed.</param>
             internal Release(Action release) { _release = release; }
             /// <summary>Releases an owned registration at most once.</summary>
             public void Dispose() { var release = _release; _release = null; release?.Invoke(); }

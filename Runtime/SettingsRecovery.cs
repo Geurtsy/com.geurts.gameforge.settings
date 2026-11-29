@@ -82,6 +82,10 @@ namespace Geurts.GameForge.Settings
             StageExternalMerge(_externalReview, choices); _externalReview = null;
             _requests.RemoveAll(request => request.Kind == FORGE_SETTINGS_REQUEST.EXTERNAL_CHANGE);
         }
+        /// <summary>Applies registered migrations to a defensively copied document before preserving and replacing its stored bytes.</summary>
+        /// <param name="loaded">The original decoded settings.</param>
+        /// <param name="original">The exact previously read bytes for the recovery boundary.</param>
+        /// <returns>The unchanged document or a validated migrated revision.</returns>
         private SettingsDocument Migrate(SettingsDocument loaded, byte[] original)
         {
             var candidate = loaded.Copy(); bool changed = false;

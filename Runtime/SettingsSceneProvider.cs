@@ -28,8 +28,21 @@ namespace Geurts.GameForge.Settings
             foreach (var definition in definitions)
             { var descriptor = definition.Describe(); if (descriptor.Owner != owner) throw new ArgumentException("Selected definitions must belong to this scene owner."); _settings.Add(new ForgeSettingRegistration(descriptor, Create(definition.Adapter))); }
         }
+        /// <summary>Reports whether the explicitly selected camera remains available.</summary>
+        /// <returns>A current ownership concern, when present.</returns>
         private string CameraAvailability() => _disposed || _camera == null ? "The explicitly selected camera owner is absent." : null;
+        /// <summary>Checks terrain ownership and whether per-terrain changes remain effective under the active quality overrides.</summary>
+        /// <returns>The current unavailability reason, when present.</returns>
         private string TerrainAvailability() => _disposed || _terrain == null || _terrain.terrainData == null ? "The explicitly selected terrain owner is absent." : (int)QualitySettings.terrainQualityOverrides != 0 ? "Global terrain quality overrides supersede per-terrain settings. Resolve the author's override policy first." : null;
+        /// <summary>Creates a scene-owned adapter that validates writes and restores only values still held by this owner.</summary>
+        /// <param name="read">The owner readback callback.</param>
+        /// <param name="write">The owner write callback.</param>
+        /// <param name="availability">The callback that checks live ownership.</param>
+        /// <param name="type">The required value type.</param>
+        /// <param name="minimum">The inclusive lower bound for numeric values.</param>
+        /// <param name="maximum">The inclusive upper bound for numeric values.</param>
+        /// <param name="validate">An optional additional owner validation callback.</param>
+        /// <returns>An adapter for the selected scene property.</returns>
         private IForgeSettingAdapter Owned(Func<ForgeSettingValue> read, Action<ForgeSettingValue> write, Func<string> availability, FORGE_SETTING_TYPE type, double minimum = 0, double maximum = 100000, Func<ForgeSettingValue, string> validate = null)
         {
             ForgeSettingValue original = null, last = null;
@@ -38,10 +51,26 @@ namespace Geurts.GameForge.Settings
             _restore.Add(() => { if (original != null && availability() == null && last.Equals(read())) write(original); });
             return adapter;
         }
+        /// <summary>Creates a bounded float adapter for the selected camera property.</summary>
+        /// <param name="read">The camera property readback.</param>
+        /// <param name="write">The camera property setter.</param>
+        /// <param name="minimum">The inclusive lower bound.</param>
+        /// <param name="maximum">The inclusive upper bound.</param>
+        /// <param name="extra">Additional live availability validation, when needed.</param>
+        /// <returns>The owned camera property adapter.</returns>
         private IForgeSettingAdapter CameraNumber(Func<float> read, Action<float> write, double minimum, double maximum, Func<string> extra = null)
             => Owned(() => ForgeSettingValue.Float(read()), value => write((float)value.AsNumber()), () => CameraAvailability() ?? extra?.Invoke(), FORGE_SETTING_TYPE.FLOAT, minimum, maximum);
+        /// <summary>Creates a bounded float adapter for the selected terrain property.</summary>
+        /// <param name="read">The terrain property readback.</param>
+        /// <param name="write">The terrain property setter.</param>
+        /// <param name="minimum">The inclusive lower bound.</param>
+        /// <param name="maximum">The inclusive upper bound.</param>
+        /// <returns>The owned terrain property adapter.</returns>
         private IForgeSettingAdapter TerrainNumber(Func<float> read, Action<float> write, double minimum, double maximum)
             => Owned(() => ForgeSettingValue.Float(read()), value => write((float)value.AsNumber()), TerrainAvailability, FORGE_SETTING_TYPE.FLOAT, minimum, maximum);
+        /// <summary>Selects a supported adapter for the explicit camera or terrain target.</summary>
+        /// <param name="key">The code-registered scene adapter key.</param>
+        /// <returns>The adapter for that target property.</returns>
         private IForgeSettingAdapter Create(string key)
         {
             switch (key)

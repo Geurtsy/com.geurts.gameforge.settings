@@ -100,9 +100,13 @@ namespace Geurts.GameForge.Settings
                 }
             }
         }
+        /// <summary>Rechecks runtime ownership when this target connection becomes enabled.</summary>
         private void OnEnable() { if (Application.isPlaying) { ReconnectRuntime(); if (_runtimeTarget == null) NotifyConnectionChanged(); } }
+        /// <summary>Attempts early connection for the explicitly wired scene target during Play Mode startup.</summary>
         private void Awake() { if (Application.isPlaying) ReconnectRuntime(); }
+        /// <summary>Rechecks readiness when the global registry instance changes during play.</summary>
         private void Update() { if (Application.isPlaying && !ReferenceEquals(_registry, BrickHost.Current)) ReconnectRuntime(); }
+        /// <summary>Prepares the target when a Settings provider registry becomes available and reports readiness.</summary>
         private void ReconnectRuntime()
         {
             if (!ReferenceEquals(_registry, BrickHost.Current))
@@ -115,12 +119,16 @@ namespace Geurts.GameForge.Settings
             try { PrepareRuntime(); NotifyConnectionChanged(); }
             catch (Exception error) { ReleaseRuntime(); Status = error.Message; ForgeLog.Warning("Settings connection: " + error.Message, FORGE_AUDIENCE.DEVELOPER, this, "Settings"); }
         }
+        /// <summary>Claims exclusive writer ownership for one target member and records its exact release action.</summary>
+        /// <param name="target">The runtime object containing the member.</param>
+        /// <param name="path">The validated member path.</param>
         private void Lease(UnityEngine.Object target, string path)
         {
             var key = (target, path);
             if (_writers.TryGetValue(key, out var existing) && existing != null) throw new InvalidOperationException("Another Settings connection already owns " + target.name + " → " + path + ".");
             _writers[key] = this; _releaseLeases.Add(() => { if (_writers.TryGetValue(key, out var current) && current == this) _writers.Remove(key); });
         }
+        /// <summary>Validates the chosen target, sets up any private runtime copy and claims all required writer leases.</summary>
         private void PrepareRuntime()
         {
             ValidateConfiguration();
@@ -160,6 +168,8 @@ namespace Geurts.GameForge.Settings
         {
             ValidateConfiguration(); var provider = new OwnedProvider(this); _providers.Add(provider); return provider;
         }
+        /// <summary>Checks the target and every consumer reference before applying or reading a connected setting.</summary>
+        /// <returns>A live readiness issue, when present.</returns>
         private string Unavailable()
         {
             if (!isActiveAndEnabled) return "This target connection is disabled.";
@@ -172,6 +182,7 @@ namespace Geurts.GameForge.Settings
             }
             return null;
         }
+        /// <summary>Provides inert adapters for a validated target connection and owns restoration of its written values.</summary>
         private sealed class OwnedProvider : IForgeSettingsProvider, IDisposable
         {
             private readonly SettingsTargetConnection _connection;
@@ -216,6 +227,7 @@ namespace Geurts.GameForge.Settings
                 _restore.Clear(); _disposed = true; _connection._providers.Remove(this);
             }
         }
+        /// <summary>Disposes providers, restores owned references and releases the runtime copy and writer leases.</summary>
         private void ReleaseRuntime()
         {
             foreach (var provider in _providers.ToArray()) provider.Dispose();
@@ -226,7 +238,9 @@ namespace Geurts.GameForge.Settings
             _runtimeTarget = null;
             foreach (var release in _releaseLeases) release(); _releaseLeases.Clear(); Status = "Runtime target is not active.";
         }
+        /// <summary>Disconnects registry observation, releases the runtime target and reports the connection change.</summary>
         private void OnDisable() { if (_registry != null) _registry.Changed -= ReconnectRuntime; _registry = null; ReleaseRuntime(); NotifyConnectionChanged(); }
+        /// <summary>Clears retained target-writer and private-copy ownership when Unity starts a new Play subsystem.</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetLeases() { _writers.Clear(); _copies.Clear(); }
     }

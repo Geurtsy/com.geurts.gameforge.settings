@@ -1,5 +1,11 @@
-# Storage and API — 0.9.1
+# Storage and API — 0.9.2
 `SettingsService` owns one proposal, accepted desired state, effective owner readback and last known persisted state. `Snapshot()` returns immutable facets. `Stage` and `Reset` only edit the proposal; `ApplyAsync` validates the whole proposal, applies ordered independent units and saves accepted values. `Cancel` discards drafts. A successful runtime effect can remain Applied Not Saved after an I/O failure; `RetrySaveAsync` retries storage without replaying the effect.
+
+## Help: Settings snapshots
+
+Connect the configured providers to the running Settings service, then read `Snapshot()` for the current draft, accepted, effective and last persisted values. For example, use one snapshot to populate a Settings panel. A disconnected provider retains its values and shows a reason for current unavailability. Check the draft independently of Apply and use Retry Save for accepted changes that still need persistence.
+
+Rows are ordered by category, display order and identity. The service rebuilds the order after declaration, registration or definition refresh and reads provider availability once per row on every call. Availability callbacks should report current readiness without applying effects. Previously returned rows keep their captured values. The [release evidence](AIUsabilityValidation.json) records the focused lifecycle tests and the snapshot measurement.
 
 ## Owner contract
 ## Help: player control mapping
@@ -75,7 +81,7 @@ Trusted `ISettingsMigration` implementations run on detached supported documents
 ```json
 {
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.9.1",
+  "packageVersion": "0.9.2",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",

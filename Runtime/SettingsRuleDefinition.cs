@@ -61,6 +61,7 @@ namespace Geurts.GameForge.Settings
             if (_kind != SETTINGS_RULE_KIND.LESS_THAN_OR_EQUAL) conditions.Insert(0, (left.Id, ForgeSettingValue.Parse(left.Default.Codec, _when), false));
             return new ConditionalRule(conditions.ToArray(), _anyCondition, _kind, left.Id, right.Id, ForgeSettingValue.Parse(right.Default.Codec, _kind == SETTINGS_RULE_KIND.LESS_THAN_OR_EQUAL ? right.Default.Text : _comparison), _reason);
         }
+        /// <summary>Enforces a configured relationship over the complete proposed settings.</summary>
         private sealed class ConditionalRule : ISettingsRule
         {
             private readonly (string id, ForgeSettingValue value, bool negated)[] _conditions;
@@ -69,8 +70,19 @@ namespace Geurts.GameForge.Settings
             private readonly string _left, _right, _reason;
             private readonly ForgeSettingValue _required;
             public IReadOnlyList<string> Settings { get; }
+            /// <summary>Captures the rule predicates, activation policy and exact setting identities.</summary>
+            /// <param name="conditions">The authored conditions and optional negations.</param>
+            /// <param name="any">Whether one matching condition activates the rule.</param>
+            /// <param name="kind">The comparison or requirement to enforce.</param>
+            /// <param name="left">The left-hand setting identity.</param>
+            /// <param name="right">The right-hand setting identity.</param>
+            /// <param name="required">The configured value for a requirement or exclusion.</param>
+            /// <param name="reason">The authored conflict message.</param>
             internal ConditionalRule((string id, ForgeSettingValue value, bool negated)[] conditions, bool any, SETTINGS_RULE_KIND kind, string left, string right, ForgeSettingValue required, string reason)
             { _conditions = conditions; _any = any; _kind = kind; _left = left; _right = right; _required = required; _reason = reason; Settings = Array.AsReadOnly(conditions.Select(condition => condition.id).Concat(new[] { left, right }).Distinct().ToArray()); }
+            /// <summary>Checks required definitions and evaluates the active rule against the proposal.</summary>
+            /// <param name="values">The complete proposed configuration keyed by definition identity.</param>
+            /// <returns>The recorded conflict or null when the proposal passes.</returns>
             public ForgeSettingsConflict Validate(IReadOnlyDictionary<string, ForgeSettingValue> values)
             {
                 if (Settings.Any(id => !values.ContainsKey(id))) return new ForgeSettingsConflict(Settings, "Conditional rule references a missing definition: " + _reason);

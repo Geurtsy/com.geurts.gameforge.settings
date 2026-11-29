@@ -17,7 +17,7 @@ namespace Geurts.GameForge.Settings
         /// <summary>The stable Unity Package Manager identity.</summary>
         public const string PackageId = "com.geurts.gameforge.settings";
         /// <summary>The version shared by the package manifest and God registration.</summary>
-        public const string PackageVersion = "0.9.1";
+        public const string PackageVersion = "0.9.2";
         private SettingsService _service;
         private SettingsRuntimeHost _host;
         private SettingsOptions _runtimeOptions;
@@ -63,6 +63,9 @@ namespace Geurts.GameForge.Settings
             catch { Stop(); throw; }
         }
 
+        /// <summary>Connects the Settings runtime host when the owning bootstrap scene is available.</summary>
+        /// <param name="scene">The Unity scene whose load completed.</param>
+        /// <param name="mode">Unity's load mode for the scene notification.</param>
         private void AttachRuntime(Scene scene, LoadSceneMode mode)
         {
             if (_host != null || _service == null || !scene.isLoaded) return;

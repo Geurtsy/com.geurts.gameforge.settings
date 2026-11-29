@@ -31,14 +31,87 @@ namespace Geurts.GameForge.Settings.Tests
         [TearDown]
         public void TearDown() { _service.Dispose(); if (Directory.Exists(_root)) Directory.Delete(_root, true); }
 
+        /// <summary>Creates the first test adapter with optional dependency, timing and failure behavior.</summary>
+        /// <param name="group">The coherent group identity, when selected.</param>
+        /// <param name="dependencies">The setting identities required before applying.</param>
+        /// <param name="fail">Whether to inject failure on a changed value.</param>
+        /// <param name="timing">The activation boundary used by the first setting.</param>
+        /// <returns>The first fixture registration.</returns>
         private ForgeSettingRegistration First(string group = "", string[] dependencies = null, bool fail = false, FORGE_SETTING_TIMING timing = FORGE_SETTING_TIMING.AFTER_APPLY) => new ForgeSettingRegistration(
             new ForgeSettingDescriptor("game.first", "game.tests", "First", "First test effect", ForgeSettingValue.Integer(1), minimum: 0, maximum: 100, group: group, dependencies: dependencies, timing: timing),
             new SettingsValueAdapter(() => ForgeSettingValue.Integer(_first), value => { _calls++; if (fail && value.AsInteger() != 1) throw new InvalidOperationException("Injected first failure"); _first = value.AsInteger(); }, timings: new[] { FORGE_SETTING_TIMING.AFTER_APPLY, FORGE_SETTING_TIMING.NEXT_RUN }));
+        /// <summary>Creates the second test adapter with optional dependency and failure behavior.</summary>
+        /// <param name="group">The coherent group identity, when selected.</param>
+        /// <param name="dependencies">The setting identities required before applying.</param>
+        /// <param name="fail">Whether to inject failure on a changed value.</param>
+        /// <returns>The second fixture registration.</returns>
         private ForgeSettingRegistration Second(string group = "", string[] dependencies = null, bool fail = false) => new ForgeSettingRegistration(
             new ForgeSettingDescriptor("game.second", "game.tests", "Second", "Second test effect", ForgeSettingValue.Integer(2), minimum: 0, maximum: 100, group: group, dependencies: dependencies),
             new SettingsValueAdapter(() => ForgeSettingValue.Integer(_second), value => { _calls++; if (fail && value.AsInteger() != 2) throw new InvalidOperationException("Injected second failure"); _second = value.AsInteger(); }));
+        /// <summary>Registers the selected fixture settings under the test provider identity.</summary>
+        /// <param name="settings">The owned registrations to connect.</param>
+        /// <returns>The provider's registration token.</returns>
         private IDisposable Register(params ForgeSettingRegistration[] settings) => _service.Register(new SettingsProvider("game.tests", settings));
+        /// <summary>Finds one setting's current snapshot row.</summary>
+        /// <param name="id">The exact fixture setting identity.</param>
+        /// <returns>The row captured by the service.</returns>
         private ForgeSettingState State(string id) => _service.Snapshot().Single(state => state.Definition.Id == id);
+
+        /// <summary>Uses a fresh availability observation for each snapshot and captures a consistent flag and reason.</summary>
+        [Test] public void SnapshotReadsAvailabilityOnceAndKeepsPriorRows()
+        {
+            int observations = 0;
+            const string unavailable = "Provider stopped after the first read.";
+            var definition = new ForgeSettingDescriptor("game.changing", "game.tests", "Changing", "Changes availability between snapshots.",
+                ForgeSettingValue.Integer(1));
+            var adapter = new SettingsValueAdapter(() => definition.Default, _ => { },
+                availability: () => ++observations == 1 ? null : unavailable);
+            using var registration = Register(new ForgeSettingRegistration(definition, adapter));
+
+            var first = _service.Snapshot();
+            var second = _service.Snapshot();
+
+            Assert.That(observations, Is.EqualTo(2));
+            Assert.That(first[0].Available, Is.True);
+            Assert.That(first[0].Message, Is.EqualTo("Not initialized; effects have not been read or applied."));
+            Assert.That(second[0].Available, Is.False);
+            Assert.That(second[0].Message, Is.EqualTo(unavailable));
+        }
+
+        /// <summary>Checks that declarations, registration and metadata refresh rebuild snapshot ordering.</summary>
+        [Test] public void SnapshotOrderFollowsDefinitionAndMembershipChanges()
+        {
+            var first = new ForgeSettingDescriptor("game.first", "game.tests", "First", "First effect.",
+                ForgeSettingValue.Integer(1), category: "display", order: 1);
+            var second = new ForgeSettingDescriptor("game.second", "game.tests", "Second", "Second effect.",
+                ForgeSettingValue.Integer(2), category: "display", order: 2);
+            _service.Declare(new[] { second });
+            var original = _service.Snapshot();
+
+            _service.Declare(new[] { first });
+            CollectionAssert.AreEqual(new[] { "game.first", "game.second" }, _service.Snapshot().Select(row => row.Definition.Id));
+
+            var adopted = new ForgeSettingDescriptor("game.first", "game.tests", "First", "Adopted effect.",
+                ForgeSettingValue.Integer(1), category: "sound", order: 1);
+            var third = new ForgeSettingDescriptor("game.third", "game.tests", "Third", "New effect.",
+                ForgeSettingValue.Integer(3), category: "display", order: 2);
+            using var registration = Register(
+                new ForgeSettingRegistration(adopted, new SettingsValueAdapter(() => adopted.Default, _ => { })),
+                new ForgeSettingRegistration(third, new SettingsValueAdapter(() => third.Default, _ => { })));
+            CollectionAssert.AreEqual(new[] { "game.second", "game.third", "game.first" }, _service.Snapshot().Select(row => row.Definition.Id));
+
+            var revised = new ForgeSettingDescriptor("game.first", "game.tests", "First", "Refreshed effect.",
+                ForgeSettingValue.Integer(1), category: "display", order: 3);
+            _service.RefreshDefinitions(new[] { revised });
+            CollectionAssert.AreEqual(new[] { "game.second", "game.third", "game.first" }, _service.Snapshot().Select(row => row.Definition.Id));
+            Assert.That(_service.Snapshot()[2].Definition, Is.SameAs(revised));
+            CollectionAssert.AreEqual(new[] { "game.second" }, original.Select(row => row.Definition.Id));
+
+            var reordered = new ForgeSettingDescriptor("game.first", "game.tests", "First", "Reordered effect.",
+                ForgeSettingValue.Integer(1), category: "display", order: 0);
+            _service.RefreshDefinitions(new[] { reordered });
+            CollectionAssert.AreEqual(new[] { "game.first", "game.second", "game.third" }, _service.Snapshot().Select(row => row.Definition.Id));
+        }
 
         /// <summary>Preset capture distinguishes pending, accepted deferred and actual applied values, and rejects unknown applied state.</summary>
         /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
@@ -79,9 +152,16 @@ namespace Geurts.GameForge.Settings.Tests
             var migrated = new SettingsXmlCodec().Decode(_store.Read("CurrentSettings.xml"), "geurts.game");
             Assert.That(migrated.Values.ContainsKey("game.old"), Is.False); Assert.That(migrated.Values["game.first"].Value.AsInteger(), Is.EqualTo(7));
         }
+        /// <summary>Renames a simulated legacy persisted identity without changing its stored value.</summary>
         private sealed class RenameMigration : ISettingsMigration
         {
+            /// <summary>Selects fixture documents containing the legacy identity.</summary>
+            /// <param name="document">The current loaded settings.</param>
+            /// <returns>Whether the document contains the legacy setting.</returns>
             public bool Applies(SettingsDocument document) => document.Values.ContainsKey("game.old");
+            /// <summary>Moves the legacy entry to the new fixture identity.</summary>
+            /// <param name="document">The working document supplied for migration.</param>
+            /// <returns>The same working document with the renamed entry.</returns>
             public SettingsDocument Convert(SettingsDocument document) { document.Values["game.first"] = document.Values["game.old"]; document.Values.Remove("game.old"); return document; }
         }
 
@@ -99,19 +179,43 @@ namespace Geurts.GameForge.Settings.Tests
             if (code != 112) Assert.That(message, Does.Not.Contain("Insufficient disk space"));
             storage.Failure = null; Assert.That(await _service.RetrySaveAsync(), Is.True); Assert.That(_calls, Is.EqualTo(calls)); Assert.That(State("game.first").IsSaved, Is.True);
         }
+        /// <summary>Wraps a real file store and allows tests to inject a write failure.</summary>
         private sealed class FailingStore : ISettingsFileStore
         {
             private readonly SettingsFileStore _inner;
             internal Exception Failure;
+            /// <summary>Retains the scoped store that owns fixture files.</summary>
+            /// <param name="inner">The real fixture storage implementation.</param>
             internal FailingStore(SettingsFileStore inner) { _inner = inner; }
             public bool ReadOnly => _inner.ReadOnly;
             public string Root => _inner.Root;
+            /// <summary>Reads a requested file through the real store.</summary>
+            /// <param name="path">The store-relative path.</param>
+            /// <returns>The stored bytes, when present.</returns>
             public byte[] Read(string path) => _inner.Read(path);
+            /// <summary>Writes through the real store after applying the configured failure injection.</summary>
+            /// <param name="path">The selected store-relative path.</param>
+            /// <param name="bytes">The proposed bytes.</param>
+            /// <param name="hash">The expected previous fingerprint.</param>
+            /// <param name="validate">The validation callback for prior bytes.</param>
             public void Write(string path, byte[] bytes, string hash, Action<byte[]> validate) { if (Failure != null) throw Failure; _inner.Write(path, bytes, hash, validate); }
+            /// <summary>Returns the real fixture preset paths.</summary>
+            /// <returns>The available preset files.</returns>
             public IEnumerable<string> PresetFiles() => _inner.PresetFiles();
+            /// <summary>Delegates scoped deletion to the real store.</summary>
+            /// <param name="path">The selected file path.</param>
+            /// <param name="hash">The exact expected fingerprint.</param>
             public void Delete(string path, string hash) => _inner.Delete(path, hash);
+            /// <summary>Returns the available fixture backup paths.</summary>
+            /// <returns>The retained backup files.</returns>
             public IEnumerable<string> BackupFiles() => _inner.BackupFiles();
+            /// <summary>Delegates recovery and prior-file validation to the real store.</summary>
+            /// <param name="path">The scoped recovery target.</param>
+            /// <param name="bytes">The reviewed recovery bytes.</param>
+            /// <param name="hash">The expected previous file fingerprint.</param>
+            /// <param name="validate">The callback that checks the previous file.</param>
             public void Recover(string path, byte[] bytes, string hash, Action<byte[]> validate) => _inner.Recover(path, bytes, hash, validate);
+            /// <summary>Closes the real store and releases its writer lease.</summary>
             public void Dispose() => _inner.Dispose();
         }
 
@@ -193,6 +297,8 @@ namespace Geurts.GameForge.Settings.Tests
             await _service.ActivateAsync(FORGE_SETTING_TIMING.AFTER_APPLY); Assert.That(_first, Is.EqualTo(7));
         }
 
+        /// <summary>Creates a mock risky display setting for testing the confirmation boundary.</summary>
+        /// <returns>A fixture registration that stores an in-memory display value.</returns>
         private ForgeSettingRegistration Risky() => new ForgeSettingRegistration(new ForgeSettingDescriptor("game.risky", "game.tests", "Risky display test", "Fake display owner for consent semantics only", ForgeSettingValue.Integer(1), displayRisky: true), new SettingsValueAdapter(() => ForgeSettingValue.Integer(_first), value => { _first = value.AsInteger(); _calls++; }));
 
         /// <summary>A risky proposal is rejected before effects when a compatible presenter is absent.</summary>
@@ -228,11 +334,18 @@ namespace Geurts.GameForge.Settings.Tests
             Assert.That(_first, Is.EqualTo(1)); Assert.That(State("game.risky").Committed.AsInteger(), Is.EqualTo(1)); Assert.That(File.Exists(Path.Combine(_root, "CurrentSettings.xml")), Is.False);
         }
 
+        /// <summary>Supplies an explicitly controlled answer to display confirmation tests.</summary>
         private sealed class Presenter : IForgeSettingsPresenter
         {
             private readonly Func<FORGE_SETTINGS_CHOICE> _answer;
+            /// <summary>Retains the fixture's answer callback.</summary>
+            /// <param name="answer">The action returning the test's consent choice.</param>
             internal Presenter(Func<FORGE_SETTINGS_CHOICE> answer) { _answer = answer; }
             public bool Ready => true;
+            /// <summary>Invokes the test's configured response for an owning presentation request.</summary>
+            /// <param name="request">The request issued by the coordinator.</param>
+            /// <param name="cancellation">The coordinator's cancellation token.</param>
+            /// <returns>The completed task carrying the test answer.</returns>
             public Task<FORGE_SETTINGS_CHOICE> PresentAsync(ForgeSettingsRequest request, CancellationToken cancellation) => Task.FromResult(_answer());
         }
 
@@ -250,17 +363,40 @@ namespace Geurts.GameForge.Settings.Tests
             Assert.That(adapter.Current, Is.EqualTo(1)); Assert.That(State(definition.Id).Available, Is.True);
         }
 
+        /// <summary>Simulates a noncooperative owner that completes an effect only when the test releases it.</summary>
         private sealed class DelayedAdapter : IForgeSettingAdapter
         {
             private readonly TaskCompletionSource<bool> _completion = new TaskCompletionSource<bool>();
             internal int Current = 1;
             public bool CanRestore => true;
+            /// <summary>Reports this simulated provider as available before an unresolved operation blocks it.</summary>
+            /// <param name="definition">The simulated setting metadata.</param>
+            /// <returns>Null while the mock owner is available.</returns>
             public string UnavailableReason(ForgeSettingDescriptor definition) => null;
+            /// <summary>Accepts the proposed setting for the delayed-effect fixture.</summary>
+            /// <param name="definition">The simulated setting metadata.</param>
+            /// <param name="value">The proposed value.</param>
+            /// <param name="projected">The complete projected configuration.</param>
+            /// <returns>Null for the accepted mock proposal.</returns>
             public string Preflight(ForgeSettingDescriptor definition, ForgeSettingValue value, IReadOnlyDictionary<string, ForgeSettingValue> projected) => null;
+            /// <summary>Allows the fixture operation at any requested activation timing.</summary>
+            /// <param name="timing">The requested activation boundary.</param>
+            /// <returns>True for the simulated adapter.</returns>
             public bool Supports(FORGE_SETTING_TIMING timing) => true;
+            /// <summary>Reads the simulated owner's current integer effect.</summary>
+            /// <returns>The observed fixture value.</returns>
             public ForgeSettingValue Read() => ForgeSettingValue.Integer(Current);
+            /// <summary>Waits for the fixture signal before applying the value, simulating an owner that ignores cancellation.</summary>
+            /// <param name="value">The proposed value to apply late.</param>
+            /// <param name="cancellation">The cancellation request this test owner ignores.</param>
+            /// <returns>The task that settles after the fixture releases the effect.</returns>
             public async Task ApplyAsync(ForgeSettingValue value, CancellationToken cancellation) { await _completion.Task; Current = value.AsInteger(); }
+            /// <summary>Restores the simulated owner's previous effect immediately.</summary>
+            /// <param name="captured">The effective value to restore.</param>
+            /// <param name="cancellation">The restoration token.</param>
+            /// <returns>The completed restoration task.</returns>
             public Task RestoreAsync(ForgeSettingValue captured, CancellationToken cancellation) { Current = captured.AsInteger(); return Task.CompletedTask; }
+            /// <summary>Releases the fixture-controlled delayed operation.</summary>
             internal void Finish() => _completion.TrySetResult(true);
         }
 
@@ -431,6 +567,9 @@ namespace Geurts.GameForge.Settings.Tests
         /// <summary>External removal conflicts with a local change and needs an explicit reset resolution.</summary>
         [Test] public void A111_DeletionIsAnExplicitResetConflict()
         { var baseline = new SettingsDocument { GameId = "geurts.game" }; baseline.Values["game.first"] = Stored(1); var local = baseline.Copy(); local.Values["game.first"] = Stored(5); var external = baseline.Copy(); external.Values.Clear(); var merge = new SettingsMerge(baseline, local, external, "hash", 0); Assert.That(merge.Conflicts.Count, Is.EqualTo(1)); Assert.Throws<InvalidOperationException>(() => merge.Resolve(null)); Assert.That(merge.Resolve(new Dictionary<string, SettingsStoredValue> { ["game.first"] = null }).Values, Is.Empty); }
+        /// <summary>Creates a persisted integer value using the fixture owner and definition version.</summary>
+        /// <param name="value">The setting's numeric value.</param>
+        /// <returns>The stored value for use in fixture documents.</returns>
         private static SettingsStoredValue Stored(int value) => new SettingsStoredValue("game.tests", 1, ForgeSettingValue.Integer(value));
     }
 }
