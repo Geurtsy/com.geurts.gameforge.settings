@@ -1,19 +1,41 @@
 {
-  "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.9.2",
+  "packageVersion": "0.9.3",
   "unityVersion": "6000.6.10f1",
-  "documentationAuthorityCommit": "e8001745c12ad73631151ec1f67994a39c7dd9dd",
-  "recordedUtc": "2026-11-29T09:40:01.692083+00:00",
-  "testedCandidateCommit": "64034b3e4e3b3fee5e8ed6cb826d16257cebfdb9",
-  "sourceFingerprint": "6b2cbe627b0c4f2caa1a5d1ed49c75bc66abd88b44a2c96bb54ca79551e8025b",
-  "publicationReady": true,
-  "resultSha256": "b126ba5cb28695f70ee7b82643a1e48721785ee3dea83cb43f41c4c899f863cd",
-  "passed": 55,
+  "testedSourceCommit": "84ea566a32ed731606660dcae56d293fd02f49d1",
+  "commandmentsVersion": "0.81.22",
+  "commandmentsCommit": "2ddc9da43091b398bb6fb6077da82b8535e94af7",
+  "testedPackageSources": [
+    {
+      "packageId": "com.geurts.gameforge.settings",
+      "version": "0.9.3",
+      "source": "git",
+      "commit": "84ea566a32ed731606660dcae56d293fd02f49d1",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#84ea566a32ed731606660dcae56d293fd02f49d1"
+    },
+    {
+      "packageId": "com.geurts.gameforge.god",
+      "version": "0.48.2",
+      "source": "git",
+      "commit": "4af362a990f66b431184805f4e3715afa6b32ea6",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#4af362a990f66b431184805f4e3715afa6b32ea6"
+    },
+    {
+      "packageId": "com.geurts.gameforge.compatibility",
+      "version": "0.6.3",
+      "source": "git",
+      "commit": "dae019cbc10071ccc4228791b0c1c754a0190eeb",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dae019cbc10071ccc4228791b0c1c754a0190eeb"
+    }
+  ],
+  "preparedRenderingPackages": {
+    "com.unity.render-pipelines.universal": "17.6.2-geurts.1",
+    "com.unity.render-pipelines.core": "17.6.3-geurts.1",
+    "com.unity.shadergraph": "17.6.1-geurts.1"
+  },
+  "passed": 59,
   "failed": 0,
   "skipped": 0,
-  "startUtc": "2026-11-29 09:37:47Z",
-  "endUtc": "2026-11-29 09:37:52Z",
   "passedTests": [
     "Geurts.GameForge.Examples.Tests.SettingsIntegrationRecipeTests.ReviewedSettingPersistsWithoutImplicitApplication",
     "Geurts.GameForge.Settings.Tests.SettingsGroupTests.GroupHasOneOperationAndWholeSnapshotRestoration(False)",
@@ -67,50 +89,709 @@
     "Geurts.GameForge.Settings.Tests.SettingsServiceTests.StorageFailureRetainsTruthfulUnsavedStateAndRetry(5)",
     "Geurts.GameForge.Settings.Tests.SettingsServiceTests.StorageFailureRetainsTruthfulUnsavedStateAndRetry(999)",
     "Geurts.GameForge.Settings.Tests.SettingsServiceTests.SuccessfulDisplayRetryClearsPreviousFailureNotice",
-    "Geurts.GameForge.Settings.Validation.SnapshotCost.MeasureSnapshot(128)",
     "Geurts.GameForge.Settings.Validation.SnapshotCost.MeasureSnapshot(16)",
-    "Geurts.GameForge.Settings.Validation.SnapshotCost.MeasureSnapshot(512)"
+    "Geurts.GameForge.Settings.Validation.SnapshotCost.MeasureSnapshot(128)",
+    "Geurts.GameForge.Settings.Validation.SnapshotCost.MeasureSnapshot(512)",
+    "Geurts.GameForge.Settings.Tests.SettingsUniversalTests.AutomaticSetupConnectsPipelineAndVolumeWithoutEditingSources",
+    "Geurts.GameForge.Settings.Tests.SettingsUniversalTests.BloomUsesDeepProfileCloneWithoutChangingAuthoredComponent",
+    "Geurts.GameForge.Settings.Tests.SettingsUniversalTests.RenderScaleUsesRuntimeCloneAndRestoresAssignment",
+    "Geurts.GameForge.Settings.Tests.SettingsUniversalTests.TwoDimensionalRendererReportsShadowUnavailable"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
     {
       "source": "Tools~/Examples/GameIntegrationRecipe.cs",
       "compiled": true,
-      "failed": 0,
-      "skipped": 0,
       "passedTests": [
         "Geurts.GameForge.Examples.Tests.SettingsIntegrationRecipeTests.ReviewedSettingPersistsWithoutImplicitApplication"
-      ]
+      ],
+      "failed": 0,
+      "skipped": 0
     }
   ],
   "compilerQualification": {
-    "passed": true,
-    "assemblies": 76,
-    "sources": 3626,
-    "diagnostics": 0,
+    "unityVersion": "6000.6.10f1",
+    "profile": "Windows batch-mode Editor test fixture",
+    "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+    "testedSourceCommit": "84ea566a32ed731606660dcae56d293fd02f49d1",
+    "diagnostics": 0,
     "inputsUnchanged": true,
-    "source": "Documentation~/Validation/RuntimeSnapshot/CompilerReplay.json"
+    "verifiedInputCount": 4036,
+    "sourceCount": 3574,
+    "assemblies": [
+      {
+        "assembly": "UnityEngine.TestRunner",
+        "sourceCount": 148,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "UnityEngine.UI",
+        "sourceCount": 89,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "UnityEditor.TestRunner",
+        "sourceCount": 247,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "UnityEditor.UI",
+        "sourceCount": 42,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.Compatibility.Editor",
+        "sourceCount": 7,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Editor.Tools",
+        "sourceCount": 1,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.QGUI",
+        "sourceCount": 3,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.Burst",
+        "sourceCount": 1,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-ruleset:\"F:/Projects/GFSF93/Library/ImmutablePackage.ruleset\""
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.GraphAuthoring.Editor",
+        "sourceCount": 17,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-ruleset:\"F:/Projects/GFSF93/Library/ImmutablePackage.ruleset\""
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InputSystem",
+        "sourceCount": 428,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InternalAPIEditorBridge.ShaderGraph.Editor",
+        "sourceCount": 3,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InternalAPIEngineBridge.004",
+        "sourceCount": 3,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InternalAPIEngineBridge.ObjectDispatcher.Runtime",
+        "sourceCount": 2,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InternalAPIEngineBridge.RenderPipelines.Core.Editor",
+        "sourceCount": 3,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InternalAPIEngineBridge.RenderPipelines.Core.Runtime.Shared",
+        "sourceCount": 2,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.PerformanceTesting",
+        "sourceCount": 38,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.Profiling.Core",
+        "sourceCount": 8,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-ruleset:\"F:/Projects/GFSF93/Library/ImmutablePackage.ruleset\""
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.Rendering.LightTransport.Editor",
+        "sourceCount": 2,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.RenderPipelines.Core.ShaderLibrary",
+        "sourceCount": 1,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.RenderPipelines.ShaderGraph.ShaderGraphLibrary",
+        "sourceCount": 1,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.RenderPipelines.Universal.Shaders",
+        "sourceCount": 1,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.Searcher.Editor",
+        "sourceCount": 10,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.ShaderGraph.Utilities",
+        "sourceCount": 4,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.Collections",
+        "sourceCount": 70,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-ruleset:\"F:/Projects/GFSF93/Library/ImmutablePackage.ruleset\""
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InputSystem.DocCodeSamples",
+        "sourceCount": 3,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InputSystem.ForUI",
+        "sourceCount": 2,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InputSystem.TestFramework",
+        "sourceCount": 7,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.PerformanceTesting.Editor",
+        "sourceCount": 14,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.TextMeshPro",
+        "sourceCount": 59,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC",
+        "sourceCount": 114,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.Collections.CodeGen",
+        "sourceCount": 4,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-ruleset:\"F:/Projects/GFSF93/Library/ImmutablePackage.ruleset\""
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.Collections.Editor",
+        "sourceCount": 2,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-ruleset:\"F:/Projects/GFSF93/Library/ImmutablePackage.ruleset\""
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.Collections.Tests.CoreCLR.InternalJobNestedPrivate",
+        "sourceCount": 1,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-ruleset:\"F:/Projects/GFSF93/Library/ImmutablePackage.ruleset\""
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.Collections.Tests.CoreCLR.PrivateJobNested",
+        "sourceCount": 1,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-ruleset:\"F:/Projects/GFSF93/Library/ImmutablePackage.ruleset\""
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.Collections.Tests.CoreCLR.ProtectedJobNested",
+        "sourceCount": 1,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-ruleset:\"F:/Projects/GFSF93/Library/ImmutablePackage.ruleset\""
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.Collections.Tests.CoreCLR.PublicJobPrivateGeneric",
+        "sourceCount": 1,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-ruleset:\"F:/Projects/GFSF93/Library/ImmutablePackage.ruleset\""
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InputSystem.ForUI.Editor",
+        "sourceCount": 2,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.RenderPipelines.Core.Runtime",
+        "sourceCount": 252,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "UnityEditor.UI.Analytics",
+        "sourceCount": 3,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.God",
+        "sourceCount": 27,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Demo",
+        "sourceCount": 4,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Editor",
+        "sourceCount": 8,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Extras",
+        "sourceCount": 19,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Grammar",
+        "sourceCount": 15,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Parsers",
+        "sourceCount": 19,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.ScanRules",
+        "sourceCount": 2,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Serializers",
+        "sourceCount": 13,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Suggestors",
+        "sourceCount": 11,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.UI",
+        "sourceCount": 5,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.RenderPipeline.Universal.ShaderLibrary",
+        "sourceCount": 3,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.RenderPipelines.Core.Runtime.Shared",
+        "sourceCount": 5,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.RenderPipelines.GPUDriven.Runtime",
+        "sourceCount": 59,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.RenderPipelines.Universal.Config.Runtime",
+        "sourceCount": 1,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-ruleset:\"F:/Projects/GFSF93/Library/ImmutablePackage.ruleset\""
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.TextMeshPro.Editor",
+        "sourceCount": 55,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.UnifiedRayTracing.Runtime",
+        "sourceCount": 34,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.God.Editor",
+        "sourceCount": 76,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.Settings",
+        "sourceCount": 35,
+        "ownerSources": [
+          "Runtime/SettingDefinition.cs",
+          "Runtime/SettingsActivationConnection.cs",
+          "Runtime/SettingsAdapters.cs",
+          "Runtime/SettingsApplication.cs",
+          "Runtime/SettingsAppliedValue.cs",
+          "Runtime/SettingsAutomaticSetupConnection.cs",
+          "Runtime/SettingsBrick.cs",
+          "Runtime/SettingsCapture.cs",
+          "Runtime/SettingsCatalogue.cs",
+          "Runtime/SettingsCategory.cs",
+          "Runtime/SettingsCommands.cs",
+          "Runtime/SettingsDisplayAdapter.cs",
+          "Runtime/SettingsDisplayGroup.cs",
+          "Runtime/SettingsFieldPath.cs",
+          "Runtime/SettingsFileChanges.cs",
+          "Runtime/SettingsFileStore.cs",
+          "Runtime/SettingsGroupApplication.cs",
+          "Runtime/SettingsHdrAdapter.cs",
+          "Runtime/SettingsInputConnection.cs",
+          "Runtime/SettingsInputProvider.cs",
+          "Runtime/SettingsLinkedGroup.cs",
+          "Runtime/SettingsMemoryStore.cs",
+          "Runtime/SettingsOptions.cs",
+          "Runtime/SettingsPersistence.cs",
+          "Runtime/SettingsPresets.cs",
+          "Runtime/SettingsProviderHost.cs",
+          "Runtime/SettingsRecovery.cs",
+          "Runtime/SettingsRuleDefinition.cs",
+          "Runtime/SettingsRules.cs",
+          "Runtime/SettingsRuntimeHost.cs",
+          "Runtime/SettingsSceneConnection.cs",
+          "Runtime/SettingsSceneProvider.cs",
+          "Runtime/SettingsService.cs",
+          "Runtime/SettingsTargetConnection.cs",
+          "Runtime/SettingsXmlCodec.cs"
+        ],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.PathTracing.Runtime",
+        "sourceCount": 37,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.Settings.Editor",
+        "sourceCount": 18,
+        "ownerSources": [
+          "Editor/SettingsAssetNaming.cs",
+          "Editor/SettingsAuthoring.cs",
+          "Editor/SettingsAuthoringRefresh.cs",
+          "Editor/SettingsAuthoringRules.cs",
+          "Editor/SettingsAutomaticSetup.cs",
+          "Editor/SettingsAutomationProvider.cs",
+          "Editor/SettingsBindingLinker.cs",
+          "Editor/SettingsBuildValidation.cs",
+          "Editor/SettingsConnectionStatus.cs",
+          "Editor/SettingsMemberDiscovery.cs",
+          "Editor/SettingsPanelAutomaticSetup.cs",
+          "Editor/SettingsPanelConnections.cs",
+          "Editor/SettingsPanelMenu.cs",
+          "Editor/SettingsPanelView.cs",
+          "Editor/SettingsPreviewController.cs",
+          "Editor/SettingsPreviewSession.cs",
+          "Editor/SettingsSetupDraft.cs",
+          "Editor/SettingsWindow.cs"
+        ],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.Settings.PlayMode.Tests",
+        "sourceCount": 4,
+        "ownerSources": [
+          "Tests/PlayMode/SettingsMetadataProbe.cs",
+          "Tests/PlayMode/SettingsSafetyPlayModeTests.cs",
+          "Tests/PlayMode/SettingsSetupTestConfiguration.cs",
+          "Tests/PlayMode/SettingsSetupTestConsumer.cs"
+        ],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.PathTracing.Editor",
+        "sourceCount": 10,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.SurfaceCache.Runtime",
+        "sourceCount": 4,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.Settings.Editor.Tests",
+        "sourceCount": 19,
+        "ownerSources": [
+          "Tools~/Examples/AutomationExample.cs",
+          "Tools~/Examples/GameIntegrationRecipe.cs",
+          "Tools~/Examples/GameIntegrationRecipeTests.cs",
+          "Tests/Editor/SettingsAuthoringTests.cs",
+          "Tests/Editor/SettingsAutomaticSetupTests.cs",
+          "Tests/Editor/SettingsBeginnerWindowTests.cs",
+          "Tests/Editor/SettingsComplianceTests.cs",
+          "Tests/Editor/SettingsFieldPathTests.cs",
+          "Tests/Editor/SettingsGroupTests.cs",
+          "Tests/Editor/SettingsInputTests.cs",
+          "Tests/Editor/SettingsModuleEligibilityTests.cs",
+          "Tests/Editor/SettingsReloadModesTests.cs",
+          "Tests/Editor/SettingsSceneProviderTests.cs",
+          "Tests/Editor/SettingsServiceTests.cs",
+          "Tests/Editor/SettingsSetupTests.cs",
+          "Tests/Editor/SettingsSoundContractTests.cs",
+          "Tests/Editor/SettingsStarterTests.cs",
+          "Tests/Editor/SettingsStorageHardeningTests.cs"
+        ],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.RenderPipelines.Core.Editor",
+        "sourceCount": 188,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.RenderPipelines.Universal.Runtime",
+        "sourceCount": 217,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.Settings.Universal",
+        "sourceCount": 4,
+        "ownerSources": [
+          "Runtime/Universal/SettingsCameraConnection.cs",
+          "Runtime/Universal/SettingsUniversalConnection.cs",
+          "Runtime/Universal/SettingsUniversalProvider.cs",
+          "Runtime/Universal/SettingsVolumeProvider.cs"
+        ],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.RenderPipelines.Core.Editor.Shared",
+        "sourceCount": 21,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.RenderPipelines.Universal.2D.Runtime",
+        "sourceCount": 73,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.ShaderGraph.Editor",
+        "sourceCount": 733,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.Settings.Universal.Editor",
+        "sourceCount": 1,
+        "ownerSources": [
+          "Editor/Universal/SettingsUniversalAutomaticSetup.cs"
+        ],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.RenderPipelines.Universal.2D.Editor.Overrides",
+        "sourceCount": 5,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.RenderPipelines.Universal.Editor",
+        "sourceCount": 251,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.Settings.Universal.Tests",
+        "sourceCount": 1,
+        "ownerSources": [
+          "Tests/Universal/SettingsUniversalTests.cs"
+        ],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      }
+    ]
   },
-  "performance": "Documentation~/Validation/RuntimeSnapshot/SnapshotBenchmark.json",
-  "summaryCoverage": "Documentation~/Validation/RuntimeSnapshot/SummaryCoverage.json",
-  "testedPackageSources": {
-    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#4af362a990f66b431184805f4e3715afa6b32ea6",
-    "com.geurts.gameforge.compatibility": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#40af5122a2ba1a9702eae44ae89484848fed94ee",
-    "com.geurts.gameforge.settings": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#64034b3e4e3b3fee5e8ed6cb826d16257cebfdb9"
+  "publicationReady": true,
+  "snapshotObservation": {
+    "scope": "Warm Settings snapshots with controlled providers. Timings are isolated Editor samples. One availability read per row was observed at each size.",
+    "points": [
+      {
+        "rows": 16,
+        "availabilityReadsPerSnapshot": 16,
+        "medianNanoseconds": 2760.938
+      },
+      {
+        "rows": 128,
+        "availabilityReadsPerSnapshot": 128,
+        "medianNanoseconds": 21259.375
+      },
+      {
+        "rows": 512,
+        "availabilityReadsPerSnapshot": 512,
+        "medianNanoseconds": 120584.375
+      }
+    ]
   },
-  "renderDependencyVersions": {
-    "com.unity.render-pipelines.universal": "17.6.2-geurts.1",
-    "com.unity.render-pipelines.core": "17.6.3-geurts.1",
-    "com.unity.shadergraph": "17.6.1-geurts.1"
-  },
-  "visualChecks": {
-    "performed": false,
-    "required": false
-  },
-  "consumerInstallation": "Separate explicit operation.",
+  "scope": "Disposable Windows batch-mode Editor. Exercises reviewed transactions, provider lifetime, linked groups, persistence, optional URP 3D and 2D provider behavior and the documented custom setting recipe. The fixture retains local licensed Odin Inspector and Quantum Console.",
   "unverified": [
-    "Windows player, real device and consumer behavior were outside the Editor fixture.",
-    "The fixture resolved local prepared URP, Core, Shader Graph, Input System, uGUI and test framework packages with existing licensed tools."
+    "Player rendering, output-device audio, physical input and consumer installation remain outside this qualification."
   ]
 }
