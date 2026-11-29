@@ -138,7 +138,11 @@ namespace Geurts.GameForge.Settings.Tests
         /// <summary>The active 2D renderer cannot claim a working 3D shadow setting.</summary>
         [Test] public void TwoDimensionalRendererReportsShadowUnavailable()
         {
-            using var fixture = new PipelineFixture(ScriptableObject.CreateInstance<Renderer2DData>());
+            const string rendererTypeName = "UnityEngine.Rendering.Universal.Renderer2DData";
+            Type rendererType = UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies()
+                .Select(assembly => assembly.GetType(rendererTypeName, throwOnError: false)).FirstOrDefault(type => type != null);
+            Assert.That(rendererType, Is.Not.Null, "The prepared URP fixture must provide its 2D renderer data.");
+            using var fixture = new PipelineFixture((ScriptableRendererData)ScriptableObject.CreateInstance(rendererType));
             Assert.That(fixture.Pipeline.scriptableRenderer, Is.Not.Null.And.Not.InstanceOf<UniversalRenderer>());
             var definition = ScriptableObject.CreateInstance<SettingDefinition>();
             try
