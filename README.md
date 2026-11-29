@@ -1,6 +1,6 @@
 # Geurts Game Forge Settings System
 
-**0.9.2** reuses snapshot ordering and checks provider availability once per row. See [snapshot Help](Documentation~/StorageAndApi.md#help-settings-snapshots) and [release evidence](Documentation~/AIUsabilityValidation.json).
+Settings reuses snapshot ordering and checks provider availability once per row. See [snapshot Help](Documentation~/StorageAndApi.md#help-settings-snapshots) and [release evidence](Documentation~/AIUsabilityValidation.json).
 
 **0.9.1:** Player-added alternate keys, complete collision-pair validation and typed menu catalogue selection. Twelve focused Settings checks pass, with zero default-policy compiler diagnostics across the 80-assembly fixture shared with UI Foundations 0.14.0. See [the 0.9.1 evidence and dependency-profile limits](Documentation~/History/AIUsabilityValidation-0.9.1.json). Consumer updates remain explicit.
 
@@ -8,7 +8,7 @@ See [release capabilities and supported AI usage](Documentation~/AIUsability.md)
 
 This release requires **God 0.38.3**. Optional peer integrations retain their existing boundaries.
 
-**Version:** 0.9.2 preview · **Package:** com.geurts.gameforge.settings · **Unity:** 6000.6.3f1
+**Version:** 0.9.3 preview · **Package:** com.geurts.gameforge.settings · **Unity:** 6000.6.3f1
 
 ## Implemented scope
 
@@ -69,7 +69,7 @@ Use [Authoring](Documentation~/Authoring.md) for the Editor-only setup workflow 
 ```json
 {
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.9.2",
+  "packageVersion": "0.9.3",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",

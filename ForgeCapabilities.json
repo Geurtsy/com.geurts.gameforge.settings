@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.9.2",
+  "packageVersion": "0.9.3",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -124,11 +124,10 @@
     }
   ],
   "validation": {
-    "unityVersion": "6000.6.3f1",
-    "scope": "Focused nonvisual core/recipe and generated URP setup checks, metadata, and complete actual 74-assembly default-diagnostic qualification. Exact approved private Unity dependency profile and unverified device/player limits are in AIUsabilityValidation.json.",
+    "unityVersion": "6000.6.10f1",
+    "scope": "Exact Git-resolved Windows Editor tests for settings transactions, linked groups, provider and persistence behavior, the owner recipe and no-warning compiler qualification.",
     "unverified": [
-      "Interactive desktop and physical input acceptance.",
-      "Declared runtime features have not been exercised by merely capturing a report."
+      "Player rendering, device audio, physical input and consumer adoption were outside this Editor scope."
     ]
   }
 }
