@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.3
+
+- Resolve the candidate from its exact Git revision and require clean compiler and executable owner evidence.
+- Recheck settings transactions, linked groups and the public recipe on Unity 6000.6.10f1.
+
 ## 0.9.2 — 2026-11-29
 
 - Reuse snapshot ordering between definition changes and derive each row's availability flag and reason from the same live observation.
