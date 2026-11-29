@@ -1,0 +1,27 @@
+{
+  "Scope": "All 39 Settings runtime C# files and the changed core Editor test fixture under Windows Editor symbols. Checks summary presence and syntax.",
+  "Packages": [
+    {
+      "Owner": "com.geurts.gameforge.settings",
+      "Version": "0.9.2",
+      "Commit": "64034b3e4e3b3fee5e8ed6cb826d16257cebfdb9",
+      "Files": 40,
+      "Declarations": {
+        "class": {
+          "Count": 66,
+          "MissingSummary": 0
+        },
+        "method": {
+          "Count": 383,
+          "MissingSummary": 0
+        },
+        "constructor": {
+          "Count": 33,
+          "MissingSummary": 0
+        }
+      }
+    }
+  ],
+  "ParseErrors": [],
+  "Findings": []
+}

@@ -1,0 +1,181 @@
+{
+  "unityVersion": "6000.6.10f1",
+  "baselineSourceCommit": "14c268b89391b2b64fff0b1c0a68237a71b01da2",
+  "candidateSourceCommit": "64034b3e4e3b3fee5e8ed6cb826d16257cebfdb9",
+  "sourceFingerprint": "6b2cbe627b0c4f2caa1a5d1ed49c75bc66abd88b44a2c96bb54ca79551e8025b",
+  "fixtureScope": "Windows Unity Editor. Real SettingsService with sorted snapshots of a fixed set of 16, 128 or 512 registered entries. The fixture mixes available and unavailable providers. Each of 17 samples times 64 reads after 20 warmups, excluding registration, provider changes and storage.",
+  "probeSha256": "36f257bf21f9c3d9fde80266c48a67fa4e85aec5f30db0b6b15bc35452db9a9b",
+  "baselineExecution": {
+    "resultSha256": "c91a92ae9702e762c76929ff3ed6f532d770b6e73688d1e4ec2edbcb8e4b9bb0",
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "startUtc": "2026-11-29 09:32:12Z",
+    "endUtc": "2026-11-29 09:32:13Z"
+  },
+  "candidateExecution": {
+    "resultSha256": "b126ba5cb28695f70ee7b82643a1e48721785ee3dea83cb43f41c4c899f863cd",
+    "passed": 55,
+    "failed": 0,
+    "skipped": 0,
+    "startUtc": "2026-11-29 09:37:47Z",
+    "endUtc": "2026-11-29 09:37:52Z"
+  },
+  "limitations": [
+    "Both runs used the same Unity installation, machine, dependency fixture and probe in separate Editor sessions.",
+    "The fixture measures repeated snapshots over stable definition membership. The next read after a definition change rebuilds the ordering.",
+    "The benchmark covers snapshot time and availability checks. Player frame rate and rendering were outside this fixture."
+  ],
+  "cases": [
+    {
+      "settings": 16,
+      "baseline": {
+        "providerChecksPerSnapshot": 32,
+        "medianNanosecondsPerSnapshot": 14642.188,
+        "sortedNanosecondsPerSnapshot": [
+          12959.375,
+          13992.188,
+          14045.313,
+          14053.125,
+          14073.438,
+          14256.25,
+          14317.188,
+          14403.125,
+          14642.188,
+          14679.688,
+          15157.813,
+          15379.688,
+          15920.313,
+          16000.0,
+          16971.875,
+          17150.0,
+          17467.188
+        ]
+      },
+      "candidate": {
+        "providerChecksPerSnapshot": 16,
+        "medianNanosecondsPerSnapshot": 2750.0,
+        "sortedNanosecondsPerSnapshot": [
+          2670.313,
+          2685.938,
+          2685.938,
+          2687.5,
+          2707.813,
+          2720.313,
+          2731.25,
+          2734.375,
+          2750.0,
+          2753.125,
+          2759.375,
+          2764.063,
+          2784.375,
+          2904.688,
+          2993.75,
+          3085.938,
+          3271.875
+        ]
+      },
+      "candidateToBaselineMedianTimeRatio": 0.1878
+    },
+    {
+      "settings": 128,
+      "baseline": {
+        "providerChecksPerSnapshot": 256,
+        "medianNanosecondsPerSnapshot": 105014.063,
+        "sortedNanosecondsPerSnapshot": [
+          96560.938,
+          98607.813,
+          100034.375,
+          100381.25,
+          100868.75,
+          101785.938,
+          103460.938,
+          104950.0,
+          105014.063,
+          105248.438,
+          108556.25,
+          117860.938,
+          146918.75,
+          147943.75,
+          183443.75,
+          183932.813,
+          300032.813
+        ]
+      },
+      "candidate": {
+        "providerChecksPerSnapshot": 128,
+        "medianNanosecondsPerSnapshot": 22753.125,
+        "sortedNanosecondsPerSnapshot": [
+          20342.188,
+          20462.5,
+          20509.375,
+          20543.75,
+          20760.938,
+          21290.625,
+          21504.688,
+          21637.5,
+          22753.125,
+          23484.375,
+          24764.063,
+          27851.563,
+          28070.313,
+          35498.438,
+          41818.75,
+          71070.313,
+          89434.375
+        ]
+      },
+      "candidateToBaselineMedianTimeRatio": 0.2167
+    },
+    {
+      "settings": 512,
+      "baseline": {
+        "providerChecksPerSnapshot": 1024,
+        "medianNanosecondsPerSnapshot": 490603.125,
+        "sortedNanosecondsPerSnapshot": [
+          429690.625,
+          446926.563,
+          456003.125,
+          459157.813,
+          468207.813,
+          473242.188,
+          487339.063,
+          489690.625,
+          490603.125,
+          570601.563,
+          611076.563,
+          613203.125,
+          645796.875,
+          653740.625,
+          698864.063,
+          706798.438,
+          1347043.75
+        ]
+      },
+      "candidate": {
+        "providerChecksPerSnapshot": 512,
+        "medianNanosecondsPerSnapshot": 103009.375,
+        "sortedNanosecondsPerSnapshot": [
+          85814.063,
+          86737.5,
+          87268.75,
+          88410.938,
+          90989.063,
+          94289.063,
+          97320.313,
+          100760.938,
+          103009.375,
+          136750.0,
+          144189.063,
+          145128.125,
+          166760.938,
+          183421.875,
+          204832.813,
+          211229.688,
+          222300.0
+        ]
+      },
+      "candidateToBaselineMedianTimeRatio": 0.21
+    }
+  ]
+}
