@@ -85,6 +85,7 @@ namespace Geurts.GameForge.Settings.Tests
         /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task BloomUsesDeepProfileCloneWithoutChangingAuthoredComponent()
         {
+            using var fixture = new PipelineFixture(ScriptableObject.CreateInstance<UniversalRendererData>());
             var target = new GameObject("Settings volume test"); var cameraObject = new GameObject("Settings camera test");
             var profile = ScriptableObject.CreateInstance<VolumeProfile>(); var definition = ScriptableObject.CreateInstance<SettingDefinition>();
             try
@@ -114,8 +115,8 @@ namespace Geurts.GameForge.Settings.Tests
         /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task RenderScaleUsesRuntimeCloneAndRestoresAssignment()
         {
-            var source = (QualitySettings.renderPipeline != null ? QualitySettings.renderPipeline : GraphicsSettings.defaultRenderPipeline) as UniversalRenderPipelineAsset;
-            if (source == null) Assert.Ignore("This fixture has no active URP asset.");
+            using var fixture = new PipelineFixture(ScriptableObject.CreateInstance<UniversalRendererData>());
+            var source = fixture.Pipeline;
             string authored = JsonUtility.ToJson(source); var originalQuality = QualitySettings.renderPipeline; var originalGlobal = GraphicsSettings.defaultRenderPipeline;
             var definition = ScriptableObject.CreateInstance<SettingDefinition>();
             try
@@ -137,8 +138,8 @@ namespace Geurts.GameForge.Settings.Tests
         /// <summary>The active 2D renderer cannot claim a working 3D shadow setting.</summary>
         [Test] public void TwoDimensionalRendererReportsShadowUnavailable()
         {
-            var source = (QualitySettings.renderPipeline != null ? QualitySettings.renderPipeline : GraphicsSettings.defaultRenderPipeline) as UniversalRenderPipelineAsset;
-            if (source == null || source.scriptableRenderer is UniversalRenderer) Assert.Ignore("This assertion requires the inspected 2D fixture.");
+            using var fixture = new PipelineFixture(ScriptableObject.CreateInstance<Renderer2DData>());
+            Assert.That(fixture.Pipeline.scriptableRenderer, Is.Not.Null.And.Not.InstanceOf<UniversalRenderer>());
             var definition = ScriptableObject.CreateInstance<SettingDefinition>();
             try
             {
@@ -147,6 +148,35 @@ namespace Geurts.GameForge.Settings.Tests
                 using (var service = new SettingsService()) { service.Register(provider); Assert.That(service.Snapshot().Single().Available, Is.False); Assert.That(service.Snapshot().Single().Message, Does.Contain("3D Universal Renderer")); }
             }
             finally { Object.DestroyImmediate(definition); }
+        }
+
+        /// <summary>Owns a temporary pipeline assignment for an isolated rendering test.</summary>
+        private sealed class PipelineFixture : IDisposable
+        {
+            private readonly RenderPipelineAsset _global = GraphicsSettings.defaultRenderPipeline;
+            private readonly RenderPipelineAsset _quality = QualitySettings.renderPipeline;
+            private readonly ScriptableRendererData _renderer;
+
+            internal UniversalRenderPipelineAsset Pipeline { get; }
+
+            /// <summary>Creates and activates a pipeline using the selected in-memory renderer.</summary>
+            /// <param name="renderer">The fixture-owned renderer data.</param>
+            internal PipelineFixture(ScriptableRendererData renderer)
+            {
+                _renderer = renderer;
+                Pipeline = UniversalRenderPipelineAsset.Create(renderer);
+                QualitySettings.renderPipeline = null;
+                GraphicsSettings.defaultRenderPipeline = Pipeline;
+            }
+
+            /// <summary>Restores the previous graphics references and releases both private assets.</summary>
+            public void Dispose()
+            {
+                GraphicsSettings.defaultRenderPipeline = _global;
+                QualitySettings.renderPipeline = _quality;
+                Object.DestroyImmediate(Pipeline);
+                Object.DestroyImmediate(_renderer);
+            }
         }
     }
 }
