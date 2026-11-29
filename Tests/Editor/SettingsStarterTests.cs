@@ -95,6 +95,7 @@ namespace Geurts.GameForge.Settings.Tests
             }
         }
 
+        /// <summary>Captures scene identity, active state and dirty status for preservation assertions.</summary>
         private static string[] SceneState()
         {
             return Enumerable.Range(0, SceneManager.sceneCount).Select(index =>
@@ -104,6 +105,7 @@ namespace Geurts.GameForge.Settings.Tests
             }).ToArray();
         }
 
+        /// <summary>Records existing scene-object entity IDs while excluding asset objects.</summary>
         private static ulong[] SceneObjects()
         {
             return Resources.FindObjectsOfTypeAll<GameObject>()
@@ -112,6 +114,7 @@ namespace Geurts.GameForge.Settings.Tests
         }
 
         // This isolated dependency stub prevents tests from starting God's real project integrations.
+        /// <summary>Satisfies the Settings dependency without starting real God integrations.</summary>
         private sealed class TestGod : IBrick
         {
             public string Id => BrickHost.GodId;

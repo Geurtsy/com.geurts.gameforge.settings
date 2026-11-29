@@ -11,8 +11,23 @@ namespace Geurts.GameForge.Settings.Tests
     /// <summary>Exercises Settings Field Path behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class SettingsFieldPathTests
     {
-        [Serializable] private struct Inner { public float Speed; public Inner(float speed) { Speed = speed; } }
-        [Serializable] private struct Outer { public Inner Movement; public Outer(Inner movement) { Movement = movement; } }
+        [Serializable]
+        private struct Inner
+        {
+            public float Speed;
+            /// <summary>Stores the scalar fixture value in the innermost serialized struct.</summary>
+            /// <param name="speed">The value to retain in the test structure.</param>
+            public Inner(float speed) { Speed = speed; }
+        }
+        [Serializable]
+        private struct Outer
+        {
+            public Inner Movement;
+            /// <summary>Stores the nested movement data used by the serialized path fixture.</summary>
+            /// <param name="movement">The value to retain in the test structure.</param>
+            public Outer(Inner movement) { Movement = movement; }
+        }
+        /// <summary>Supplies nested serialized and nonserialized members for the field-path fixtures.</summary>
         [Serializable] private class Data
         {
             public Outer Nested = new Outer(new Inner(0));
@@ -59,6 +74,7 @@ namespace Geurts.GameForge.Settings.Tests
             Assert.That(type.GetField("Cycle").FieldType, Is.EqualTo(type));
             Assert.That(Assert.Throws<ArgumentException>(() => SettingsFieldPath.Resolve(type, "Cycle.Text")).Message, Does.Contain("cyclic paths"));
         }
+        /// <summary>Starts with an absent nested object for testing null-path handling.</summary>
         [Serializable] private class Container { public Data Data = null; }
         /// <summary>Asserts null Parents Are Not Created By Discovery Or Writing using isolated fixture state.</summary>
         [Test] public void NullParentsAreNotCreatedByDiscoveryOrWriting()

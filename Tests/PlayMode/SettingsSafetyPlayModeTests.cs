@@ -35,9 +35,11 @@ namespace Geurts.GameForge.Settings.Tests
                 finally { Time.timeScale = previous; }
             }
         }
+        /// <summary>Supplies a controlled presenter for Play Mode settings safety checks.</summary>
         private sealed class SilentPresenter : IForgeSettingsPresenter
         {
             public bool Ready => true;
+            /// <summary>Provides the fixture's explicit presenter response without requiring input.</summary>
             public Task<FORGE_SETTINGS_CHOICE> PresentAsync(ForgeSettingsRequest request, CancellationToken cancellation)
             { var answer = new TaskCompletionSource<FORGE_SETTINGS_CHOICE>(); cancellation.Register(() => answer.TrySetCanceled()); return answer.Task; }
         }

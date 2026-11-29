@@ -21,8 +21,11 @@ namespace Geurts.GameForge.Settings.Editor
             if (_lifetimeEnded) return;
             _panel ??= new SettingsPanelView(); rootVisualElement.Add(_panel.Root);
         }
+        /// <summary>Subscribes the Settings window to Editor reload and shutdown cleanup.</summary>
         private void OnEnable() { _lifetimeEnded = false; AssemblyReloadEvents.beforeAssemblyReload += EndLifetime; EditorApplication.quitting += EndLifetime; }
+        /// <summary>Ends the current Settings panel lifetime and releases its owned resources.</summary>
         private void EndLifetime() { _lifetimeEnded = true; _panel?.Dispose(); _panel = null; }
+        /// <summary>Unregisters lifetime callbacks and releases the panel when the window is disabled.</summary>
         private void OnDisable() { AssemblyReloadEvents.beforeAssemblyReload -= EndLifetime; EditorApplication.quitting -= EndLifetime; EndLifetime(); }
     }
 }

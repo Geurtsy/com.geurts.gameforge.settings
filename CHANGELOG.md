@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.4
+
+- Reuse one progressively scanned authored settings inventory during an explicit provider review.
+- Complete missing XML summaries in the Settings Editor and test sources.
+
 ## 0.9.3
 
 - Resolve the candidate from its exact Git revision and require clean compiler and executable owner evidence.

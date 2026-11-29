@@ -31,6 +31,7 @@ namespace Geurts.GameForge.Settings.Editor
             if (targetType != null) Walk(targetType, "", new HashSet<Type>(), result, consumerReferences);
             return result.AsReadOnly();
         }
+        /// <summary>Discovers serializable member paths while stopping recursive type cycles.</summary>
         private static void Walk(Type type, string prefix, HashSet<Type> ancestors, List<SettingsMember> result, bool references)
         {
             if (ancestors.Count >= 8 || !ancestors.Add(type)) return;

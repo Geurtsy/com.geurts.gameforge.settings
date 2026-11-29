@@ -18,6 +18,7 @@ namespace Geurts.GameForge.Settings.Editor
         private bool _disposed;
         public bool IsDisposed => _disposed;
         public string Notice => "Preview values only. Apply and Cancel affect this shared preview. Files, import/export, quit and real effects are unavailable.";
+        /// <summary>Creates an isolated settings service from the supplied metadata and rules.</summary>
         private SettingsPreviewSession(IEnumerable<ForgeSettingDescriptor> definitions, IEnumerable<ISettingsRule> rules)
         {
             _engine = new SettingsService(); _engine.ConfigureStorage(new SettingsMemoryStore());
@@ -91,6 +92,7 @@ namespace Geurts.GameForge.Settings.Editor
             _presenters.Add(presenter); return new Release(() => _presenters.Remove(presenter));
         }
         bool IForgeSettingsPresenter.Ready => !_disposed && _presenters.Any(presenter => presenter.Ready);
+        /// <summary>Presents a staged preview choice and propagates cancellation to the owned request.</summary>
         Task<FORGE_SETTINGS_CHOICE> IForgeSettingsPresenter.PresentAsync(ForgeSettingsRequest request, CancellationToken cancellation)
         {
             var presenter = _presenters.LastOrDefault(item => item.Ready);
@@ -104,10 +106,13 @@ namespace Geurts.GameForge.Settings.Editor
             foreach (var registration in _registrations.AsEnumerable().Reverse()) registration.Dispose();
             _registrations.Clear(); _engine.Dispose();
         }
+        /// <summary>Owns the callback for releasing a preview subscription exactly once.</summary>
         private sealed class Release : IDisposable
         {
             private Action _release;
+            /// <summary>Retains the release callback for this preview subscription.</summary>
             internal Release(Action release) { _release = release; }
+            /// <summary>Clears and invokes the retained release callback on the first disposal.</summary>
             public void Dispose() { var release = _release; _release = null; release?.Invoke(); }
         }
     }

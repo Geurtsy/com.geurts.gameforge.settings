@@ -14,6 +14,7 @@ namespace Geurts.GameForge.Settings.Editor
         public string Area { get; }
         public string State { get; }
         public string Message { get; }
+        /// <summary>Captures one nonmutating connection check and its explanation.</summary>
         public SettingsConnectionCheck(string area, string state, string message) { Area = area; State = state; Message = message; }
         /// <summary>Returns the current result&apos;s readable detail without performing another operation.</summary>
         /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>

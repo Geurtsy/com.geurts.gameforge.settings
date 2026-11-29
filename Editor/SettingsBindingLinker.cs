@@ -50,6 +50,7 @@ namespace Geurts.GameForge.Settings.Editor
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             File.WriteAllText(path, BuildXml(fields)); return path;
         }
+        /// <summary>Collects reflected fields referenced by authored connections in the supplied hierarchy.</summary>
         private static void Collect(GameObject root, HashSet<FieldInfo> fields)
         {
             foreach (var connection in root.GetComponentsInChildren<SettingsTargetConnection>(true))
@@ -59,6 +60,7 @@ namespace Geurts.GameForge.Settings.Editor
                 foreach (var consumer in connection.Consumers) Add(SettingsFieldPath.Resolve(consumer.Consumer.GetType(), consumer.Path, true), fields);
             }
         }
+        /// <summary>Adds the field chain needed to preserve an authored serialized path.</summary>
         private static void Add(SettingsFieldPath path, HashSet<FieldInfo> fields)
         {
             foreach (var field in path.Fields) fields.Add(field);

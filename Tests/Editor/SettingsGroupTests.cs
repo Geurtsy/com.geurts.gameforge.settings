@@ -28,6 +28,7 @@ namespace Geurts.GameForge.Settings.Tests
                 Assert.That(service.Snapshot().All(row => row.Effective.AsInteger() == group.Value), Is.True);
             }
         }
+        /// <summary>Registers one link in the test group using the shared group-member contract.</summary>
         private static ForgeSettingRegistration Register(string id, Group group)
             => new ForgeSettingRegistration(new ForgeSettingDescriptor(id, "game.group", id, "Coherent test value", ForgeSettingValue.Integer(1), group: "game.transaction"), new Member(group));
         /// <summary>A noncooperative late group is quarantined and restored once before another proposal can apply.</summary>
@@ -60,27 +61,38 @@ namespace Geurts.GameForge.Settings.Tests
                 Assert.That(group.Restorations, Is.Zero); Assert.That(service.Snapshot().All(state => !state.Available && state.Committed.AsInteger() == 1), Is.True);
             }
         }
+        /// <summary>Records staged application and restoration for a linked settings transaction.</summary>
         private sealed class Group : IForgeSettingsGroup
         {
             internal int Value = 1, Applications, Restorations;
             internal bool Mismatch;
             internal TaskCompletionSource<bool> Completion;
+            /// <summary>Applies the grouped projection and optionally reproduces a failure after an effect.</summary>
             public async Task ApplyAsync(IReadOnlyDictionary<string, ForgeSettingValue> values, CancellationToken cancellation)
             { Applications++; Assert.That(values.Count, Is.EqualTo(2)); if (Completion != null) await Completion.Task; Value = Mismatch ? 3 : values.Values.First().AsInteger(); }
+            /// <summary>Restores the previous group snapshot and records the rollback call.</summary>
             public Task RestoreAsync(IReadOnlyDictionary<string, ForgeSettingValue> values, CancellationToken cancellation)
             { Restorations++; Assert.That(values.Count, Is.EqualTo(2)); Value = values.Values.First().AsInteger(); return Task.CompletedTask; }
         }
+        /// <summary>Exposes the grouped test adapter and rejects accidental single-member mutation.</summary>
         private sealed class Member : IForgeSettingAdapter, IForgeSettingGroupMember
         {
             private readonly Group _owner;
+            /// <summary>Binds the test member to its owning group state.</summary>
             internal Member(Group group) { _owner = group; }
             public IForgeSettingsGroup Coordinator => _owner;
             public bool CanRestore => true;
+            /// <summary>Reports that the fixture member is available for a grouped transaction.</summary>
             public string UnavailableReason(ForgeSettingDescriptor definition) => null;
+            /// <summary>Admits the fixture projection without adding an unrelated preflight constraint.</summary>
             public string Preflight(ForgeSettingDescriptor definition, ForgeSettingValue value, IReadOnlyDictionary<string, ForgeSettingValue> projected) => null;
+            /// <summary>Allows each timing value used in the group fixture.</summary>
             public bool Supports(FORGE_SETTING_TIMING timing) => true;
+            /// <summary>Returns the current integer owned by the test group.</summary>
             public ForgeSettingValue Read() => ForgeSettingValue.Integer(_owner.Value);
+            /// <summary>Rejects single-member application because the fixture requires a grouped effect.</summary>
             public Task ApplyAsync(ForgeSettingValue value, CancellationToken cancellation) => throw new InvalidOperationException("Individual operations are forbidden.");
+            /// <summary>Rejects single-member restoration because the fixture requires grouped rollback.</summary>
             public Task RestoreAsync(ForgeSettingValue value, CancellationToken cancellation) => throw new InvalidOperationException("Individual restoration is forbidden.");
         }
     }

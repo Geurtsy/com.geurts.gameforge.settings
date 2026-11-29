@@ -40,8 +40,10 @@ namespace Geurts.GameForge.Settings.Tests
             _draft?.Dispose(); if (_scene.IsValid()) EditorSceneManager.ClosePreviewScene(_scene); if (_prior.IsValid()) SceneManager.SetActiveScene(_prior);
             if (AssetDatabase.IsValidFolder(_folder)) AssetDatabase.DeleteAsset(_folder); Undo.ClearAll();
         }
+        /// <summary>Produces a fresh setup review from the owned test draft.</summary>
         private SettingsSetupReview Review()
         { var review = SettingsAuthoring.Review(_draft); Assert.That(review.CanCommit, Is.True, string.Join("\n", review.Issues)); return review; }
+        /// <summary>Creates and saves the source configuration owned by this case.</summary>
         private SettingsSetupTestConfiguration SavedSource()
         {
             void Folder(string path) { if (AssetDatabase.IsValidFolder(path)) return; string parent = System.IO.Path.GetDirectoryName(path).Replace('\\', '/'); Folder(parent); AssetDatabase.CreateFolder(parent, System.IO.Path.GetFileName(path)); }

@@ -25,6 +25,7 @@ namespace Geurts.GameForge.Settings.Editor
         public bool ReplaceConsumerReferences;
         public bool ReplaceBinding;
         public bool IsDisposed => Definition == null;
+        /// <summary>Creates a new temporary definition or clones an existing authored definition for review.</summary>
         public SettingsSetupDraft(SettingDefinition existing = null)
         {
             ExistingDefinition = existing;
@@ -34,6 +35,7 @@ namespace Geurts.GameForge.Settings.Editor
         }
         /// <summary>Releases this owner&apos;s subscriptions, views and disposable resources; repeated cleanup retains unrelated state.</summary>
         public void Dispose() { if (Definition != null) UnityEngine.Object.DestroyImmediate(Definition); Definition = null; }
+        /// <summary>Records successfully committed assets as the draft's current sources.</summary>
         internal void Accept(SettingDefinition definition, SettingsCatalogue catalogue)
         { ExistingDefinition = definition; Catalogue = catalogue; }
     }

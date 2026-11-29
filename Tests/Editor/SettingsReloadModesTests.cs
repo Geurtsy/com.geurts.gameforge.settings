@@ -26,6 +26,7 @@ namespace Geurts.GameForge.Settings.Tests
         /// <summary>Asserts both Reloads Disabled using isolated fixture state.</summary>
         /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator BothReloadsDisabled() => Run(EnterPlayModeOptions.DisableDomainReload | EnterPlayModeOptions.DisableSceneReload);
+        /// <summary>Exercises setting activation and cleanup across the selected Unity reload configuration.</summary>
         private IEnumerator Run(EnterPlayModeOptions options)
         {
             bool priorEnabled = EditorSettings.enterPlayModeOptionsEnabled; var priorOptions = EditorSettings.enterPlayModeOptions;
@@ -86,10 +87,14 @@ namespace Geurts.GameForge.Settings.Tests
                 }
             }
         }
+        /// <summary>Retains the Editor scene setup so the fixture can restore it after the reload test.</summary>
         [Serializable] private sealed class SceneState { public SceneSetup[] Scenes; }
+        /// <summary>Checks whether the requested setting is observable in the active service.</summary>
         private static bool Activated(IForgeSettingsService service, string id)
         { if (service == null) return false; foreach (var state in service.Snapshot()) if (state.Definition.Id == id) return state.Available && state.Effective != null; return false; }
+        /// <summary>Creates the requested fixture asset folder and any missing parents.</summary>
         private static void Folder(string path) { if (AssetDatabase.IsValidFolder(path)) return; string parent = System.IO.Path.GetDirectoryName(path).Replace('\\', '/'); Folder(parent); AssetDatabase.CreateFolder(parent, System.IO.Path.GetFileName(path)); }
+        /// <summary>Creates an owned asset at the requested location beneath the fixture root.</summary>
         private static T Asset<T>(string root, string path) where T : ScriptableObject
         { var asset = AssetDatabase.LoadAssetAtPath<T>(root + "/" + path); if (asset == null) { asset = ScriptableObject.CreateInstance<T>(); AssetDatabase.CreateAsset(asset, root + "/" + path); } return asset; }
         /// <summary>Restores this test's retained state and removes its owned resources after a failed workflow.</summary>

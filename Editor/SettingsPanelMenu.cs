@@ -19,6 +19,7 @@ namespace Geurts.GameForge.Settings.Editor
         private VisualElement _menuReviewRoot, _previewRoot;
         private readonly List<Button> _menuActions = new List<Button>();
         private string _lastEligibility;
+        /// <summary>Builds menu authoring and isolated preview controls for the current optional bridge.</summary>
         private void BuildMenu()
         {
             _preview?.Dispose(); _preview = null; _menuActions.Clear();
@@ -56,10 +57,13 @@ namespace Geurts.GameForge.Settings.Editor
             _preview = new SettingsPreviewController(_previewRoot, message => _previewStatus.text = message);
             RefreshEligibility();
         }
+        /// <summary>Adds one menu action to the collection governed by shared eligibility.</summary>
         private void AddMenuAction(VisualElement parent, string text, Action action, string name)
         { var button = new Button(action) { text = text, name = name }; parent.Add(button); _menuActions.Add(button); }
+        /// <summary>Invalidates menu review evidence and schedules a refresh of the owned preview when active.</summary>
         private void MenuChanged()
         { _menuReview = null; _menuReviewRoot?.Clear(); _validation.Invalidate(); if (_preview?.Session != null) { _previewWork?.Pause(); _previewWork = Root.schedule.Execute(RefreshPreview).StartingIn(350); } }
+        /// <summary>Updates menu controls and preview availability when owner eligibility changes.</summary>
         private void RefreshEligibility()
         {
             var issue = ForgeSettingsAuthoring.MenuEligibility(out var bridge); string reason = issue?.ToString();
@@ -71,6 +75,7 @@ namespace Geurts.GameForge.Settings.Editor
             if (reason != null && reason != _lastEligibility) _preview?.Suspend(reason);
             _lastEligibility = reason;
         }
+        /// <summary>Builds a current menu review and exposes its guarded commit action.</summary>
         private void ReviewMenu()
         {
             var issue = ForgeSettingsAuthoring.MenuEligibility(out _bridge); if (issue != null) { Status(issue.ToString()); RefreshEligibility(); return; }

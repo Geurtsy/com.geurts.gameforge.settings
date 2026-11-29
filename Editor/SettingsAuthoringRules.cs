@@ -92,11 +92,14 @@ namespace Geurts.GameForge.Settings.Editor
         }
     }
 
+    /// <summary>Registers Settings policy findings with the shared authoring registry during the Editor session.</summary>
     [InitializeOnLoad]
     internal static class SettingsPoliciesValidation
     {
         private static IDisposable _registration;
+        /// <summary>Installs one policy validator and registers cleanup for reload and shutdown.</summary>
         static SettingsPoliciesValidation() { _registration = ForgeSettingsValidationRegistry.Register<SettingsOptions>(SettingsAuthoringRules.Options); AssemblyReloadEvents.beforeAssemblyReload += Dispose; EditorApplication.quitting += Dispose; }
+        /// <summary>Removes the registered policy validator and its Editor lifetime callbacks.</summary>
         private static void Dispose() { AssemblyReloadEvents.beforeAssemblyReload -= Dispose; EditorApplication.quitting -= Dispose; _registration?.Dispose(); _registration = null; }
     }
 }
