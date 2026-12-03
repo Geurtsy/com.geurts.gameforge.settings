@@ -125,7 +125,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Exact Git-resolved Windows Editor tests for explicit provider review, setting transactions, linked groups and the executable recipe with default-diagnostic compiler qualification.",
+    "scope": "Exact Git-resolved Windows Editor authoring and integration checks plus a scoped Settings feedback performance comparison, with zero-diagnostic compiler qualification.",
     "unverified": [
       "Player rendering, device audio, physical input and consumer adoption were outside this Editor scope."
     ]
