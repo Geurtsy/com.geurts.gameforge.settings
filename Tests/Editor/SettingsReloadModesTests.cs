@@ -64,46 +64,7 @@ namespace Geurts.GameForge.Settings.Tests
                 {
                     yield return new EnterPlayMode((options & EnterPlayModeOptions.DisableDomainReload) == 0);
                     yield return null;
-                    root = System.IO.Path.GetDirectoryName(SceneManager.GetActiveScene().path).Replace('\\', '/');
-                    var currentScope = SceneManager.GetActiveScene().GetRootGameObjects().Single(owner => owner.name == "reload_scope");
-                    var currentConsumer = currentScope.GetComponent<SettingsSetupTestConsumer>(); var currentConnection = currentScope.GetComponent<SettingsTargetConnection>();
-                    Assert.That(currentConnection, Is.Not.Null, "The Play scene must restore the target component.");
-                    Assert.That(currentConsumer, Is.Not.Null, "The Play scene must restore the target consumer.");
-                    var activeDefinition = currentConnection.Bindings.Single().Definition;
-                    Assert.That(activeDefinition, Is.Not.Null, "The Play scene must restore the saved definition reference.");
-                    id = activeDefinition.Id;
-                    double deadline = Time.realtimeSinceStartupAsDouble + 12; IForgeSettingsService service = null;
-                    while (Time.realtimeSinceStartupAsDouble < deadline)
-                    { BrickHost.Current?.TryGet(out service); if (Activated(service, id)) break; yield return null; }
-                    Assert.That(Activated(service, id), Is.True, "id=" + id + "; " + currentConnection.Status + "; " + currentScope.GetComponent<SettingsProviderHost>().Status + "; " + (service == null ? "No service" : string.Join(" | ", service.Snapshot().Select(state => state.Definition.Id + ": available=" + state.Available + "; effective=" + state.Effective?.Text + "; " + state.Message))));
-                    var authored = AssetDatabase.LoadAssetAtPath<SettingsSetupTestConfiguration>(root + "/source.asset");
-                    Assert.That(currentConsumer.Configuration, Is.SameAs(currentConnection.RuntimeTarget)); Assert.That(currentConsumer.Configuration, Is.Not.SameAs(authored)); Assert.That(authored.Speed, Is.EqualTo(4));
-                    var currentHost = currentScope.GetComponent<SettingsProviderHost>();
-                    var oldRegistry = BrickHost.Current;
-                    var oldTarget = currentConnection.RuntimeTarget;
-                    BrickHost.Shutdown();
-                    Assert.That(currentConnection.RuntimeTarget, Is.Null);
-                    Assert.That(currentConsumer.Configuration, Is.SameAs(authored));
-                    Assert.That(currentHost.Status, Is.EqualTo("Settings provider is unavailable."));
-
-                    BrickHost.Initialize();
-                    Assert.That(BrickHost.Current, Is.Not.SameAs(oldRegistry));
-                    Assert.That(currentConnection.RuntimeTarget, Is.Not.Null.And.Not.SameAs(oldTarget));
-                    Assert.That(currentConsumer.Configuration, Is.SameAs(currentConnection.RuntimeTarget));
-                    Assert.That(currentHost.Status, Does.StartWith("Connected."));
-                    Assert.That(BrickHost.Current.TryGet<IForgeSettingsService>(out var replacementService), Is.True);
-                    Assert.That(replacementService.Snapshot().Count(state => state.Definition.Id == id), Is.EqualTo(1));
-
-                    var clone = currentConnection.RuntimeTarget; Assert.That(clone.name, Is.EqualTo(authored.name)); currentConnection.enabled = false; yield return null;
-                    Assert.That(currentConsumer.Configuration, Is.SameAs(authored)); Assert.That(clone == null, Is.True);
-                    currentConnection.enabled = true; yield return null;
-                    currentHost.enabled = false;
-                    BrickHost.Initialize();
-                    Assert.That(currentHost.Status, Is.EqualTo("Provider stopped."));
-                    Assert.That(BrickHost.Current.TryGet<IForgeSettingsService>(out replacementService), Is.True);
-                    Assert.That(replacementService.Snapshot().Any(state => state.Definition.Id == id && state.Available), Is.False);
-                    currentHost.enabled = true;
-                    Assert.That(replacementService.Snapshot().Count(state => state.Definition.Id == id && state.Available), Is.EqualTo(1));
+                    yield return VerifyPlaySession();
                     yield return new ExitPlayMode(); yield return null;
                     root = System.IO.Path.GetDirectoryName(SceneManager.GetActiveScene().path).Replace('\\', '/');
                     var restoredScope = SceneManager.GetActiveScene().GetRootGameObjects().Single(owner => owner.name == "reload_scope");
@@ -124,6 +85,52 @@ namespace Geurts.GameForge.Settings.Tests
                 }
             }
         }
+        /// <summary>Verifies ownership and release in the current Play Mode, using references acquired after any domain reload.</summary>
+        /// <returns>The checks and waits confined to a single Play Mode session.</returns>
+        private IEnumerator VerifyPlaySession()
+        {
+            string root = System.IO.Path.GetDirectoryName(SceneManager.GetActiveScene().path).Replace('\\', '/');
+            var currentScope = SceneManager.GetActiveScene().GetRootGameObjects().Single(owner => owner.name == "reload_scope");
+            var currentConsumer = currentScope.GetComponent<SettingsSetupTestConsumer>(); var currentConnection = currentScope.GetComponent<SettingsTargetConnection>();
+            Assert.That(currentConnection, Is.Not.Null, "The Play scene must restore the target component.");
+            Assert.That(currentConsumer, Is.Not.Null, "The Play scene must restore the target consumer.");
+            var activeDefinition = currentConnection.Bindings.Single().Definition;
+            Assert.That(activeDefinition, Is.Not.Null, "The Play scene must restore the saved definition reference.");
+            string id = activeDefinition.Id;
+            double deadline = Time.realtimeSinceStartupAsDouble + 12; IForgeSettingsService service = null;
+            while (Time.realtimeSinceStartupAsDouble < deadline)
+            { BrickHost.Current?.TryGet(out service); if (Activated(service, id)) break; yield return null; }
+            Assert.That(Activated(service, id), Is.True, "id=" + id + "; " + currentConnection.Status + "; " + currentScope.GetComponent<SettingsProviderHost>().Status + "; " + (service == null ? "No service" : string.Join(" | ", service.Snapshot().Select(state => state.Definition.Id + ": available=" + state.Available + "; effective=" + state.Effective?.Text + "; " + state.Message))));
+            var authored = AssetDatabase.LoadAssetAtPath<SettingsSetupTestConfiguration>(root + "/source.asset");
+            Assert.That(currentConsumer.Configuration, Is.SameAs(currentConnection.RuntimeTarget)); Assert.That(currentConsumer.Configuration, Is.Not.SameAs(authored)); Assert.That(authored.Speed, Is.EqualTo(4));
+            var currentHost = currentScope.GetComponent<SettingsProviderHost>();
+            var oldRegistry = BrickHost.Current;
+            var oldTarget = currentConnection.RuntimeTarget;
+            BrickHost.Shutdown();
+            Assert.That(currentConnection.RuntimeTarget, Is.Null);
+            Assert.That(currentConsumer.Configuration, Is.SameAs(authored));
+            Assert.That(currentHost.Status, Is.EqualTo("Settings provider is unavailable."));
+
+            BrickHost.Initialize();
+            Assert.That(BrickHost.Current, Is.Not.SameAs(oldRegistry));
+            Assert.That(currentConnection.RuntimeTarget, Is.Not.Null.And.Not.SameAs(oldTarget));
+            Assert.That(currentConsumer.Configuration, Is.SameAs(currentConnection.RuntimeTarget));
+            Assert.That(currentHost.Status, Does.StartWith("Connected."));
+            Assert.That(BrickHost.Current.TryGet<IForgeSettingsService>(out var replacementService), Is.True);
+            Assert.That(replacementService.Snapshot().Count(state => state.Definition.Id == id), Is.EqualTo(1));
+
+            var clone = currentConnection.RuntimeTarget; Assert.That(clone.name, Is.EqualTo(authored.name)); currentConnection.enabled = false; yield return null;
+            Assert.That(currentConsumer.Configuration, Is.SameAs(authored)); Assert.That(clone == null, Is.True);
+            currentConnection.enabled = true; yield return null;
+            currentHost.enabled = false;
+            BrickHost.Initialize();
+            Assert.That(currentHost.Status, Is.EqualTo("Provider stopped."));
+            Assert.That(BrickHost.Current.TryGet<IForgeSettingsService>(out replacementService), Is.True);
+            Assert.That(replacementService.Snapshot().Any(state => state.Definition.Id == id && state.Available), Is.False);
+            currentHost.enabled = true;
+            Assert.That(replacementService.Snapshot().Count(state => state.Definition.Id == id && state.Available), Is.EqualTo(1));
+        }
+
         /// <summary>Retains the Editor scene setup so the fixture can restore it after the reload test.</summary>
         [Serializable] private sealed class SceneState { public SceneSetup[] Scenes; }
         /// <summary>Checks whether the requested setting is observable in the active service.</summary>
