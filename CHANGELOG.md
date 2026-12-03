@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.7
+
+- Reconnect Settings provider hosts and scene targets on God lifecycle events. The minimum God release is 0.49.0.
+
 ## 0.9.6
 
 - Share Settings authoring eligibility between setup, menu controls and findings during a refresh. God 0.48.22 and newer perform one common foundation check.

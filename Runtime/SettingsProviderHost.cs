@@ -32,7 +32,6 @@ namespace Geurts.GameForge.Settings
         private IForgeSettingsProviderRegistry _service;
         private bool _connecting;
         private bool _sourcesChanged;
-        private double _nextCheck;
         public IReadOnlyList<SettingsProviderSource> Sources => Array.AsReadOnly(_sources);
         [ShowInInspector, ReadOnly] public string Status { get; private set; } = "Waiting for Play Mode.";
 
@@ -42,18 +41,15 @@ namespace Geurts.GameForge.Settings
         { if (_service != null) throw new InvalidOperationException("Disable the provider host before reconfiguring."); _sources = (SettingsProviderSource[])sources.Clone(); }
         /// <summary>Observes each configured source and connects to the running owner during play.</summary>
         private void OnEnable()
-        { foreach (var source in _sources.Where(source => source != null).Distinct()) source.ConnectionChanged += SourcesChanged; if (Application.isPlaying) Reconnect(); }
+        {
+            foreach (var source in _sources.Where(source => source != null).Distinct()) source.ConnectionChanged += SourcesChanged;
+            BrickHost.CurrentChanged += Reconnect;
+            Reconnect();
+        }
         /// <summary>Marks provider sources changed and reconnects them during play.</summary>
         private void SourcesChanged() { _sourcesChanged = true; if (Application.isPlaying) Reconnect(); }
         /// <summary>Retries provider connection after independent scene startup callbacks.</summary>
         private void Start() { if (Application.isPlaying) Reconnect(); }
-        /// <summary>Checks periodically for replacement of the registry when its previous callbacks are unavailable.</summary>
-        private void Update()
-        {
-            if (Time.realtimeSinceStartupAsDouble < _nextCheck) return;
-            _nextCheck = Time.realtimeSinceStartupAsDouble + 0.5;
-            if (!ReferenceEquals(_registry, BrickHost.Current)) Reconnect();
-        }
         /// <summary>Connects to the running optional Settings service; never starts a brick or captures defaults.</summary>
         [Button("Reconnect provider")]
         public void Reconnect()
@@ -66,6 +62,12 @@ namespace Geurts.GameForge.Settings
                 if (_registry != null) _registry.Changed += Reconnect;
             }
             IForgeSettingsProviderRegistry service = null; _registry?.TryGet(out service);
+            if (service == null)
+            {
+                Release();
+                Status = "Settings provider is unavailable.";
+                return;
+            }
             bool sameService = ReferenceEquals(service, _service);
             if (sameService && !_sourcesChanged) return;
             _connecting = true;
@@ -73,7 +75,6 @@ namespace Geurts.GameForge.Settings
             {
                 if (sameService) ReleaseRegistrations(); else Release();
                 _sourcesChanged = false;
-                if (service == null) { Status = "Settings provider is unavailable."; return; }
                 foreach (var source in _providers.Keys.Where(source => source == null || !source.isActiveAndEnabled || !_sources.Contains(source)).ToArray())
                 { if (_providers[source] is IDisposable owned) { ReleaseOne(owned); _owned.Remove(owned); } _providers.Remove(source); }
                 var providers = new List<IForgeSettingsProvider>();
@@ -110,6 +111,13 @@ namespace Geurts.GameForge.Settings
         { try { resource.Dispose(); } catch (Exception error) { ForgeLog.Warning("Settings owner teardown failed: " + error.Message, FORGE_AUDIENCE.DEVELOPER, this, "Settings"); } }
         /// <summary>Unsubscribes from provider sources and the registry and releases this host's resources.</summary>
         private void OnDisable()
-        { foreach (var source in _sources.Where(source => source != null).Distinct()) source.ConnectionChanged -= SourcesChanged; if (_registry != null) _registry.Changed -= Reconnect; _registry = null; Release(); Status = "Provider stopped."; }
+        {
+            BrickHost.CurrentChanged -= Reconnect;
+            foreach (var source in _sources.Where(source => source != null).Distinct()) source.ConnectionChanged -= SourcesChanged;
+            if (_registry != null) _registry.Changed -= Reconnect;
+            _registry = null;
+            Release();
+            Status = "Provider stopped.";
+        }
     }
 }

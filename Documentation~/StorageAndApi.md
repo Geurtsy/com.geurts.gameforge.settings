@@ -1,4 +1,4 @@
-# Storage and API — 0.9.6
+# Storage and API — 0.9.7
 `SettingsService` owns one proposal, accepted desired state, effective owner readback and last known persisted state. `Snapshot()` returns immutable facets. `Stage` and `Reset` only edit the proposal; `ApplyAsync` validates the whole proposal, applies ordered independent units and saves accepted values. `Cancel` discards drafts. A successful runtime effect can remain Applied Not Saved after an I/O failure; `RetrySaveAsync` retries storage without replaying the effect.
 
 ## Help: Settings snapshots
@@ -24,7 +24,7 @@ Verify Stage/Cancel, Apply/save/reload and a conflicting alternate in isolation.
 
 
 
-`IForgeSettingsProviderRegistry`, `IForgeSettingsService`, `IForgeSettingsPresenter`, `IForgeSettingsPresets`, `IForgeSettingsFiles`, `IForgeSettingsCapture`, `IForgeSettingsActivation` and preset recovery contracts live in God 0.38.3. God and UI Foundations have no Settings implementation reference. An effect owner pairs a validated `ForgeSettingDescriptor` with `IForgeSettingAdapter` and registers an inert `SettingsProvider`. Dispose the registration token before its underlying owner.
+`IForgeSettingsProviderRegistry`, `IForgeSettingsService`, `IForgeSettingsPresenter`, `IForgeSettingsPresets`, `IForgeSettingsFiles`, `IForgeSettingsCapture`, `IForgeSettingsActivation` and preset recovery contracts live in God 0.49.0. God and UI Foundations have no Settings implementation reference. An effect owner pairs a validated `ForgeSettingDescriptor` with `IForgeSettingAdapter` and registers an inert `SettingsProvider`. Dispose the registration token before its underlying owner.
 
 An adapter declares supported activation timing, availability, pure preflight, actual readback and restoration. `SettingsValueAdapter` adapts an existing readable/writable property. `SettingsAppliedValue` supplies the reusable Inspector-wired receiver for ordinary game configuration. Next-scene and next-run values activate only when the game reports the matching successful boundary. `IForgeSettingsGroup` performs a coherent multi-field operation once; every member must share that coordinator and support restoration.
 
@@ -81,9 +81,9 @@ Trusted `ISettingsMigration` implementations run on detached supported documents
 ```json
 {
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.9.6",
+  "packageVersion": "0.9.7",
   "dependencies": {
-    "com.geurts.gameforge.god": "0.38.3",
+    "com.geurts.gameforge.god": "0.49.0",
     "com.unity.modules.uielements": "1.0.0",
     "com.unity.modules.terrain": "1.0.0",
     "com.unity.inputsystem": "1.20.0"
