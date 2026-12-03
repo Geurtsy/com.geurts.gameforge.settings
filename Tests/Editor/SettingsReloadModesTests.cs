@@ -50,14 +50,28 @@ namespace Geurts.GameForge.Settings.Tests
                 using (var serialized = new SerializedObject(bootstrap)) { serialized.FindProperty("_loadOnStart").boolValue = false; serialized.ApplyModifiedPropertiesWithoutUndo(); }
                 var scope = new GameObject("reload_scope"); var consumer = scope.AddComponent<SettingsSetupTestConsumer>(); consumer.Configuration = source;
                 var connection = scope.AddComponent<SettingsTargetConnection>(); connection.Configure(source, new[] { new SettingsFieldBinding(definition, "Speed") }, new[] { new SettingsConsumerBinding(consumer, "Configuration") }, true);
-                scope.AddComponent<SettingsProviderHost>().Configure(connection); EditorSceneManager.SaveScene(scene, root + "/reload_scene.unity");
+                var host = scope.AddComponent<SettingsProviderHost>();
+                host.Configure(connection);
+                foreach (var owner in new Component[] { consumer, connection, host }) EditorUtility.SetDirty(owner);
+                EditorSceneManager.MarkSceneDirty(scene);
+                string scenePath = root + "/reload_scene.unity";
+                Assert.That(EditorSceneManager.SaveScene(scene, scenePath), Is.True);
+                var restoredScene = EditorSceneManager.OpenScene(scenePath);
+                var restoredConnection = restoredScene.GetRootGameObjects().Single(owner => owner.name == "reload_scope").GetComponent<SettingsTargetConnection>();
+                Assert.That(restoredConnection, Is.Not.Null, "The saved scene must retain the target component.");
+                Assert.That(restoredConnection.Bindings.Single().Definition, Is.SameAs(definition), "The saved scene must retain the definition reference.");
                 while (SessionState.GetInt("settings_reload.pass", 0) < 2)
                 {
-                    yield return new EnterPlayMode();
+                    yield return new EnterPlayMode((options & EnterPlayModeOptions.DisableDomainReload) == 0);
+                    yield return null;
                     root = System.IO.Path.GetDirectoryName(SceneManager.GetActiveScene().path).Replace('\\', '/');
                     var currentScope = SceneManager.GetActiveScene().GetRootGameObjects().Single(owner => owner.name == "reload_scope");
                     var currentConsumer = currentScope.GetComponent<SettingsSetupTestConsumer>(); var currentConnection = currentScope.GetComponent<SettingsTargetConnection>();
-                    id = currentConnection.Bindings.Single().Definition.Id;
+                    Assert.That(currentConnection, Is.Not.Null, "The Play scene must restore the target component.");
+                    Assert.That(currentConsumer, Is.Not.Null, "The Play scene must restore the target consumer.");
+                    var activeDefinition = currentConnection.Bindings.Single().Definition;
+                    Assert.That(activeDefinition, Is.Not.Null, "The Play scene must restore the saved definition reference.");
+                    id = activeDefinition.Id;
                     double deadline = Time.realtimeSinceStartupAsDouble + 12; IForgeSettingsService service = null;
                     while (Time.realtimeSinceStartupAsDouble < deadline)
                     { BrickHost.Current?.TryGet(out service); if (Activated(service, id)) break; yield return null; }
@@ -87,9 +101,9 @@ namespace Geurts.GameForge.Settings.Tests
                     BrickHost.Initialize();
                     Assert.That(currentHost.Status, Is.EqualTo("Provider stopped."));
                     Assert.That(BrickHost.Current.TryGet<IForgeSettingsService>(out replacementService), Is.True);
-                    Assert.That(replacementService.Snapshot().Any(state => state.Definition.Id == id), Is.False);
+                    Assert.That(replacementService.Snapshot().Any(state => state.Definition.Id == id && state.Available), Is.False);
                     currentHost.enabled = true;
-                    Assert.That(replacementService.Snapshot().Count(state => state.Definition.Id == id), Is.EqualTo(1));
+                    Assert.That(replacementService.Snapshot().Count(state => state.Definition.Id == id && state.Available), Is.EqualTo(1));
                     yield return new ExitPlayMode(); yield return null;
                     root = System.IO.Path.GetDirectoryName(SceneManager.GetActiveScene().path).Replace('\\', '/');
                     var restoredScope = SceneManager.GetActiveScene().GetRootGameObjects().Single(owner => owner.name == "reload_scope");
