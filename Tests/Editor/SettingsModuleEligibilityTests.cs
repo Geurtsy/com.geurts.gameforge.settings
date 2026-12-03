@@ -28,6 +28,7 @@ namespace Geurts.GameForge.Settings.Tests
                 BrickHost.Initialize();
                 using (var panel = new SettingsPanelView())
                 {
+                    panel.BeginDraft();
                     const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
                     var nextCheck = typeof(SettingsPanelView).GetField("_nextCheck", flags);
                     var poll = (Action)typeof(SettingsPanelView).GetMethod("Poll", flags).CreateDelegate(typeof(Action), panel);
@@ -36,6 +37,9 @@ namespace Geurts.GameForge.Settings.Tests
                     Assert.That(setup.text, Is.EqualTo("Settings authoring is available."));
 
                     store.SetEnabled(SettingsBrick.PackageId, false);
+                    var commit = SettingsAuthoring.Commit(panel.Draft, null);
+                    Assert.That(commit.Succeeded, Is.False);
+                    Assert.That(commit.Issues.Any(issue => issue.Code == "module_disabled"), Is.True);
                     nextCheck.SetValue(panel, 0d);
                     poll();
                     Assert.That(setup.text, Does.Contain("Settings System is disabled"));
@@ -43,6 +47,8 @@ namespace Geurts.GameForge.Settings.Tests
                     Assert.That(panel.Root.Q<Button>("review_menu").enabledSelf, Is.False);
                     Assert.That(feedback.Results.SelectMany(result => result.Findings)
                         .Any(finding => finding.Section == "Auto Settings Menu" && finding.Message.Contains("Settings System is disabled")), Is.True);
+                    Assert.That(feedback.Results.SelectMany(result => result.Findings)
+                        .Any(finding => finding.Section == "Connections" && finding.Message.Contains("Settings System is disabled")), Is.True);
 
                     store.SetEnabled(SettingsBrick.PackageId, true);
                     nextCheck.SetValue(panel, 0d);
