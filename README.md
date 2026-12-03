@@ -8,9 +8,9 @@ See [release capabilities and supported AI usage](Documentation~/AIUsability.md)
 
 An explicit existing-provider review scans the authored Settings definitions at most once and retains the first exact match for each identity during that review. Missing definitions remain visible. See the [0.9.3 evidence](Documentation~/History/AIUsabilityValidation-0.9.3.json) for the earlier runtime snapshot measurements.
 
-This release requires **God 0.38.3**. Optional peer integrations retain their existing boundaries.
+This release requires **God 0.49.0**. Optional peer integrations retain their existing boundaries.
 
-**Version:** 0.9.6 preview · **Package:** com.geurts.gameforge.settings · **Unity:** 6000.6.3f1
+**Version:** 0.9.7 preview · **Package:** com.geurts.gameforge.settings · **Unity:** 6000.6.3f1
 
 ## Implemented scope
 
@@ -20,7 +20,7 @@ This implementation provides authored definitions, optional effect providers, sh
 
 ## Install and update
 
-This release requires the accompanying **God 0.38.3** neutral contracts and **Unity Input System 1.20.0**. Import licensed **Odin Inspector** and **Quantum Console** separately through their supported distributions. No vendor assets are redistributed. God is the only required Geurts brick. UI, Audio and Diagnostics remain optional; the URP integration assembly is conditional on URP 17 or later.
+This release requires the accompanying **God 0.49.0** neutral contracts and **Unity Input System 1.20.0**. Import licensed **Odin Inspector** and **Quantum Console** separately through their supported distributions. No vendor assets are redistributed. God is the only required Geurts brick. UI, Audio and Diagnostics remain optional; the URP integration assembly is conditional on URP 17 or later.
 
 Open **Tools > Geurts Game Forge > Game Forge God**, refresh the catalogue and install this brick. To update an installed copy, check for updates and use God's explicit Update action. A catalogue refresh alone does not update installed packages. Install only the verified immutable Git source. Source checkouts are authoring workspaces; push a candidate to Git and pin that commit in an isolated validation project while the consumer keeps its previous published version. Private repository access requires an authenticated Git client.
 
@@ -71,9 +71,9 @@ Use [Authoring](Documentation~/Authoring.md) for the Editor-only setup workflow 
 ```json
 {
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.9.6",
+  "packageVersion": "0.9.7",
   "dependencies": {
-    "com.geurts.gameforge.god": "0.38.3",
+    "com.geurts.gameforge.god": "0.49.0",
     "com.unity.modules.uielements": "1.0.0",
     "com.unity.modules.terrain": "1.0.0",
     "com.unity.inputsystem": "1.20.0"

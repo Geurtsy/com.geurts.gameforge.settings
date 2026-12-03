@@ -100,15 +100,21 @@ namespace Geurts.GameForge.Settings
                 }
             }
         }
-        /// <summary>Rechecks runtime ownership when this target connection becomes enabled.</summary>
-        private void OnEnable() { if (Application.isPlaying) { ReconnectRuntime(); if (_runtimeTarget == null) NotifyConnectionChanged(); } }
+        /// <summary>Observes registry replacement and checks runtime ownership when this target becomes enabled.</summary>
+        private void OnEnable()
+        {
+            BrickHost.CurrentChanged += ReconnectRuntime;
+            if (!Application.isPlaying) return;
+            ReconnectRuntime();
+            if (_runtimeTarget == null) NotifyConnectionChanged();
+        }
+
         /// <summary>Attempts early connection for the explicitly wired scene target during Play Mode startup.</summary>
-        private void Awake() { if (Application.isPlaying) ReconnectRuntime(); }
-        /// <summary>Rechecks readiness when the global registry instance changes during play.</summary>
-        private void Update() { if (Application.isPlaying && !ReferenceEquals(_registry, BrickHost.Current)) ReconnectRuntime(); }
+        private void Awake() => ReconnectRuntime();
         /// <summary>Prepares the target when a Settings provider registry becomes available and reports readiness.</summary>
         private void ReconnectRuntime()
         {
+            if (!Application.isPlaying || !isActiveAndEnabled) return;
             if (!ReferenceEquals(_registry, BrickHost.Current))
             { if (_registry != null) _registry.Changed -= ReconnectRuntime; _registry = BrickHost.Current; if (_registry != null) _registry.Changed += ReconnectRuntime; }
             if (_registry == null || !_registry.TryGet<IForgeSettingsProviderRegistry>(out _)) { ReleaseRuntime(); return; }
@@ -239,7 +245,14 @@ namespace Geurts.GameForge.Settings
             foreach (var release in _releaseLeases) release(); _releaseLeases.Clear(); Status = "Runtime target is not active.";
         }
         /// <summary>Disconnects registry observation, releases the runtime target and reports the connection change.</summary>
-        private void OnDisable() { if (_registry != null) _registry.Changed -= ReconnectRuntime; _registry = null; ReleaseRuntime(); NotifyConnectionChanged(); }
+        private void OnDisable()
+        {
+            BrickHost.CurrentChanged -= ReconnectRuntime;
+            if (_registry != null) _registry.Changed -= ReconnectRuntime;
+            _registry = null;
+            ReleaseRuntime();
+            NotifyConnectionChanged();
+        }
         /// <summary>Clears retained target-writer and private-copy ownership when Unity starts a new Play subsystem.</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetLeases() { _writers.Clear(); _copies.Clear(); }
