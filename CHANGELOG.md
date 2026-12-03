@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.10
+
+- Reuse each preset file fingerprint during listing and omit unused line annotations when loading settings XML.
+
 ## 0.9.9
 
 - Index projected input bindings by control or chord before checking for collisions. Preserve conflict order and Apply validation.

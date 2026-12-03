@@ -363,6 +363,7 @@ namespace Geurts.GameForge.Settings.Tests
             Register(First()); var created = _service.CreatePreset("Guarded", "Original", new[] { "game.first" });
             var selected = _service.ListPresets("Guarded", 0, 10).Single();
             string path = Path.Combine(_root, "Presets", created.Id.ToString("D") + ".xml");
+            Assert.That(selected.Fingerprint, Is.EqualTo(SettingsFileStore.Hash(File.ReadAllBytes(path))));
             var codec = new SettingsXmlCodec(); var document = codec.Decode(File.ReadAllBytes(path), "geurts.game", true); document.Description = "External change";
             byte[] external = codec.Encode(document); File.WriteAllBytes(path, external);
             Assert.Throws<InvalidOperationException>(() => _service.StagePreset(created.Id, selected.Fingerprint));
@@ -370,6 +371,9 @@ namespace Geurts.GameForge.Settings.Tests
             Assert.Throws<InvalidOperationException>(() => _service.DeletePreset(created.Id, true, selected.Fingerprint));
             Assert.Throws<InvalidOperationException>(() => _service.DuplicatePreset(created.Id, "Duplicate", selected.Fingerprint));
             Assert.Throws<InvalidOperationException>(() => _service.ExportPreset(created.Id, selected.Fingerprint));
+            var refreshed = _service.ListPresets("Guarded", 0, 10).Single();
+            Assert.That(refreshed.Fingerprint, Is.EqualTo(SettingsFileStore.Hash(external)));
+            Assert.That(codec.Decode(_service.ExportPreset(created.Id, refreshed.Fingerprint), "geurts.game", true).Description, Is.EqualTo("External change"));
             Assert.That(File.ReadAllBytes(path), Is.EqualTo(external)); Assert.That(_service.HasPending, Is.False); Assert.That(_calls, Is.Zero);
         }
 

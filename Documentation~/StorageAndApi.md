@@ -1,4 +1,4 @@
-# Storage and API — 0.9.9
+# Storage and API — 0.9.10
 `SettingsService` owns one proposal, accepted desired state, effective owner readback and last known persisted state. `Snapshot()` returns immutable facets. `Stage` and `Reset` only edit the proposal; `ApplyAsync` validates the whole proposal, applies ordered independent units and saves accepted values. `Cancel` discards drafts. A successful runtime effect can remain Applied Not Saved after an I/O failure; `RetrySaveAsync` retries storage without replaying the effect.
 
 ## Help: Settings snapshots
@@ -44,6 +44,8 @@ Player root: `Application.persistentDataPath/GeurtsGameForge/GameSettings`. Edit
 
 An explicit override equal to Default remains an override. Reset changes provenance. A partial preset stores the explicit selected identity set; selecting a category snapshots its current members. Future definitions are not silently added to that preset. The developer Default has an empty GUID, is generated from validated definitions and cannot be renamed, replaced or deleted.
 
+Preset listing fingerprints the exact file bytes once and exposes that fingerprint for selection and recovery, including for readable files with invalid XML. XML validation still applies the file, depth, node, attribute and text limits.
+
 ## Current-settings schema
 
 Schema 1 uses UTF-8 and invariant numbers. A minimal scalar override is:
@@ -81,7 +83,7 @@ Trusted `ISettingsMigration` implementations run on detached supported documents
 ```json
 {
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.9.9",
+  "packageVersion": "0.9.10",
   "dependencies": {
     "com.geurts.gameforge.god": "0.49.0",
     "com.unity.modules.uielements": "1.0.0",

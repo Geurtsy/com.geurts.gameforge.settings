@@ -28,7 +28,12 @@ namespace Geurts.GameForge.Settings
             foreach (string file in _store.PresetFiles())
             {
                 ForgeSettingsPreset metadata; string fingerprint = null;
-                try { byte[] bytes = _store.Read(file); fingerprint = SettingsFileStore.Hash(bytes); var document = DecodePreset(file, bytes); metadata = Metadata(document, SettingsFileStore.Hash(bytes)); }
+                try
+                {
+                    byte[] bytes = _store.Read(file);
+                    fingerprint = SettingsFileStore.Hash(bytes);
+                    metadata = Metadata(DecodePreset(file, bytes), fingerprint);
+                }
                 catch (Exception error) { metadata = new ForgeSettingsPreset(Guid.Parse(Path.GetFileNameWithoutExtension(file)), "Unreadable preset", "Repair or restore this file before using it.", false, error.Message, fingerprint); }
                 yield return metadata;
             }
