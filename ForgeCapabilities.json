@@ -125,7 +125,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Exact Git-resolved Windows Editor authoring and integration checks plus a scoped Settings feedback performance comparison, with zero-diagnostic compiler qualification.",
+    "scope": "Exact Unity 6000.6.10f1 Settings authoring refresh, current commit guards, owner recipe, zero-diagnostic closure and older God eligibility qualification.",
     "unverified": [
       "Player rendering, device audio, physical input and consumer adoption were outside this Editor scope."
     ]
