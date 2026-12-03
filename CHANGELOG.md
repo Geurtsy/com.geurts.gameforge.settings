@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.11
+
+- Check committed Unity metadata in the existing release job using the shared Commandments action.
+- Requalify the exact Git package in the shared Unity 6000.6.10f1 Editor fixture.
+
 ## 0.9.10
 
 - Reuse each preset file fingerprint during listing and omit unused line annotations when loading settings XML.
