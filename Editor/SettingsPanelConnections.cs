@@ -20,7 +20,8 @@ namespace Geurts.GameForge.Settings.Editor
             var area = ClearArea(1); var card = Section(area, 1, "Target and provider", "Connections"); card.Add(Text("Connections", "forge-eyebrow"));
             if (_draft == null) { card.Add(Text("Create or select a setting in Your Settings first.")); card.Add(new Button(() => ShowArea(0)) { text = "Your Settings" }); return; }
             var draft = _draft;
-            _setupEligibilityLabel = Text(SetupEligibility()?.ToString() ?? "Settings authoring is available.", "forge-secondary");
+            _setupEligibilityIssue = SetupEligibility();
+            _setupEligibilityLabel = Text(_setupEligibilityIssue?.ToString() ?? "Settings authoring is available.", "forge-secondary");
             _setupEligibilityLabel.name = "setup_eligibility";
             card.Add(_setupEligibilityLabel);
             card.Add(Text("2. Choose what this setting controls. Select a provider scope so setup can create and register the connection for you."));

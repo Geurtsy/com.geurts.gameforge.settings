@@ -27,13 +27,21 @@ namespace Geurts.GameForge.Settings.Editor
         /// <returns>The SettingsSetupReview result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static SettingsSetupReview ReviewMetadata(SettingsSetupDraft draft)
             => Review(draft, false);
+        /// <summary>Reviews panel feedback against the current setup eligibility observation.</summary>
+        internal static SettingsSetupReview ReviewMetadata(SettingsSetupDraft draft, ForgeAuthoringIssue setupIssue)
+            => Review(draft, false, setupIssue);
+
         /// <summary>Builds a read-only setup plan and checks provider metadata only when requested.</summary>
         private static SettingsSetupReview Review(SettingsSetupDraft draft, bool inspectProviders)
+            => Review(draft, inspectProviders, ForgeSettingsAuthoring.MutationIssue() ??
+                ForgeSettingsAuthoring.ModuleIssue(SettingsBrick.PackageId, new Version(0, 5, 0)));
+
+        /// <summary>Checks draft inputs against the supplied eligibility result and inspects providers only on request.</summary>
+        private static SettingsSetupReview Review(SettingsSetupDraft draft, bool inspectProviders, ForgeAuthoringIssue setupIssue)
         {
             var review = new SettingsSetupReview();
             void Issue(string code, string message, string action, UnityEngine.Object context = null) => review.Issues.Add(new ForgeAuthoringIssue(code, message, action, context));
-            var blocked = ForgeSettingsAuthoring.MutationIssue() ?? ForgeSettingsAuthoring.ModuleIssue(SettingsBrick.PackageId, new Version(0, 5, 0));
-            if (blocked != null) review.Issues.Add(blocked);
+            if (setupIssue != null) review.Issues.Add(setupIssue);
             if (draft == null || draft.IsDisposed) { Issue("draft_missing", "Start a setting draft first.", "Choose Create Setting."); return review; }
             try
             {

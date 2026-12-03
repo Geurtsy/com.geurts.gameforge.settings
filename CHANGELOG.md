@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.6
+
+- Share Settings authoring eligibility between setup, menu controls and findings during a refresh. God 0.48.22 and newer perform one common foundation check.
+- Retain the existing eligibility path on older supported God versions and recheck live guards before authoring changes.
+
 ## 0.9.5
 
 - Apply Settings Editor feedback only when shared validation produces a new snapshot, including feedback for inactive tabs.

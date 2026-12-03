@@ -84,10 +84,19 @@ namespace Geurts.GameForge.Settings.Editor
         /// <param name="draft">Caller-supplied SettingsSetupDraft input selecting the draft for this operation.</param>
         /// <returns>The IEnumerable&lt;ForgeAuthoringObjectResult&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static IEnumerable<ForgeAuthoringObjectResult> Draft(SettingsSetupDraft draft)
+            => Draft(draft, null, false);
+
+        /// <summary>Checks panel draft feedback using the observed setup eligibility.</summary>
+        internal static IEnumerable<ForgeAuthoringObjectResult> Draft(SettingsSetupDraft draft, ForgeAuthoringIssue setupIssue)
+            => Draft(draft, setupIssue, true);
+
+        /// <summary>Classifies metadata findings for each affected authoring area.</summary>
+        private static IEnumerable<ForgeAuthoringObjectResult> Draft(SettingsSetupDraft draft, ForgeAuthoringIssue setupIssue, bool useObservation)
         {
             if (draft == null || draft.IsDisposed) { yield return new ForgeAuthoringObjectResult("Setting draft", FORGE_AUTHORING_STATE.NOT_CHECKED, detail: "Create or select a setting first."); yield break; }
+            var review = useObservation ? SettingsAuthoring.ReviewMetadata(draft, setupIssue) : SettingsAuthoring.ReviewMetadata(draft);
             yield return new ForgeAuthoringObjectResult(draft.Definition.Label, FORGE_AUTHORING_STATE.CHECKED,
-                SettingsAuthoring.ReviewMetadata(draft).Issues.Select(issue => ForgeAuthoringFinding.FromIssue(
+                review.Issues.Select(issue => ForgeAuthoringFinding.FromIssue(
                     issue.Code.StartsWith("asset_", StringComparison.Ordinal) || issue.Code.StartsWith("saved_", StringComparison.Ordinal) || issue.Code.StartsWith("id_", StringComparison.Ordinal) || issue.Code == "setup_invalid" ? "Your Settings/Advanced" : issue.Code.StartsWith("catalogue_", StringComparison.Ordinal) || issue.Code.StartsWith("definition_", StringComparison.Ordinal) ? "Your Settings" : "Connections", issue.Code, issue)));
         }
     }
