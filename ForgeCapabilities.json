@@ -125,7 +125,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Exact Unity 6000.6.10f1 Settings authoring refresh, current commit guards, owner recipe, zero-diagnostic closure and older God eligibility qualification.",
+    "scope": "Unity 6000.6.10f1 exact Git scene lifecycle and all four Play Mode reload configurations, compliance, executable recipe and default compiler diagnostics.",
     "unverified": [
       "Player rendering, device audio, physical input and consumer adoption were outside this Editor scope."
     ]

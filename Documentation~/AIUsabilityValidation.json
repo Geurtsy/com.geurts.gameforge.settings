@@ -1,10 +1,11 @@
 {
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.9.6",
+  "packageVersion": "0.9.7",
+  "testedSourceCommit": "412fea03abf490a7d68040f2d5d4c3911c80abd9",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "1dd30b3a93b8ccfb7fa842ff38bc8c5aa3786704",
-  "commandmentsVersion": "0.81.75",
-  "commandmentsCommit": "fb983976b3f3cdaa0c602648a34c99ab127e4fdc",
+  "commandmentsVersion": "0.81.81",
+  "commandmentsCommit": "9e0ba8d505d52939a79461e86483637460798550",
+  "publicationReady": true,
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.compatibility",
@@ -15,17 +16,17 @@
     },
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.48.22",
+      "version": "0.49.0",
       "source": "git",
-      "commit": "331a69140cd2277bb94f9bd7ddd58e2381416b31",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#331a69140cd2277bb94f9bd7ddd58e2381416b31"
+      "commit": "93f20e354820331be2a2670d1f32f17609ece239",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#93f20e354820331be2a2670d1f32f17609ece239"
     },
     {
       "packageId": "com.geurts.gameforge.settings",
-      "version": "0.9.6",
+      "version": "0.9.7",
       "source": "git",
-      "commit": "1dd30b3a93b8ccfb7fa842ff38bc8c5aa3786704",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#1dd30b3a93b8ccfb7fa842ff38bc8c5aa3786704"
+      "commit": "412fea03abf490a7d68040f2d5d4c3911c80abd9",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#412fea03abf490a7d68040f2d5d4c3911c80abd9"
     },
     {
       "packageId": "com.geurts.gameforge.userinterface",
@@ -35,7 +36,7 @@
       "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#85bdab1e152eb05cb7458c1ab9d871bc50572edf"
     }
   ],
-  "preparedLocalDependencies": {
+  "localDependencyProfile": {
     "com.unity.inputsystem": "1.20.3-geurts.1",
     "com.unity.render-pipelines.core": "17.6.3-geurts.1",
     "com.unity.render-pipelines.universal": "17.6.2-geurts.1",
@@ -43,20 +44,11 @@
     "com.unity.test-framework": "1.8.1-geurts.1",
     "com.unity.ugui": "2.6.3-geurts.1"
   },
-  "passed": 20,
+  "passed": 17,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
-    "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences",
-    "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.CompatibleLocalFoundationDoesNotRequireCopilotRoutesGuideOrGameDesign",
-    "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.ConsecutiveInspectionsObserveCurrentDirectoryCase",
-    "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.ExactByteReadPreservesBomAndRejectsTraversalAndOversize",
-    "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.ExactByteReadPreservesEmptyAndMaximumLengthSnapshots",
-    "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.IncompatibleApiAndMalformedBootstrapDelegationAreRejected",
-    "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.MissingSetupContractIsActionableAndInspectionWritesNothing",
-    "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.WrongCompatibilityOwnerRejectsTheNewSetupContract",
     "Geurts.GameForge.Examples.Tests.SettingsIntegrationRecipeTests.ReviewedSettingPersistsWithoutImplicitApplication",
-    "Geurts.GameForge.Settings.Tests.SettingsAutomaticSetupTests.PanelCreatesConnectedSettingsThroughItsReviewControls",
     "Geurts.GameForge.Settings.Tests.SettingsBeginnerWindowTests.PanelControlsCreateNumericSettingAndWireScriptableObjectWithoutCode",
     "Geurts.GameForge.Settings.Tests.SettingsComplianceTests.ClosedSectionAndInactiveTabRefreshThroughNativeSerializedObjectEvents",
     "Geurts.GameForge.Settings.Tests.SettingsComplianceTests.MetadataReviewCannotAuthorizeACommitOrInvokeProviderFactories",
@@ -66,7 +58,13 @@
     "Geurts.GameForge.Settings.Tests.SettingsComplianceTests.ProviderBrowserRequiresExplicitInspectionAndReleasesOnlyItsLease",
     "Geurts.GameForge.Settings.Tests.SettingsComplianceTests.TabSwitchesAndCreateGuiRetainActualControlsAndPinnedReviewOwnership",
     "Geurts.GameForge.Settings.Tests.SettingsModuleEligibilityTests.InstalledMissingIncompatibleDisabledAndMalformedEvidenceRemainDistinct",
-    "Geurts.GameForge.Settings.Tests.SettingsModuleEligibilityTests.PanelPollObservesSettingsPreferenceChangesAcrossAuthoringAreas"
+    "Geurts.GameForge.Settings.Tests.SettingsModuleEligibilityTests.PanelPollObservesSettingsPreferenceChangesAcrossAuthoringAreas",
+    "Geurts.GameForge.Settings.Tests.SettingsReloadModesTests.BothReloadsDisabled",
+    "Geurts.GameForge.Settings.Tests.SettingsReloadModesTests.DomainReloadDisabled",
+    "Geurts.GameForge.Settings.Tests.SettingsReloadModesTests.NormalReload",
+    "Geurts.GameForge.Settings.Tests.SettingsReloadModesTests.SceneReloadDisabled",
+    "Geurts.GameForge.Settings.Tests.SettingsSceneProviderTests.CameraOwnershipAndExternalChangesRemainDistinct(False)",
+    "Geurts.GameForge.Settings.Tests.SettingsSceneProviderTests.CameraOwnershipAndExternalChangesRemainDistinct(True)"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -87,8 +85,8 @@
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
     "diagnostics": 0,
     "inputsUnchanged": true,
-    "verifiedInputCount": 4158,
-    "sourceCount": 3688,
+    "verifiedInputCount": 4157,
+    "sourceCount": 3687,
     "assemblies": [
       {
         "assembly": "UnityEngine.TestRunner",
@@ -146,7 +144,7 @@
         "sourceCount": 1,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF96/Library/ImmutablePackage.ruleset\""
+          "-ruleset:\"F:/Projects/GFSF97/Library/ImmutablePackage.ruleset\""
         ],
         "diagnostics": 0
       },
@@ -155,7 +153,7 @@
         "sourceCount": 17,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF96/Library/ImmutablePackage.ruleset\""
+          "-ruleset:\"F:/Projects/GFSF97/Library/ImmutablePackage.ruleset\""
         ],
         "diagnostics": 0
       },
@@ -215,7 +213,7 @@
         "sourceCount": 8,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF96/Library/ImmutablePackage.ruleset\""
+          "-ruleset:\"F:/Projects/GFSF97/Library/ImmutablePackage.ruleset\""
         ],
         "diagnostics": 0
       },
@@ -268,7 +266,7 @@
         "sourceCount": 70,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF96/Library/ImmutablePackage.ruleset\""
+          "-ruleset:\"F:/Projects/GFSF97/Library/ImmutablePackage.ruleset\""
         ],
         "diagnostics": 0
       },
@@ -321,7 +319,7 @@
         "sourceCount": 4,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF96/Library/ImmutablePackage.ruleset\""
+          "-ruleset:\"F:/Projects/GFSF97/Library/ImmutablePackage.ruleset\""
         ],
         "diagnostics": 0
       },
@@ -330,7 +328,7 @@
         "sourceCount": 2,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF96/Library/ImmutablePackage.ruleset\""
+          "-ruleset:\"F:/Projects/GFSF97/Library/ImmutablePackage.ruleset\""
         ],
         "diagnostics": 0
       },
@@ -339,7 +337,7 @@
         "sourceCount": 1,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF96/Library/ImmutablePackage.ruleset\""
+          "-ruleset:\"F:/Projects/GFSF97/Library/ImmutablePackage.ruleset\""
         ],
         "diagnostics": 0
       },
@@ -348,7 +346,7 @@
         "sourceCount": 1,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF96/Library/ImmutablePackage.ruleset\""
+          "-ruleset:\"F:/Projects/GFSF97/Library/ImmutablePackage.ruleset\""
         ],
         "diagnostics": 0
       },
@@ -357,7 +355,7 @@
         "sourceCount": 1,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF96/Library/ImmutablePackage.ruleset\""
+          "-ruleset:\"F:/Projects/GFSF97/Library/ImmutablePackage.ruleset\""
         ],
         "diagnostics": 0
       },
@@ -366,7 +364,7 @@
         "sourceCount": 1,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF96/Library/ImmutablePackage.ruleset\""
+          "-ruleset:\"F:/Projects/GFSF97/Library/ImmutablePackage.ruleset\""
         ],
         "diagnostics": 0
       },
@@ -489,7 +487,7 @@
         "sourceCount": 1,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF96/Library/ImmutablePackage.ruleset\""
+          "-ruleset:\"F:/Projects/GFSF97/Library/ImmutablePackage.ruleset\""
         ],
         "diagnostics": 0
       },
@@ -653,7 +651,7 @@
       },
       {
         "assembly": "Geurts.GameForge.Settings.Editor.Tests",
-        "sourceCount": 20,
+        "sourceCount": 19,
         "ownerSources": [
           "Tools~/Examples/AutomationExample.cs",
           "Tools~/Examples/GameIntegrationRecipe.cs",
@@ -772,110 +770,26 @@
         "diagnostics": 0
       }
     ],
-    "testedSourceCommit": "1dd30b3a93b8ccfb7fa842ff38bc8c5aa3786704"
+    "testedSourceCommit": "412fea03abf490a7d68040f2d5d4c3911c80abd9"
   },
-  "publicationReady": true,
   "summaryAudit": {
     "files": 81,
     "missingSummaries": 0,
     "syntaxErrors": 0
   },
-  "settingsPanelPollPerformance": {
-    "scope": "Complete warmed Settings panel availability polls with one open unsaved draft and the menu tab selected. UI Foundations 0.15.3 is installed and its live bridge is verified. Both profiles use the same God candidate, documentation and local Unity dependency versions, plus 48 sibling directories under each of three project folders. Three samples per condition run four polls, with time and current-thread GC.Alloc events collected separately. The invalidated condition invalidates feedback before every poll.",
-    "baselineSettingsCommit": "fbcb0b3078da993397ee9e477f78e46943ce3a00",
-    "probeSha256": "5cb4597d6b8b539d37273ced0fa307a201ec5eb4ac3b42970c1e531200af20a7",
-    "baseline": {
-      "version": "0.9.5",
-      "count": 4,
-      "frequency": 10000000,
-      "positiveControl": 7,
-      "idle": {
-        "elapsed": [
-          6433773,
-          7006911,
-          6998557
-        ],
-        "events": [
-          250112,
-          250112,
-          250112
-        ],
-        "medianMillisecondsPerPoll": 174.963925,
-        "medianEvents": 250112
-      },
-      "dirty": {
-        "elapsed": [
-          12953279,
-          11944087,
-          12617158
-        ],
-        "events": [
-          504356,
-          504356,
-          504357
-        ],
-        "medianMillisecondsPerPoll": 315.42895,
-        "medianEvents": 504356
-      }
-    },
-    "candidate": {
-      "version": "0.9.6",
-      "count": 4,
-      "frequency": 10000000,
-      "positiveControl": 7,
-      "idle": {
-        "elapsed": [
-          2359286,
-          2185638,
-          2233039
-        ],
-        "events": [
-          131461,
-          131460,
-          131460
-        ],
-        "medianMillisecondsPerPoll": 55.825975,
-        "medianEvents": 131460
-      },
-      "dirty": {
-        "elapsed": [
-          2901417,
-          2524680,
-          2601730
-        ],
-        "events": [
-          135588,
-          135588,
-          135588
-        ],
-        "medianMillisecondsPerPoll": 65.04325,
-        "medianEvents": 135588
-      }
-    }
-  },
-  "olderGodFallback": {
-    "god": {
-      "packageId": "com.geurts.gameforge.god",
-      "version": "0.48.21",
-      "source": "git",
-      "commit": "ea50796709ec2883f2e21987f1c913a619012152",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#ea50796709ec2883f2e21987f1c913a619012152"
-    },
-    "settings": {
-      "packageId": "com.geurts.gameforge.settings",
-      "version": "0.9.6",
-      "source": "git",
-      "commit": "1dd30b3a93b8ccfb7fa842ff38bc8c5aa3786704",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#1dd30b3a93b8ccfb7fa842ff38bc8c5aa3786704"
-    },
-    "scope": "Unity Editor with optional UI Foundations and rendering absent.",
-    "passedTests": [
-      "Geurts.GameForge.Examples.Tests.SettingsIntegrationRecipeTests.ReviewedSettingPersistsWithoutImplicitApplication",
-      "Geurts.GameForge.Settings.Tests.SettingsBeginnerWindowTests.PanelControlsCreateNumericSettingAndWireScriptableObjectWithoutCode",
-      "Geurts.GameForge.Settings.Tests.SettingsModuleEligibilityTests.InstalledMissingIncompatibleDisabledAndMalformedEvidenceRemainDistinct",
-      "Geurts.GameForge.Settings.Tests.SettingsModuleEligibilityTests.PanelPollObservesSettingsPreferenceChangesAcrossAuthoringAreas"
+  "registryLifecycle": {
+    "sourceComparison": "Removed one Unity Update method from each of SettingsProviderHost and SettingsTargetConnection.",
+    "baselineCommit": "4ed21039cd7a3c5d3499d4cbdd08ea0f7fa0e7f0",
+    "removedFrameCallbacks": 2,
+    "passedReloadModes": [
+      "Geurts.GameForge.Settings.Tests.SettingsReloadModesTests.BothReloadsDisabled",
+      "Geurts.GameForge.Settings.Tests.SettingsReloadModesTests.DomainReloadDisabled",
+      "Geurts.GameForge.Settings.Tests.SettingsReloadModesTests.NormalReload",
+      "Geurts.GameForge.Settings.Tests.SettingsReloadModesTests.SceneReloadDisabled"
     ],
-    "sharedCompileSymbol": false
+    "scope": "Each reload-mode test passes through two Unity Play Mode sessions, verifies registry loss restores the authored reference, verifies immediate rebinding with exactly one registration after registry replacement, and exercises disabling and re-enabling both scene owners."
   },
-  "scope": "Exact Git-resolved disposable Windows Editor qualification for God and Settings. Covers current readiness, combined eligibility, nonvisual UI refresh and save guards, and both supported game integration recipes."
+  "unverified": [
+    "Standalone builds, consumer frame-time and consumer adoption are outside this lifecycle fixture."
+  ]
 }
