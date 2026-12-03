@@ -77,7 +77,7 @@ namespace Geurts.GameForge.Settings
                         throw new InvalidDataException("XML depth, node, attribute or text limit exceeded.");
             }
             XDocument xml;
-            using (var reader = XmlReader.Create(new StringReader(text), settings)) xml = XDocument.Load(reader, LoadOptions.SetLineInfo);
+            using (var reader = XmlReader.Create(new StringReader(text), settings)) xml = XDocument.Load(reader);
             if (xml.Declaration?.Encoding != null && !string.Equals(xml.Declaration.Encoding, "utf-8", StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Use UTF-8 XML; conversion requires explicit import.");
             XElement root = xml.Root;
             if (root == null || root.Name != (preset ? "GeurtsSettingsPreset" : "GeurtsSettings")) throw new InvalidDataException("Unexpected settings document kind.");

@@ -102,7 +102,10 @@ namespace Geurts.GameForge.Settings.Tests
                     string path = "Presets/" + preset.Id.ToString("D") + ".xml"; byte[] damaged = { 0, 1, 2, 3 }; File.WriteAllBytes(store.Resolve(path), damaged);
                     string backup = service.PresetBackups(preset.Id).Single();
                     Assert.Throws<InvalidOperationException>(() => service.RestorePreset(preset.Id, backup, "stale"));
-                    service.RestorePreset(preset.Id, backup, SettingsFileStore.Hash(damaged));
+                    var listed = service.ListPresets("Unreadable preset", 0, 10).Single();
+                    Assert.That(listed.Id, Is.EqualTo(preset.Id));
+                    Assert.That(listed.Fingerprint, Is.EqualTo(SettingsFileStore.Hash(damaged)));
+                    service.RestorePreset(preset.Id, backup, listed.Fingerprint);
                     Assert.That(service.ListPresets("First", 0, 10).Single().Id, Is.EqualTo(preset.Id));
                     Assert.That(store.Read("CurrentSettings.xml"), Is.Null);
                     Assert.That(Directory.GetFiles(Path.Combine(root, "Recovery")).Any(file => File.ReadAllBytes(file).SequenceEqual(damaged)), Is.True);

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.9.9",
+  "packageVersion": "0.9.10",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -125,7 +125,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Unity 6000.6.10f1 exact Git input collision ordering and performance, native input ownership and Apply, owning integration recipe and default compiler diagnostics.",
+    "scope": "Unity 6000.6.10f1 exact Git settings storage, preset listing performance, exact-byte fingerprints and guarded recovery, owning integration recipe and default compiler diagnostics.",
     "unverified": [
       "Player rendering, device audio, physical input and consumer adoption were outside this Editor scope."
     ]
