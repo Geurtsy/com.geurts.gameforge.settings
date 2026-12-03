@@ -16,10 +16,13 @@ namespace Geurts.GameForge.Settings.Editor
         /// <summary>Builds the target, provider and review controls for the current draft.</summary>
         private void BuildConnections()
         {
+            _setupEligibilityLabel = null;
             var area = ClearArea(1); var card = Section(area, 1, "Target and provider", "Connections"); card.Add(Text("Connections", "forge-eyebrow"));
             if (_draft == null) { card.Add(Text("Create or select a setting in Your Settings first.")); card.Add(new Button(() => ShowArea(0)) { text = "Your Settings" }); return; }
             var draft = _draft;
-            var eligibility = Text(SetupEligibility()?.ToString() ?? "Settings authoring is available.", "forge-secondary"); eligibility.name = "setup_eligibility"; card.Add(eligibility);
+            _setupEligibilityLabel = Text(SetupEligibility()?.ToString() ?? "Settings authoring is available.", "forge-secondary");
+            _setupEligibilityLabel.name = "setup_eligibility";
+            card.Add(_setupEligibilityLabel);
             card.Add(Text("2. Choose what this setting controls. Select a provider scope so setup can create and register the connection for you."));
             if (SettingsAdapters.Create(draft.Definition.Adapter) != null && draft.ExistingProvider == null) card.Add(Text("This built-in setting already has its engine effect. Choose its runtime catalogue, then review setup."));
             else

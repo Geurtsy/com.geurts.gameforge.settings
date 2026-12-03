@@ -34,6 +34,9 @@ namespace Geurts.GameForge.Settings.Editor
         private readonly Image[] _tabIcons = new Image[3];
         private IVisualElementScheduledItem _feedbackWork;
         private bool _refreshingFeedback;
+        private IReadOnlyList<ForgeAuthoringObjectResult> _displayedFeedback;
+        private Label _setupEligibilityLabel;
+        private static readonly Version MinimumSettingsAuthoringVersion = new Version(0, 5, 0);
         private string _lastSetupEligibility;
         private static readonly string[] _areaNames = { "Your Settings", "Connections", "Auto Settings Menu" };
         /// <summary>Creates the beginner Settings view and subscribes to the Editor events it owns.</summary>
@@ -210,15 +213,36 @@ namespace Geurts.GameForge.Settings.Editor
         /// <summary>Periodically refreshes authoring availability and reports changes to the current view.</summary>
         private void Poll()
         {
-            if (_disposed || EditorApplication.timeSinceStartup < _nextCheck) return; _nextCheck = EditorApplication.timeSinceStartup + 0.5;
+            if (_disposed) return;
+            double now = EditorApplication.timeSinceStartup;
+            if (now < _nextCheck) return;
+            _nextCheck = now + 0.5;
+
             RefreshEligibility();
-            var issue = SetupEligibility(); _reviewRoot?.Q<Button>("create_and_connect")?.SetEnabled(issue == null && _review?.CanCommit == true);
-            string setup = issue?.ToString(); if (setup != _lastSetupEligibility) { _lastSetupEligibility = setup; _validation.Invalidate(); }
+            var issue = SetupEligibility();
+            if (_review != null)
+            {
+                var commit = _reviewRoot.Q<Button>("create_and_connect");
+                bool canCommit = issue == null && _review.CanCommit;
+                if (commit != null && commit.enabledSelf != canCommit) commit.SetEnabled(canCommit);
+            }
+
+            string setup = issue?.ToString();
+            if (setup != _lastSetupEligibility)
+            {
+                _lastSetupEligibility = setup;
+                _validation.Invalidate();
+            }
+            if (_setupEligibilityLabel != null)
+            {
+                string message = setup ?? "Settings authoring is available.";
+                if (_setupEligibilityLabel.text != message) _setupEligibilityLabel.text = message;
+            }
+
             RefreshFeedback();
-            var label = _areas[1].Q<Label>("setup_eligibility"); if (label != null) label.text = issue?.ToString() ?? "Settings authoring is available.";
         }
         /// <summary>Checks the shared mutation guard and the Settings module prerequisite.</summary>
-        private static ForgeAuthoringIssue SetupEligibility() => ForgeSettingsAuthoring.MutationIssue() ?? ForgeSettingsAuthoring.ModuleIssue(SettingsBrick.PackageId, new Version(0, 5, 0));
+        private static ForgeAuthoringIssue SetupEligibility() => ForgeSettingsAuthoring.MutationIssue() ?? ForgeSettingsAuthoring.ModuleIssue(SettingsBrick.PackageId, MinimumSettingsAuthoringVersion);
         /// <summary>Unbinds draft fields and releases the temporary serialized object and inspector.</summary>
         private void ReleaseInspector() { _areas[0].Unbind(); _serialized?.Dispose(); _serialized = null; if (_inspector != null) UnityEngine.Object.DestroyImmediate(_inspector); _inspector = null; }
         /// <summary>Shows the latest operation status using the shared theme text color.</summary>
@@ -245,20 +269,31 @@ namespace Geurts.GameForge.Settings.Editor
         }
         /// <summary>Coalesces validation events into one queued feedback refresh.</summary>
         private void ScheduleFeedback() { if (_disposed || _feedbackWork != null || _refreshingFeedback) return; _feedbackWork = Root.schedule.Execute(() => { _feedbackWork = null; RefreshFeedback(); }); }
-        /// <summary>Refreshes tab summaries and all authoring sections from the current validation cache.</summary>
+        /// <summary>Applies each new shared validation snapshot to tab summaries and authoring sections.</summary>
         private void RefreshFeedback()
         {
             if (_disposed || _refreshingFeedback) return; _refreshingFeedback = true;
             try
             {
-                for (int i = 0; i < _areaNames.Length; i++) { var summary = _validation.Summary(_areaNames[i]); _tabSummaries[i].text = summary.Text; _tabIcons[i].image = ForgeAuthoringPresentation.Icon(summary.Severity); }
-                foreach (var sections in _sections) foreach (var section in sections) section.Refresh();
+                // The shared validator publishes a new immutable result snapshot only after invalidation.
+                var feedback = _validation.Results;
+                if (ReferenceEquals(_displayedFeedback, feedback)) return;
+
+                for (int i = 0; i < _areaNames.Length; i++)
+                {
+                    var summary = _validation.Summary(_areaNames[i]);
+                    _tabSummaries[i].text = summary.Text;
+                    _tabIcons[i].image = ForgeAuthoringPresentation.Icon(summary.Severity);
+                }
+                foreach (var sections in _sections)
+                    foreach (var section in sections) section.Refresh();
+                _displayedFeedback = feedback;
             }
             finally { _refreshingFeedback = false; }
         }
         /// <summary>Releases this owner&apos;s subscriptions, views and disposable resources; repeated cleanup retains unrelated state.</summary>
         public void Dispose()
-        { if (_disposed) return; _disposed = true; InvalidateAutomaticSetup(); EditorApplication.update -= Poll; EditorApplication.projectChanged -= ProjectChanged; AssemblyReloadEvents.beforeAssemblyReload -= Dispose; EditorApplication.quitting -= Dispose; _previewWork?.Pause(); _feedbackWork?.Pause(); _preview?.Dispose(); ReleaseInspector(); foreach (var sections in _sections) foreach (var section in sections) section.Dispose(); _validation.Invalidated -= ScheduleFeedback; _validation.Dispose(); _draft?.Dispose(); _draft = null; Root.RemoveFromHierarchy(); }
+        { if (_disposed) return; _disposed = true; InvalidateAutomaticSetup(); EditorApplication.update -= Poll; EditorApplication.projectChanged -= ProjectChanged; AssemblyReloadEvents.beforeAssemblyReload -= Dispose; EditorApplication.quitting -= Dispose; _previewWork?.Pause(); _feedbackWork?.Pause(); _preview?.Dispose(); ReleaseInspector(); foreach (var sections in _sections) foreach (var section in sections) section.Dispose(); _validation.Invalidated -= ScheduleFeedback; _validation.Dispose(); _displayedFeedback = null; _setupEligibilityLabel = null; _draft?.Dispose(); _draft = null; Root.RemoveFromHierarchy(); }
         /// <summary>Appends a themed content container to an existing view.</summary>
         private static VisualElement Card(VisualElement parent) { var card = new VisualElement(); card.AddToClassList("forge-card"); parent.Add(card); return card; }
         /// <summary>Creates a wrapping label with optional shared theme styling.</summary>

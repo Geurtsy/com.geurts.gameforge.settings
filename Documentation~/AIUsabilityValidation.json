@@ -1,17 +1,17 @@
 {
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.9.4",
+  "packageVersion": "0.9.5",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "f4942e0eb401ced4924e6b7986386f5b53a26cf5",
-  "commandmentsVersion": "0.81.39",
-  "commandmentsCommit": "5519e5c783832bb1394594b3354b4d786182b478",
+  "testedSourceCommit": "726368155a2f625835ec2b5f7faa61c300daeb35",
+  "commandmentsVersion": "0.81.73",
+  "commandmentsCommit": "0444be4342027bae20839a11327cfac40797fc84",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.settings",
-      "version": "0.9.4",
+      "version": "0.9.5",
       "source": "git",
-      "commit": "f4942e0eb401ced4924e6b7986386f5b53a26cf5",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#f4942e0eb401ced4924e6b7986386f5b53a26cf5"
+      "commit": "726368155a2f625835ec2b5f7faa61c300daeb35",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#726368155a2f625835ec2b5f7faa61c300daeb35"
     },
     {
       "packageId": "com.geurts.gameforge.god",
@@ -33,11 +33,12 @@
     "com.unity.render-pipelines.core": "17.6.3-geurts.1",
     "com.unity.shadergraph": "17.6.1-geurts.1"
   },
-  "passed": 64,
+  "passed": 11,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
     "Geurts.GameForge.Examples.Tests.SettingsIntegrationRecipeTests.ReviewedSettingPersistsWithoutImplicitApplication",
+    "Geurts.GameForge.Settings.Tests.SettingsBeginnerWindowTests.PanelControlsCreateNumericSettingAndWireScriptableObjectWithoutCode",
     "Geurts.GameForge.Settings.Tests.SettingsBeginnerWindowTests.ProviderReviewUsesFirstByIdentityAndReportsMissingDefinition",
     "Geurts.GameForge.Settings.Tests.SettingsComplianceTests.ClosedSectionAndInactiveTabRefreshThroughNativeSerializedObjectEvents",
     "Geurts.GameForge.Settings.Tests.SettingsComplianceTests.MetadataReviewCannotAuthorizeACommitOrInvokeProviderFactories",
@@ -46,61 +47,7 @@
     "Geurts.GameForge.Settings.Tests.SettingsComplianceTests.PolicyFeedbackUsesRuntimeAdmissionAndNeverNormalizes",
     "Geurts.GameForge.Settings.Tests.SettingsComplianceTests.ProviderBrowserRequiresExplicitInspectionAndReleasesOnlyItsLease",
     "Geurts.GameForge.Settings.Tests.SettingsComplianceTests.TabSwitchesAndCreateGuiRetainActualControlsAndPinnedReviewOwnership",
-    "Geurts.GameForge.Settings.Tests.SettingsGroupTests.GroupHasOneOperationAndWholeSnapshotRestoration(False)",
-    "Geurts.GameForge.Settings.Tests.SettingsGroupTests.GroupHasOneOperationAndWholeSnapshotRestoration(True)",
-    "Geurts.GameForge.Settings.Tests.SettingsGroupTests.LateGroupRestoresEveryMemberBeforeUnblocking",
-    "Geurts.GameForge.Settings.Tests.SettingsGroupTests.LostGroupCannotCommitOrInvokeStoppedOwner",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A007_ProviderWithdrawalPreservesInertValues",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A008_A011_RegistrationStageAndCancelHaveNoEffects",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A009_DuplicateOwnerAndIdentityAreRejected",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A011_A024_ApplySavesExactlyOnce",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A012_DefaultProvenanceSurvivesEqualNumbers",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A019_LocalValidationRetainsValidDraft",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A022_ConflictsBlockAllEffects",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A023_A024_IndependentSuccessSurvivesFailure",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A025_FailedDependencySkipsDependent",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A026_LinkedGroupRestoresEarlierEffects",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A033_A084_DeferredValuesNeedExplicitBoundary",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A034_FirstLaunchDoesNotCreatePreferenceXml",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A035_A101_UnknownDataAndCommentsRoundTrip",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A041_BackupRotationRetainsThree",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A042_CorruptionNeverSilentlyReplacesOriginal",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A045_A048_PartialPresetStagesWithoutEffects",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A049_PresetCaptureSeparatesDeferredPendingAndAppliedValues",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A050_A052_PresetIdentityAndDeleteScope",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A095_DtdIsRejected",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A096_A097_A101_UnsafeDocumentsAreRejected",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A098_SecondWriterIsReadOnly",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A099_ExternalDriftBlocksSave",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A109_A110_ThreeWayMergeDoesNotReplaceWholeState",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A111_DeletionIsAnExplicitResetConflict",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.AuthoringRefreshPreservesOverrideProvenanceAndApplyBoundary",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.BackupRecoveryRestoresSelectedRevision",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.CancelRecoveryKeepsDamagedSource",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.CompatibleMigrationPreservesOriginalAndRenamesIdentity",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.ExternalMergeRequiresChoiceAndStagesOnly",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.ExternalPartialWriteWaitsForStableValidBytes",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.ExternalReviewRejectsStaleDisk",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.FloatReadbackHasCanonicalPrecision",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.ImportUsesValidatedFileNameWhenNoReplacementIsEntered",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.LateProviderRestoresSavedDesiredAtOwnedActivation",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.NonCooperativeAdapterIsBoundedAndLateEffectRestored",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.PresetSelectionFingerprintGuardsEveryExistingFileAction",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.ProviderWithdrawalDuringConsentRestoresCapturedOwner",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.RecoveryRequiresApplyAndPreservesOriginal",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.RiskyApplyWithoutPresenterHasNoEffect",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.RiskyKeepPersistsOnlyAfterAnswer",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.RiskyRevertRestoresAndNeverSavesCandidate",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.SnapshotOrderFollowsDefinitionAndMembershipChanges",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.SnapshotReadsAvailabilityOnceAndKeepsPriorRows",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.StorageFailureRetainsTruthfulUnsavedStateAndRetry(112)",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.StorageFailureRetainsTruthfulUnsavedStateAndRetry(5)",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.StorageFailureRetainsTruthfulUnsavedStateAndRetry(999)",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.SuccessfulDisplayRetryClearsPreviousFailureNotice",
-    "Geurts.GameForge.Settings.Tests.SettingsUniversalTests.AutomaticSetupConnectsPipelineAndVolumeWithoutEditingSources",
-    "Geurts.GameForge.Settings.Tests.SettingsUniversalTests.BloomUsesDeepProfileCloneWithoutChangingAuthoredComponent",
-    "Geurts.GameForge.Settings.Tests.SettingsUniversalTests.RenderScaleUsesRuntimeCloneAndRestoresAssignment",
-    "Geurts.GameForge.Settings.Tests.SettingsUniversalTests.TwoDimensionalRendererReportsShadowUnavailable"
+    "Geurts.GameForge.Settings.Tests.SettingsModuleEligibilityTests.InstalledMissingIncompatibleDisabledAndMalformedEvidenceRemainDistinct"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -119,7 +66,7 @@
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "f4942e0eb401ced4924e6b7986386f5b53a26cf5",
+    "testedSourceCommit": "726368155a2f625835ec2b5f7faa61c300daeb35",
     "diagnostics": 0,
     "inputsUnchanged": true,
     "verifiedInputCount": 4035,
@@ -181,7 +128,7 @@
         "sourceCount": 1,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF94/Library/ImmutablePackage.ruleset\""
+          "-ruleset:\"F:/Projects/GFSF95/Library/ImmutablePackage.ruleset\""
         ],
         "diagnostics": 0
       },
@@ -190,7 +137,7 @@
         "sourceCount": 17,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF94/Library/ImmutablePackage.ruleset\""
+          "-ruleset:\"F:/Projects/GFSF95/Library/ImmutablePackage.ruleset\""
         ],
         "diagnostics": 0
       },
@@ -250,7 +197,7 @@
         "sourceCount": 8,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF94/Library/ImmutablePackage.ruleset\""
+          "-ruleset:\"F:/Projects/GFSF95/Library/ImmutablePackage.ruleset\""
         ],
         "diagnostics": 0
       },
@@ -303,7 +250,7 @@
         "sourceCount": 70,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF94/Library/ImmutablePackage.ruleset\""
+          "-ruleset:\"F:/Projects/GFSF95/Library/ImmutablePackage.ruleset\""
         ],
         "diagnostics": 0
       },
@@ -356,7 +303,7 @@
         "sourceCount": 4,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF94/Library/ImmutablePackage.ruleset\""
+          "-ruleset:\"F:/Projects/GFSF95/Library/ImmutablePackage.ruleset\""
         ],
         "diagnostics": 0
       },
@@ -365,7 +312,7 @@
         "sourceCount": 2,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF94/Library/ImmutablePackage.ruleset\""
+          "-ruleset:\"F:/Projects/GFSF95/Library/ImmutablePackage.ruleset\""
         ],
         "diagnostics": 0
       },
@@ -374,7 +321,7 @@
         "sourceCount": 1,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF94/Library/ImmutablePackage.ruleset\""
+          "-ruleset:\"F:/Projects/GFSF95/Library/ImmutablePackage.ruleset\""
         ],
         "diagnostics": 0
       },
@@ -383,7 +330,7 @@
         "sourceCount": 1,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF94/Library/ImmutablePackage.ruleset\""
+          "-ruleset:\"F:/Projects/GFSF95/Library/ImmutablePackage.ruleset\""
         ],
         "diagnostics": 0
       },
@@ -392,7 +339,7 @@
         "sourceCount": 1,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF94/Library/ImmutablePackage.ruleset\""
+          "-ruleset:\"F:/Projects/GFSF95/Library/ImmutablePackage.ruleset\""
         ],
         "diagnostics": 0
       },
@@ -401,7 +348,7 @@
         "sourceCount": 1,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF94/Library/ImmutablePackage.ruleset\""
+          "-ruleset:\"F:/Projects/GFSF95/Library/ImmutablePackage.ruleset\""
         ],
         "diagnostics": 0
       },
@@ -524,7 +471,7 @@
         "sourceCount": 1,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF94/Library/ImmutablePackage.ruleset\""
+          "-ruleset:\"F:/Projects/GFSF95/Library/ImmutablePackage.ruleset\""
         ],
         "diagnostics": 0
       },
@@ -775,39 +722,66 @@
     ]
   },
   "publicationReady": true,
-  "providerReviewLookup": {
-    "requests": 32,
-    "exactMatchesCompared": 64,
-    "positiveControlEvents": 1,
-    "releasedInventoryQueries": 32,
-    "candidateInventoryQueries": 1,
-    "releasedAssetVisits": 974,
-    "candidateAssetVisits": 65,
-    "releasedAllocationEvents": [
-      4782,
-      4782
-    ],
-    "candidateAllocationEvents": [
-      187,
-      187
-    ],
-    "baselineCommit": "32b520b19c3e8a0b62fd6044dbb7df9176642bf3",
-    "scope": "Warmed Windows Unity Editor lookup within an explicit provider review. Two interleaved measurements of 32 requested identities against 65 authored fixture assets, including competing assets with one ID and a missing identity. Runs the released FindAssets and first-match lookup against the exact compiled candidate lookup. Allocation counts are current-thread events for the lookup only. The Editor tests independently verify real panel selection and provider lease ownership."
-  },
   "summaryAudit": {
     "files": 81,
     "includesSupportedExamplesAndRecipe": true,
     "missingSummaries": 0,
-    "closedCatalogueScopeGaps": 113,
     "syntaxErrors": 0
   },
   "runtimeSource": {
-    "comparisonCommit": "32b520b19c3e8a0b62fd6044dbb7df9176642bf3",
+    "comparisonCommit": "9aba090b7245412e8aa531bac9b9cd4f95e01eab",
     "versionConstantOnly": true,
-    "priorValidation": "Documentation~/History/AIUsabilityValidation-0.9.3.json"
+    "priorValidation": "Documentation~/History/AIUsabilityValidation-0.9.4.json"
   },
-  "scope": "Disposable Windows Unity Editor. Covers provider review, authoring feedback, settings transactions, linked groups, optional URP providers and the executable settings recipe.",
+  "editorFeedbackPerformance": {
+    "scope": "Warmed nonvisual Unity Editor SettingsPanelView in a disposable project with an unsaved draft and the Auto Settings Menu tab selected. Samples record elapsed time and current-thread GC.Alloc events over 8,192 feedback refresh attempts using the same cached validation state. The normal eligibility poll is separately exercised to verify behavior after draft edits and view rebuilding. The probe also checks stable snapshot reuse, hidden feedback appearing and clearing after a draft change, and eligibility after a view rebuild.",
+    "baselineCommit": "9aba090b7245412e8aa531bac9b9cd4f95e01eab",
+    "probeSha256": "15df5f8afe0e5648a39aad25d243f98920b6c0f3f89edeb6b757d078399cbfa4",
+    "baseline": {
+      "packageVersion": "0.9.4",
+      "iterations": 8192,
+      "allocationEventsPerSample": [
+        0,
+        0,
+        0
+      ],
+      "positiveControlEvents": 1,
+      "sampleTicks": [
+        287569,
+        282335,
+        253852
+      ],
+      "timerFrequency": 10000000,
+      "unchangedSummarySkipped": false,
+      "hiddenFindingAppearedAndCleared": true,
+      "rebuiltEligibilityLabelUpdated": true,
+      "medianEvents": 0,
+      "medianMicrosecondsPerAttempt": 3.44647216796875
+    },
+    "candidate": {
+      "packageVersion": "0.9.5",
+      "iterations": 8192,
+      "allocationEventsPerSample": [
+        0,
+        0,
+        0
+      ],
+      "positiveControlEvents": 1,
+      "sampleTicks": [
+        3383,
+        3449,
+        3607
+      ],
+      "timerFrequency": 10000000,
+      "unchangedSummarySkipped": true,
+      "hiddenFindingAppearedAndCleared": true,
+      "rebuiltEligibilityLabelUpdated": true,
+      "medianEvents": 0,
+      "medianMicrosecondsPerAttempt": 0.04210205078125
+    }
+  },
+  "scope": "Isolated exact Git-resolved Windows Unity Editor. Tests cover source and draft authoring, eligibility, provider review, inactive feedback, and the supported Settings integration recipe.",
   "unverified": [
-    "New Windows player builds, player rendering, audio devices, physical input and consumer adoption."
+    "Windows player execution, device-specific behavior and consumer adoption."
   ]
 }

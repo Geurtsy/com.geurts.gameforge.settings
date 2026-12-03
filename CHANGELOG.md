@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.5
+
+- Apply Settings Editor feedback only when shared validation produces a new snapshot, including feedback for inactive tabs.
+- Reuse the setup eligibility label and format the current eligibility reason once per check.
+
 ## 0.9.4
 
 - Reuse one progressively scanned authored settings inventory during an explicit provider review.
