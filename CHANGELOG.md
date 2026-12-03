@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.8
+
+- Run late-provider and external-file observation on an owned unscaled timer. Stop the timer when the runtime host disables or shuts down, and keep each activation pass single-flight.
+
 ## 0.9.7
 
 - Reconnect Settings provider hosts and scene targets on God lifecycle events. The minimum God release is 0.49.0.

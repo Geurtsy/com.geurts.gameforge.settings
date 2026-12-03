@@ -1,5 +1,6 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -8,6 +9,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using Geurts.GameForge.God;
 using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace Geurts.GameForge.Settings.Tests
 {
@@ -30,6 +34,90 @@ namespace Geurts.GameForge.Settings.Tests
         /// <summary>Releases handles before removing the exact generated test directory.</summary>
         [TearDown]
         public void TearDown() { _service.Dispose(); if (Directory.Exists(_root)) Directory.Delete(_root, true); }
+
+        /// <summary>Verifies unscaled runtime observation stops with its host and preserves one in-flight provider activation.</summary>
+        /// <returns>The isolated host lifecycle checks across Unity's Play Mode boundary.</returns>
+        [UnityTest]
+        public IEnumerator RuntimeObservationFollowsHostEnablementWithoutOverlappingActivation()
+        {
+            bool previousEnabled = EditorSettings.enterPlayModeOptionsEnabled;
+            var previousOptions = EditorSettings.enterPlayModeOptions;
+            EditorSettings.enterPlayModeOptionsEnabled = true;
+            EditorSettings.enterPlayModeOptions = EnterPlayModeOptions.DisableDomainReload;
+            try
+            {
+                yield return new EnterPlayMode(expectDomainReload: false);
+                var options = new SettingsOptions { IsolateEditorData = true };
+                using (var service = new SettingsService(options, () => Time.realtimeSinceStartupAsDouble))
+                {
+                    var owner = new GameObject("CTRL_SettingsObservationFixture");
+                    var host = owner.AddComponent<SettingsRuntimeHost>();
+                    var timer = typeof(SettingsRuntimeHost).GetField("_observation", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                    var work = typeof(SettingsRuntimeHost).GetField("_observationWork", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                    var watcher = typeof(SettingsRuntimeHost).GetField("_fileChanges", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                    float previousTimeScale = Time.timeScale;
+                    var adapter = new DelayedAdapter();
+                    try
+                    {
+                        Time.timeScale = 0;
+                        host.Initialize(service, options, Array.Empty<SettingsCatalogue>());
+                        yield return WaitForObservation(() => timer.GetValue(host) != null, "Settings must start observation after initialization.");
+                        Assert.That(watcher.GetValue(host), Is.Not.Null);
+
+                        host.enabled = false;
+                        Assert.That(timer.GetValue(host), Is.Null);
+                        var definition = new ForgeSettingDescriptor("game.runtime_probe", "game.runtime", "Late provider", "Runtime observation fixture", ForgeSettingValue.Integer(5));
+                        using var provider = service.Register(new SettingsProvider("game.runtime", new[] { new ForgeSettingRegistration(definition, adapter) }));
+                        yield return new WaitForSecondsRealtime(0.4f);
+                        Assert.That(service.IsBusy, Is.False);
+                        Assert.That(adapter.Current, Is.EqualTo(1));
+
+                        host.enabled = true;
+                        yield return WaitForObservation(() => service.IsBusy, "A late provider must activate even at time scale zero.");
+                        var inFlight = (Task)work.GetValue(host);
+                        Assert.That(inFlight.IsCompleted, Is.False);
+                        host.enabled = false;
+                        host.enabled = true;
+                        yield return new WaitForSecondsRealtime(0.4f);
+                        Assert.That(work.GetValue(host), Is.SameAs(inFlight), "Re-enabling must not replace an unfinished pass.");
+                        adapter.Finish();
+                        yield return WaitForObservation(() => inFlight.IsCompleted, "The original provider activation must finish.");
+                        Assert.That(service.IsBusy, Is.False);
+                        Assert.That(adapter.Current, Is.EqualTo(5));
+
+                        host.Shutdown();
+                        Assert.That(timer.GetValue(host), Is.Null);
+                        Assert.That(watcher.GetValue(host), Is.Null);
+                        host.enabled = false;
+                        host.enabled = true;
+                        Assert.That(timer.GetValue(host), Is.Null);
+                    }
+                    finally
+                    {
+                        adapter.Finish();
+                        Time.timeScale = previousTimeScale;
+                        UnityEngine.Object.DestroyImmediate(owner);
+                    }
+                }
+                yield return new ExitPlayMode();
+            }
+            finally
+            {
+                EditorSettings.enterPlayModeOptions = previousOptions;
+                EditorSettings.enterPlayModeOptionsEnabled = previousEnabled;
+            }
+        }
+
+        /// <summary>Waits for a real Unity host observation with a finite unscaled timeout.</summary>
+        /// <param name="ready">The observed lifecycle condition.</param>
+        /// <param name="message">The assertion to report if the observation never arrives.</param>
+        /// <returns>The bounded fixture wait.</returns>
+        private static IEnumerator WaitForObservation(Func<bool> ready, string message)
+        {
+            double deadline = Time.realtimeSinceStartupAsDouble + 5;
+            while (!ready() && Time.realtimeSinceStartupAsDouble < deadline) yield return null;
+            Assert.That(ready(), Is.True, message);
+        }
 
         /// <summary>Creates the first test adapter with optional dependency, timing and failure behavior.</summary>
         /// <param name="group">The coherent group identity, when selected.</param>

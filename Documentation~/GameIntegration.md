@@ -9,7 +9,7 @@ Select the latest compatible released package and its exact immutable Git source
 3. Stage a value from zero to one, inspect the returned rejection string and let the user review the draft. Stage changes no target. Cancel discards the whole Settings draft through the owner. Only call ApplyReviewedDraftAsync after the user confirms that draft: Apply commits all pending settings, including other providers' proposals.
 4. Inspect Saved, Error, Conflicts, per-setting Outcomes and Snapshot effective/persisted values. Display errors independently of optional logging. Dispose the registration when the target disappears; saved values remain owned by Settings. Recreate the target provider on its next lifecycle.
 
-Scene Settings provider hosts and target connections follow God 0.49.0 registry notifications. On shutdown they release borrowed registrations and restore owned scene references. On startup they reconnect and use the existing activation boundary. Disabling a scene component releases its registry subscriptions.
+Scene Settings provider hosts and target connections follow God 0.49.0 registry notifications. On shutdown they release borrowed registrations and restore owned scene references. On startup they reconnect and use the existing activation boundary. Disabling a scene component releases its registry subscriptions. The Settings runtime host uses a 250 ms unscaled observation interval after startup. It handles late provider activation and external-file review while enabled, and releases the timer on disable or shutdown.
 
 The code recipe is the supported special case for a game-specific effect, not a replacement Settings framework. The test uses real file storage in a disposable directory to exercise Stage/Cancel, explicit Apply, provider withdrawal and reload into a fresh service. It does not test actual display-device confirmation or platform persistence permissions. Existing game services and user save directories are never used by that fixture.
 
@@ -77,7 +77,7 @@ Run the installed `Unity.exe` with `-batchmode -nographics -disable-audio -proje
 ```json
 {
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.9.7",
+  "packageVersion": "0.9.8",
   "dependencies": {
     "com.geurts.gameforge.god": "0.49.0",
     "com.unity.modules.uielements": "1.0.0",
