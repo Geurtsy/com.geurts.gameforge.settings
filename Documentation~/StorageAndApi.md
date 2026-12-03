@@ -1,4 +1,4 @@
-# Storage and API — 0.9.8
+# Storage and API — 0.9.9
 `SettingsService` owns one proposal, accepted desired state, effective owner readback and last known persisted state. `Snapshot()` returns immutable facets. `Stage` and `Reset` only edit the proposal; `ApplyAsync` validates the whole proposal, applies ordered independent units and saves accepted values. `Cancel` discards drafts. A successful runtime effect can remain Applied Not Saved after an I/O failure; `RetrySaveAsync` retries storage without replaying the effect.
 
 ## Help: Settings snapshots
@@ -18,7 +18,7 @@ Alternates are simple controls for an existing action and inherit its action-lev
 
 For extensions, SettingsInputProvider.EncodeAdditional(actionGuid, pairs) constructs a typed proposal from stable binding-GUID/control-path pairs. DecodeAdditional(value, actionGuid) validates it. Stage that value through the existing service; never write the runtime asset or XML directly. The InputBindingList payload is action-guid|binding-guid,base64-utf8-path;...; an empty list ends after the pipe. IDs serve cross-session persistence, not asset discovery. Do not reuse authored binding IDs. Capture appends to the current pending list, retaining earlier unapplied additions.
 
-ISettingsConflictCollection.ValidateAll(projected) exposes every independent collision pair through the same validation used by Apply. Shared keys remain allowed in nonconcurrent contexts; declared simultaneous maps are checked while suspended. No automatic swap or unbind occurs. UI Foundations owns stacked conflict editors through neutral God contracts; no peer dependency is introduced. Older UI versions cannot render InputBindingList; update UI separately through its explicit package workflow.
+ISettingsConflictCollection.ValidateAll(projected) exposes every independent collision pair through the same validation used by Apply. Validation compares only bindings with the same control or complete chord and preserves the order of reported conflicts. Shared keys remain allowed in nonconcurrent contexts; declared simultaneous maps are checked while suspended. No automatic swap or unbind occurs. UI Foundations owns stacked conflict editors through neutral God contracts; no peer dependency is introduced. Older UI versions cannot render InputBindingList; update UI separately through its explicit package workflow.
 
 Verify Stage/Cancel, Apply/save/reload and a conflicting alternate in isolation. Inspect effective and persisted values separately; Applied Not Saved still needs Retry Save. Provider cleanup restores its owned PlayerInput assignment and destroys only its private action clone. Original source assets and existing saved overrides stay intact.
 
@@ -81,7 +81,7 @@ Trusted `ISettingsMigration` implementations run on detached supported documents
 ```json
 {
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.9.8",
+  "packageVersion": "0.9.9",
   "dependencies": {
     "com.geurts.gameforge.god": "0.49.0",
     "com.unity.modules.uielements": "1.0.0",

@@ -1,6 +1,6 @@
 {
   "name": "com.geurts.gameforge.settings",
-  "version": "0.9.8",
+  "version": "0.9.9",
   "displayName": "Geurts Game Forge Settings System",
   "description": "Transactional local game settings with authored definitions, optional providers, staged edits and bounded XML persistence. Requires separately licensed Odin Inspector and Quantum Console.",
   "unity": "6000.6",

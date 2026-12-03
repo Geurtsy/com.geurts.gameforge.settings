@@ -10,7 +10,7 @@ An explicit existing-provider review scans the authored Settings definitions at 
 
 This release requires **God 0.49.0**. Optional peer integrations retain their existing boundaries.
 
-**Version:** 0.9.8 preview · **Package:** com.geurts.gameforge.settings · **Unity:** 6000.6.3f1
+**Version:** 0.9.9 preview · **Package:** com.geurts.gameforge.settings · **Unity:** 6000.6.3f1
 
 ## Implemented scope
 
@@ -71,7 +71,7 @@ Use [Authoring](Documentation~/Authoring.md) for the Editor-only setup workflow 
 ```json
 {
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.9.8",
+  "packageVersion": "0.9.9",
   "dependencies": {
     "com.geurts.gameforge.god": "0.49.0",
     "com.unity.modules.uielements": "1.0.0",
