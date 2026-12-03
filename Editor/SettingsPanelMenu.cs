@@ -19,14 +19,24 @@ namespace Geurts.GameForge.Settings.Editor
         private VisualElement _menuReviewRoot, _previewRoot;
         private readonly List<Button> _menuActions = new List<Button>();
         private string _lastEligibility;
+        private ForgeAuthoringIssue _menuEligibilityIssue;
         /// <summary>Builds menu authoring and isolated preview controls for the current optional bridge.</summary>
         private void BuildMenu()
         {
+            var issue = ForgeSettingsAuthoring.MenuEligibility(out var bridge);
+            BuildMenu(issue, bridge);
+        }
+
+        /// <summary>Builds the menu controls from the current eligibility observation.</summary>
+        /// <param name="issue">The observed menu blocker, if present.</param>
+        /// <param name="bridge">The observed UI authoring bridge, if available.</param>
+        private void BuildMenu(ForgeAuthoringIssue issue, IForgeSettingsMenuAuthoring bridge)
+        {
+            _bridge = bridge;
             _preview?.Dispose(); _preview = null; _menuActions.Clear();
             var area = ClearArea(2); var card = Section(area, 2, "Menu connection", "Auto Settings Menu"); card.Add(Text("Auto Settings Menu", "forge-eyebrow"));
             card.Add(Text("4. Choose the runtime catalogue and your existing menu. Preview it here, then review Connect to My Menu."));
-            var issue = ForgeSettingsAuthoring.MenuEligibility(out _bridge);
-            _menuEligibility = Text(issue?.ToString() ?? "Settings and UI Foundations are ready for menu authoring."); card.Add(_menuEligibility);
+            _menuEligibility = Text(""); _menuEligibility.name = "menu_eligibility"; card.Add(_menuEligibility);
             ObjectField(card, "Runtime catalogue", typeof(SettingsCatalogue), _menuRequest.Catalogue, value => { _menuRequest.Catalogue = value as SettingsCatalogue; MenuChanged(); }, false, "menu_catalogue");
             ObjectField(card, "UI host", _bridge?.HostType ?? typeof(Component), _menuRequest.Host, value =>
             {
@@ -55,7 +65,7 @@ namespace Geurts.GameForge.Settings.Editor
             AddMenuAction(preview, "Refresh Preview", RefreshPreview, "refresh_preview");
             AddMenuAction(preview, "Pop Out Preview", () => _preview?.PopOut(), "pop_out_preview"); preview.Add(_previewRoot);
             _preview = new SettingsPreviewController(_previewRoot, message => _previewStatus.text = message);
-            RefreshEligibility();
+            RefreshEligibility(issue, bridge);
         }
         /// <summary>Adds one menu action to the collection governed by shared eligibility.</summary>
         private void AddMenuAction(VisualElement parent, string text, Action action, string name)
@@ -63,12 +73,17 @@ namespace Geurts.GameForge.Settings.Editor
         /// <summary>Invalidates menu review evidence and schedules a refresh of the owned preview when active.</summary>
         private void MenuChanged()
         { _menuReview = null; _menuReviewRoot?.Clear(); _validation.Invalidate(); if (_preview?.Session != null) { _previewWork?.Pause(); _previewWork = Root.schedule.Execute(RefreshPreview).StartingIn(350); } }
-        /// <summary>Updates menu controls and preview availability when owner eligibility changes.</summary>
-        private void RefreshEligibility()
+        /// <summary>Applies one current menu observation to controls, findings and preview availability.</summary>
+        /// <param name="issue">The observed menu blocker, if present.</param>
+        /// <param name="bridge">The observed UI authoring bridge, if available.</param>
+        private void RefreshEligibility(ForgeAuthoringIssue issue, IForgeSettingsMenuAuthoring bridge)
         {
-            var issue = ForgeSettingsAuthoring.MenuEligibility(out var bridge); string reason = issue?.ToString();
-            if ((bridge == null) != (_bridge == null)) { _bridge = bridge; BuildMenu(); return; }
-            _bridge = bridge; if (_menuEligibility != null) _menuEligibility.text = reason ?? "Settings and UI Foundations are ready for menu authoring.";
+            if ((bridge == null) != (_bridge == null)) { BuildMenu(issue, bridge); return; }
+            _menuEligibilityIssue = issue;
+            string reason = issue?.ToString();
+            _bridge = bridge;
+            string message = reason ?? "Settings and UI Foundations are ready for menu authoring.";
+            if (_menuEligibility != null && _menuEligibility.text != message) _menuEligibility.text = message;
             if (reason != _lastEligibility) _validation.Invalidate();
             foreach (var action in _menuActions) action.SetEnabled(issue == null);
             _menuReviewRoot?.Q<Button>("connect_to_my_menu")?.SetEnabled(issue == null && _menuReview?.CanCommit == true);
@@ -78,7 +93,9 @@ namespace Geurts.GameForge.Settings.Editor
         /// <summary>Builds a current menu review and exposes its guarded commit action.</summary>
         private void ReviewMenu()
         {
-            var issue = ForgeSettingsAuthoring.MenuEligibility(out _bridge); if (issue != null) { Status(issue.ToString()); RefreshEligibility(); return; }
+            var issue = ForgeSettingsAuthoring.MenuEligibility(out var bridge);
+            if (issue != null) { Status(issue.ToString()); RefreshEligibility(issue, bridge); return; }
+            _bridge = bridge;
             _menuReview = _bridge.Inspect(_menuRequest); _menuReviewRoot.Clear();
             _validation.Invalidate();
             var body = new ScrollView { name = "menu-review-details" }; body.style.maxHeight = 160; _menuReviewRoot.Add(body);

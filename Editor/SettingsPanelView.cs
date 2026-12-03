@@ -218,8 +218,13 @@ namespace Geurts.GameForge.Settings.Editor
             if (now < _nextCheck) return;
             _nextCheck = now + 0.5;
 
-            RefreshEligibility();
+#if GEURTS_SHARED_SETTINGS_ELIGIBILITY
+            var menuIssue = ForgeSettingsAuthoring.MenuEligibility(out var bridge, out var issue);
+#else
+            var menuIssue = ForgeSettingsAuthoring.MenuEligibility(out var bridge);
             var issue = SetupEligibility();
+#endif
+            RefreshEligibility(menuIssue, bridge);
             if (_review != null)
             {
                 var commit = _reviewRoot.Q<Button>("create_and_connect");
@@ -260,9 +265,8 @@ namespace Geurts.GameForge.Settings.Editor
             if (_automaticPlan != null) yield return new ForgeAuthoringObjectResult("Automatic setup", FORGE_AUTHORING_STATE.CHECKED,
                 _automaticPlan.Errors.Select(error => new ForgeAuthoringFinding("Your Settings/Automatic setup", "Targets", error, FORGE_AUTHORING_SEVERITY.ERROR)), "Review is read-only; Create and Connect All rechecks freshness.");
             foreach (var result in SettingsAuthoringRules.Draft(_draft)) yield return result;
-            var issue = ForgeSettingsAuthoring.MenuEligibility(out _);
             var findings = new List<ForgeAuthoringFinding>();
-            if (issue != null) findings.Add(ForgeAuthoringFinding.FromIssue("Auto Settings Menu", "Availability", issue));
+            if (_menuEligibilityIssue != null) findings.Add(ForgeAuthoringFinding.FromIssue("Auto Settings Menu", "Availability", _menuEligibilityIssue));
             if (_menuReview != null) findings.AddRange(_menuReview.Issues.Select(problem => ForgeAuthoringFinding.FromIssue("Auto Settings Menu/Advanced", problem.Code, problem)));
             if (_menuRequest.Catalogue) findings.AddRange(SettingsAuthoringRules.Source(_menuRequest.Catalogue).Findings.Select(problem => new ForgeAuthoringFinding("Auto Settings Menu", problem.Field, problem.Message, problem.Severity)));
             yield return new ForgeAuthoringObjectResult("Menu authoring", FORGE_AUTHORING_STATE.CHECKED, findings, "Menu connections and previews require explicit review. Source metadata does not certify runtime effects or input.");

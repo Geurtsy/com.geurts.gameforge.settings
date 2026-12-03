@@ -18,5 +18,12 @@
     "Sirenix.OdinInspector.Editor.dll",
     "Sirenix.Utilities.dll",
     "Sirenix.Utilities.Editor.dll"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.geurts.gameforge.god",
+      "expression": "0.48.22",
+      "define": "GEURTS_SHARED_SETTINGS_ELIGIBILITY"
+    }
   ]
 }

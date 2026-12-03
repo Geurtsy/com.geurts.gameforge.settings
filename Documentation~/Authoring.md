@@ -1,6 +1,8 @@
 # Settings Panel and Auto Settings Menu
 
-Version 0.9.5 preview. Requires God 0.38.3. Auto Settings Menu authoring and preview additionally require UI Foundations 0.11.0. Native layout, scaling, focus and physical-input acceptance remain unverified.
+Version 0.9.6 preview. Requires God 0.38.3. Auto Settings Menu authoring and preview additionally require UI Foundations 0.11.0. Native layout, scaling, focus and physical-input acceptance remain unverified.
+
+With the shared Settings eligibility API introduced in God 0.48.22, a periodic authoring refresh reads the foundation and Settings state once. Menu findings use the same observation as the menu controls. Saving a reviewed operation still checks current eligibility. Earlier supported God versions use their existing checks.
 
 ## Automatic Unity setup
 For player key mapping, select PlayerInput and gameplay maps and enable **Include gameplay rebinding**. Review/create the connections, save the scene and connect the catalogue to Auto Settings Menu. UI Foundations 0.14.0 adds Add Binding, per-control removal and stacked conflict editors. See [mapping setup, API and limits](StorageAndApi.md#help-player-control-mapping).
@@ -117,7 +119,7 @@ Authoring errors have stable codes, human messages, suggested actions and object
 ```json
 {
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.9.5",
+  "packageVersion": "0.9.6",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",
