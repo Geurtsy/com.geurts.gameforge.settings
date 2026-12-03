@@ -1,9 +1,11 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using Geurts.GameForge.God;
 using UnityEngine;
 
@@ -19,7 +21,9 @@ namespace Geurts.GameForge.Settings
         private bool _initialized;
         private SettingsFileChanges _fileChanges;
         private bool _watcherWarning;
-        private double _nextCheck;
+        private const float ObservationIntervalSeconds = 0.25f;
+        private Coroutine _observation;
+        private Task _observationWork;
         private readonly CancellationTokenSource _lifetime = new CancellationTokenSource();
         /// <summary>Supplies an existing coordinator and explicitly authored catalogues; executes no effect here.</summary>
         /// <param name="service">Optional shared Settings service.</param>
@@ -69,7 +73,8 @@ namespace Geurts.GameForge.Settings
                 }
                 await _service.InitializeAsync(_lifetime.Token); _lifetime.Token.ThrowIfCancellationRequested();
                 if (storageReady) _fileChanges = new SettingsFileChanges(root, _options.FileQuietSeconds, _options.FilePollSeconds);
-                _initialized = true; _nextCheck = Time.realtimeSinceStartupAsDouble + 0.5;
+                _initialized = true;
+                StartObservation(0.5f);
             }
             catch (OperationCanceledException) when (_lifetime.IsCancellationRequested) { }
             catch (Exception error) { if (!_lifetime.IsCancellationRequested) ForgeLog.Error("Settings initialization failed: " + error.Message, FORGE_AUDIENCE.DEVELOPER, this, "Settings"); }
@@ -81,15 +86,51 @@ namespace Geurts.GameForge.Settings
             if (_fileChanges.Degraded && !_watcherWarning) { _watcherWarning = true; ForgeLog.Warning("Settings file watcher is unavailable; using configured polling. Manual reload remains available.", FORGE_AUDIENCE.DEVELOPER, null, "Settings"); }
             if (_fileChanges.ShouldCheck() || _service.HasPendingExternalCheck) _service.CheckExternalChanges();
         }
-        /// <summary>Activates newly registered providers and checks pending external changes on the runtime cadence.</summary>
-        private async void Update()
+        /// <summary>Resumes observation once an initialized runtime host is enabled.</summary>
+        private void OnEnable() => StartObservation(ObservationIntervalSeconds);
+
+        /// <summary>Stops scheduling checks while this host is disabled.</summary>
+        private void OnDisable() => StopObservation();
+
+        /// <summary>Starts the only observation schedule for an active, initialized host.</summary>
+        /// <param name="initialDelay">Unscaled delay before its first observation.</param>
+        private void StartObservation(float initialDelay)
         {
-            if (!_initialized || Time.realtimeSinceStartupAsDouble < _nextCheck) return;
-            _nextCheck = Time.realtimeSinceStartupAsDouble + 0.25;
+            if (_initialized && isActiveAndEnabled && _observation == null)
+                _observation = StartCoroutine(ObserveRuntime(initialDelay));
+        }
+
+        /// <summary>Reuses one unscaled wait for the runtime observation cadence.</summary>
+        /// <param name="initialDelay">Unscaled delay before the first observation.</param>
+        /// <returns>The owned Unity timer pending between observation passes.</returns>
+        private IEnumerator ObserveRuntime(float initialDelay)
+        {
+            var wait = new WaitForSecondsRealtime(initialDelay);
+            while (true)
+            {
+                yield return wait;
+                wait.waitTime = ObservationIntervalSeconds;
+                if (_observationWork == null || _observationWork.IsCompleted)
+                    _observationWork = ObserveOnceAsync();
+            }
+        }
+
+        /// <summary>Cancels the timer so no new activation or file review can be admitted.</summary>
+        private void StopObservation()
+        {
+            if (_observation == null) return;
+            StopCoroutine(_observation);
+            _observation = null;
+        }
+
+        /// <summary>Activates late providers and checks external changes, with one pass in flight across enable cycles.</summary>
+        /// <returns>The observation task, retained until owned provider work settles.</returns>
+        private async Task ObserveOnceAsync()
+        {
             try
             {
                 if (!_service.IsBusy && _service.HasNewProviders) await _service.ActivateNewProvidersAsync(_lifetime.Token);
-                if (!_lifetime.IsCancellationRequested) CheckExternal();
+                if (!_lifetime.IsCancellationRequested && isActiveAndEnabled) CheckExternal();
             }
             catch (OperationCanceledException) when (_lifetime.IsCancellationRequested) { }
             catch (Exception error) { if (!_lifetime.IsCancellationRequested) ForgeLog.Warning("Settings provider activation failed: " + error.Message, FORGE_AUDIENCE.DEVELOPER, this, "Settings"); }
@@ -97,7 +138,9 @@ namespace Geurts.GameForge.Settings
         /// <summary>Cancels runtime work and withdraws owned providers immediately, before the coordinator is disposed.</summary>
         public void Shutdown()
         {
-            _lifetime.Cancel(); _initialized = false;
+            _initialized = false;
+            StopObservation();
+            _lifetime.Cancel();
             _fileChanges?.Dispose(); _fileChanges = null;
             foreach (var provider in _providers) try { provider.Dispose(); } catch (Exception error) { ForgeLog.Warning(error.Message, FORGE_AUDIENCE.DEVELOPER, null, "Settings"); }
             _providers.Clear();
