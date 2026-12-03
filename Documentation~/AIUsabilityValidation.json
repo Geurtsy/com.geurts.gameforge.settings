@@ -1,10 +1,10 @@
 {
   "packageId": "com.geurts.gameforge.settings",
-  "packageVersion": "0.9.8",
-  "testedSourceCommit": "d16309691aac68de5811d40f33196823d12a2cd7",
+  "packageVersion": "0.9.9",
+  "testedSourceCommit": "cb160ce99bf389dde77242289e00cc3d0bdd51d0",
   "unityVersion": "6000.6.10f1",
-  "commandmentsVersion": "0.81.85",
-  "commandmentsCommit": "7c6ec6043a64db8e7be32b670669faccfad9d648",
+  "commandmentsVersion": "0.81.94",
+  "commandmentsCommit": "fb462d7d496708cfa69a8ef791d62e426c70d661",
   "publicationReady": true,
   "testedPackageSources": [
     {
@@ -16,24 +16,24 @@
     },
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "source": "git",
-      "commit": "93f20e354820331be2a2670d1f32f17609ece239",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#93f20e354820331be2a2670d1f32f17609ece239"
+      "commit": "75acf7bded1e21749c9d7c2cf7c5bcfb96f58937",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#75acf7bded1e21749c9d7c2cf7c5bcfb96f58937"
     },
     {
       "packageId": "com.geurts.gameforge.settings",
-      "version": "0.9.8",
+      "version": "0.9.9",
       "source": "git",
-      "commit": "d16309691aac68de5811d40f33196823d12a2cd7",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#d16309691aac68de5811d40f33196823d12a2cd7"
+      "commit": "cb160ce99bf389dde77242289e00cc3d0bdd51d0",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#cb160ce99bf389dde77242289e00cc3d0bdd51d0"
     },
     {
       "packageId": "com.geurts.gameforge.userinterface",
-      "version": "0.15.3",
+      "version": "0.15.4",
       "source": "git",
-      "commit": "85bdab1e152eb05cb7458c1ab9d871bc50572edf",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#85bdab1e152eb05cb7458c1ab9d871bc50572edf"
+      "commit": "2953cf60f067390f2f56e69b8ec856d946969530",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#2953cf60f067390f2f56e69b8ec856d946969530"
     }
   ],
   "localDependencyProfile": {
@@ -44,74 +44,24 @@
     "com.unity.test-framework": "1.8.1-geurts.1",
     "com.unity.ugui": "2.6.3-geurts.1"
   },
-  "passed": 64,
+  "passed": 14,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
     "Geurts.GameForge.Examples.Tests.SettingsIntegrationRecipeTests.ReviewedSettingPersistsWithoutImplicitApplication",
-    "Geurts.GameForge.Settings.Tests.SettingsReloadModesTests.BothReloadsDisabled",
-    "Geurts.GameForge.Settings.Tests.SettingsReloadModesTests.DomainReloadDisabled",
-    "Geurts.GameForge.Settings.Tests.SettingsReloadModesTests.NormalReload",
-    "Geurts.GameForge.Settings.Tests.SettingsReloadModesTests.SceneReloadDisabled",
-    "Geurts.GameForge.Settings.Tests.SettingsSceneProviderTests.CameraOwnershipAndExternalChangesRemainDistinct(False)",
-    "Geurts.GameForge.Settings.Tests.SettingsSceneProviderTests.CameraOwnershipAndExternalChangesRemainDistinct(True)",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A007_ProviderWithdrawalPreservesInertValues",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A008_A011_RegistrationStageAndCancelHaveNoEffects",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A009_DuplicateOwnerAndIdentityAreRejected",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A011_A024_ApplySavesExactlyOnce",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A012_DefaultProvenanceSurvivesEqualNumbers",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A019_LocalValidationRetainsValidDraft",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A022_ConflictsBlockAllEffects",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A023_A024_IndependentSuccessSurvivesFailure",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A025_FailedDependencySkipsDependent",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A026_LinkedGroupRestoresEarlierEffects",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A033_A084_DeferredValuesNeedExplicitBoundary",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A034_FirstLaunchDoesNotCreatePreferenceXml",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A035_A101_UnknownDataAndCommentsRoundTrip",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A041_BackupRotationRetainsThree",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A042_CorruptionNeverSilentlyReplacesOriginal",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A045_A048_PartialPresetStagesWithoutEffects",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A049_PresetCaptureSeparatesDeferredPendingAndAppliedValues",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A050_A052_PresetIdentityAndDeleteScope",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A095_DtdIsRejected",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A096_A097_A101_UnsafeDocumentsAreRejected",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A098_SecondWriterIsReadOnly",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A099_ExternalDriftBlocksSave",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A109_A110_ThreeWayMergeDoesNotReplaceWholeState",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.A111_DeletionIsAnExplicitResetConflict",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.AuthoringRefreshPreservesOverrideProvenanceAndApplyBoundary",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.BackupRecoveryRestoresSelectedRevision",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.CancelRecoveryKeepsDamagedSource",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.CompatibleMigrationPreservesOriginalAndRenamesIdentity",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.ExternalMergeRequiresChoiceAndStagesOnly",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.ExternalPartialWriteWaitsForStableValidBytes",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.ExternalReviewRejectsStaleDisk",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.FloatReadbackHasCanonicalPrecision",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.ImportUsesValidatedFileNameWhenNoReplacementIsEntered",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.LateProviderRestoresSavedDesiredAtOwnedActivation",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.NonCooperativeAdapterIsBoundedAndLateEffectRestored",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.PresetSelectionFingerprintGuardsEveryExistingFileAction",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.ProviderWithdrawalDuringConsentRestoresCapturedOwner",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.RecoveryRequiresApplyAndPreservesOriginal",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.RiskyApplyWithoutPresenterHasNoEffect",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.RiskyKeepPersistsOnlyAfterAnswer",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.RiskyRevertRestoresAndNeverSavesCandidate",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.RuntimeObservationFollowsHostEnablementWithoutOverlappingActivation",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.SnapshotOrderFollowsDefinitionAndMembershipChanges",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.SnapshotReadsAvailabilityOnceAndKeepsPriorRows",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.StorageFailureRetainsTruthfulUnsavedStateAndRetry(112)",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.StorageFailureRetainsTruthfulUnsavedStateAndRetry(5)",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.StorageFailureRetainsTruthfulUnsavedStateAndRetry(999)",
-    "Geurts.GameForge.Settings.Tests.SettingsServiceTests.SuccessfulDisplayRetryClearsPreviousFailureNotice",
-    "Geurts.GameForge.Settings.Tests.SettingsStorageHardeningTests.DeletedPresetBytesRemainRecoverable",
-    "Geurts.GameForge.Settings.Tests.SettingsStorageHardeningTests.FinalPromotionRacePreservesActuallyReplacedBytes",
-    "Geurts.GameForge.Settings.Tests.SettingsStorageHardeningTests.LargeLibraryIsPagedWithoutACountLimit",
-    "Geurts.GameForge.Settings.Tests.SettingsStorageHardeningTests.MissingWatcherFallsBackToBoundedAllocationFreePolling",
-    "Geurts.GameForge.Settings.Tests.SettingsStorageHardeningTests.PresetRecoveryIsScopedAndGuarded",
-    "Geurts.GameForge.Settings.Tests.SettingsStorageHardeningTests.SeparateProcessWriterLeasePreventsMutation",
-    "Geurts.GameForge.Settings.Tests.SettingsStorageHardeningTests.WindowsReservedNamesAreRejected(\"CON\")",
-    "Geurts.GameForge.Settings.Tests.SettingsStorageHardeningTests.WindowsReservedNamesAreRejected(\"Presets/aux.xml\")",
-    "Geurts.GameForge.Settings.Tests.SettingsStorageHardeningTests.WindowsReservedNamesAreRejected(\"Backups/COM1.txt\")"
+    "Geurts.GameForge.Settings.Tests.SettingsInputTests.AlternateConflictsExposeBothFieldsAndBlockApply",
+    "Geurts.GameForge.Settings.Tests.SettingsInputTests.ApplyDoesNotReleaseAnotherInputOwner",
+    "Geurts.GameForge.Settings.Tests.SettingsInputTests.CancelCaptureHasNoEffect",
+    "Geurts.GameForge.Settings.Tests.SettingsInputTests.DuplicateBindingBlocksApply",
+    "Geurts.GameForge.Settings.Tests.SettingsInputTests.ModifierConflictUsesWholeChord",
+    "Geurts.GameForge.Settings.Tests.SettingsInputTests.MultipleAlternatesPersistAndCancelWithoutChangingTheSource",
+    "Geurts.GameForge.Settings.Tests.SettingsInputTests.ReorderedModifierSlotsStillConflict",
+    "Geurts.GameForge.Settings.Tests.SettingsInputTests.SafeStartPreservesSavedBindingWithoutActivatingIt",
+    "Geurts.GameForge.Settings.Tests.SettingsInputTests.StageThenApplyChangesRuntimeCloneOnly",
+    "Geurts.GameForge.Settings.Tests.SettingsInputTests.SuspendedCoactiveMapsStillRejectDuplicates",
+    "Geurts.GameForge.Settings.Tests.SettingsSignatureProbe.InterleavedSignaturesRetainConflictOrder",
+    "Geurts.GameForge.Settings.Tests.SettingsSignatureProbe.MeasureValidation(32)",
+    "Geurts.GameForge.Settings.Tests.SettingsSignatureProbe.MeasureValidation(256)"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -191,7 +141,7 @@
         "sourceCount": 1,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF98/Library/ImmutablePackage.ruleset\""
+          "-ruleset:\"F:/Projects/GFSF99/Library/ImmutablePackage.ruleset\""
         ],
         "diagnostics": 0
       },
@@ -200,7 +150,7 @@
         "sourceCount": 17,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF98/Library/ImmutablePackage.ruleset\""
+          "-ruleset:\"F:/Projects/GFSF99/Library/ImmutablePackage.ruleset\""
         ],
         "diagnostics": 0
       },
@@ -260,7 +210,7 @@
         "sourceCount": 8,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF98/Library/ImmutablePackage.ruleset\""
+          "-ruleset:\"F:/Projects/GFSF99/Library/ImmutablePackage.ruleset\""
         ],
         "diagnostics": 0
       },
@@ -313,7 +263,7 @@
         "sourceCount": 70,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF98/Library/ImmutablePackage.ruleset\""
+          "-ruleset:\"F:/Projects/GFSF99/Library/ImmutablePackage.ruleset\""
         ],
         "diagnostics": 0
       },
@@ -366,7 +316,7 @@
         "sourceCount": 4,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF98/Library/ImmutablePackage.ruleset\""
+          "-ruleset:\"F:/Projects/GFSF99/Library/ImmutablePackage.ruleset\""
         ],
         "diagnostics": 0
       },
@@ -375,7 +325,7 @@
         "sourceCount": 2,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF98/Library/ImmutablePackage.ruleset\""
+          "-ruleset:\"F:/Projects/GFSF99/Library/ImmutablePackage.ruleset\""
         ],
         "diagnostics": 0
       },
@@ -384,7 +334,7 @@
         "sourceCount": 1,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF98/Library/ImmutablePackage.ruleset\""
+          "-ruleset:\"F:/Projects/GFSF99/Library/ImmutablePackage.ruleset\""
         ],
         "diagnostics": 0
       },
@@ -393,7 +343,7 @@
         "sourceCount": 1,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF98/Library/ImmutablePackage.ruleset\""
+          "-ruleset:\"F:/Projects/GFSF99/Library/ImmutablePackage.ruleset\""
         ],
         "diagnostics": 0
       },
@@ -402,7 +352,7 @@
         "sourceCount": 1,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF98/Library/ImmutablePackage.ruleset\""
+          "-ruleset:\"F:/Projects/GFSF99/Library/ImmutablePackage.ruleset\""
         ],
         "diagnostics": 0
       },
@@ -411,7 +361,7 @@
         "sourceCount": 1,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF98/Library/ImmutablePackage.ruleset\""
+          "-ruleset:\"F:/Projects/GFSF99/Library/ImmutablePackage.ruleset\""
         ],
         "diagnostics": 0
       },
@@ -534,7 +484,7 @@
         "sourceCount": 1,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF98/Library/ImmutablePackage.ruleset\""
+          "-ruleset:\"F:/Projects/GFSF99/Library/ImmutablePackage.ruleset\""
         ],
         "diagnostics": 0
       },
@@ -817,26 +767,71 @@
         "diagnostics": 0
       }
     ],
-    "testedSourceCommit": "d16309691aac68de5811d40f33196823d12a2cd7"
+    "testedSourceCommit": "cb160ce99bf389dde77242289e00cc3d0bdd51d0"
   },
   "summaryAudit": {
     "files": 81,
     "missingSummaries": 0,
     "syntaxErrors": 0
   },
-  "runtimeObservation": {
-    "baselineCommit": "98b1e68f19be337a5bdb464ab6b15bd88cb7c653",
-    "removedFrameCallbacks": 1,
-    "unscaledIntervalSeconds": 0.25,
-    "scope": "A focused Play Mode fixture observes native host enablement at time scale zero, late-provider activation, one in-flight activation across enable cycles, and timer and watcher cleanup on shutdown. Separate Windows tests exercise bounded degraded watcher polling and stable external-file review. The four existing Unity reload configurations still pass.",
-    "passedReloadModes": [
-      "Geurts.GameForge.Settings.Tests.SettingsReloadModesTests.BothReloadsDisabled",
-      "Geurts.GameForge.Settings.Tests.SettingsReloadModesTests.DomainReloadDisabled",
-      "Geurts.GameForge.Settings.Tests.SettingsReloadModesTests.NormalReload",
-      "Geurts.GameForge.Settings.Tests.SettingsReloadModesTests.SceneReloadDisabled"
-    ]
+  "inputConflictIndex": {
+    "baselineCommit": "f57e1489da2ee73614e54c22f7f9cfb2b7ec975c",
+    "comparison": [
+      {
+        "actions": 32,
+        "baseline": {
+          "samples": [
+            6673.675,
+            5978.425,
+            6175.7083,
+            6399.1208,
+            5939.3542
+          ],
+          "medianMicroseconds": 6175.7083
+        },
+        "candidate": {
+          "samples": [
+            2748.8458,
+            2938.225,
+            2806.9667,
+            3066.8542,
+            2796.3958
+          ],
+          "medianMicroseconds": 2806.9667
+        }
+      },
+      {
+        "actions": 256,
+        "baseline": {
+          "samples": [
+            211319.5458,
+            206717.175,
+            205509.5875,
+            206442.0083,
+            203828.1042
+          ],
+          "medianMicroseconds": 206442.0083
+        },
+        "candidate": {
+          "samples": [
+            23763.5542,
+            22512.3667,
+            22325.6167,
+            22298.775,
+            22929.9708
+          ],
+          "medianMicroseconds": 22512.3667
+        }
+      }
+    ],
+    "baselineProbePassed": 3,
+    "fixtureProbeSha256": "9847baa5034bbc62ca245c9b59951d9e660118630ac38fcafdd1ed21d95ecf0d",
+    "warmupValidations": 20,
+    "samples": 5,
+    "validationsPerSample": 24,
+    "scope": "Isolated native Unity EditMode SettingsInputProvider.ValidateAll comparison with grouped authored bindings, unique synthetic controls and one deliberate duplicate per map size. Each revision runs the same case-insensitive and interleaved collision test. Package tests exercise alternates, chords, simultaneous maps, Apply and input ownership."
   },
   "unverified": [
-    "Standalone builds, consumer frame-time and consumer adoption are outside this lifecycle fixture."
+    "Consumer frame time, physical input capture and consumer adoption are outside the comparison fixture."
   ]
 }

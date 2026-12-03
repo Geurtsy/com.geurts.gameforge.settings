@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.9
+
+- Index projected input bindings by control or chord before checking for collisions. Preserve conflict order and Apply validation.
+
 ## 0.9.8
 
 - Run late-provider and external-file observation on an owned unscaled timer. Stop the timer when the runtime host disables or shuts down, and keep each activation pass single-flight.

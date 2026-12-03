@@ -85,9 +85,19 @@ namespace Geurts.GameForge.Settings
                     foreach (var alternate in DecodeAdditional(value, additional.Action.id))
                         candidates.Add(new CollisionCandidate(setting.Definition.Id, additional.Action, alternate.Value, "", -1));
             }
+            // Link matching controls in candidate order so the first reported collision remains stable.
+            var nextMatching = new int[candidates.Count];
+            var firstBySignature = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            for (int index = candidates.Count - 1; index >= 0; index--)
+            {
+                string signature = candidates[index].Signature;
+                nextMatching[index] = firstBySignature.TryGetValue(signature, out int next) ? next : -1;
+                firstBySignature[signature] = index;
+            }
+
             var conflicts = new List<ForgeSettingsConflict>(); var reported = new HashSet<string>(StringComparer.Ordinal);
             for (int first = 0; first < candidates.Count; first++)
-                for (int second = first + 1; second < candidates.Count; second++)
+                for (int second = nextMatching[first]; second >= 0; second = nextMatching[second])
                 {
                     var left = candidates[first]; var right = candidates[second];
                     bool concurrent = left.Action.actionMap == right.Action.actionMap || (left.Action.actionMap.enabled && right.Action.actionMap.enabled)
@@ -95,7 +105,7 @@ namespace Geurts.GameForge.Settings
                     if (!concurrent || (left.Action == right.Action && left.ModifierRoot >= 0 && left.ModifierRoot == right.ModifierRoot)) continue;
                     bool overlap = string.IsNullOrEmpty(left.Groups) || string.IsNullOrEmpty(right.Groups)
                         || left.Groups.Split(';').Intersect(right.Groups.Split(';'), StringComparer.OrdinalIgnoreCase).Any();
-                    if (!overlap || !string.Equals(left.Signature, right.Signature, StringComparison.OrdinalIgnoreCase)) continue;
+                    if (!overlap) continue;
                     string pair = left.Setting + "|" + right.Setting;
                     if (reported.Add(pair)) conflicts.Add(new ForgeSettingsConflict(new[] { left.Setting, right.Setting }.Distinct(),
                         left.Action.name + " and " + right.Action.name + " use the same control (" + left.Signature + "). Change or remove a binding before Apply."));
