@@ -1,0 +1,155 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using Geurts.GameForge.God;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Geurts.GameForge.Settings.Tests
+{
+    /// <summary>Exercises the real Settings inspection registration and compares it with the released summary.</summary>
+    public sealed class SettingsInspectionProbe
+    {
+        private const string Owner = "com.geurts.gameforge.inspection-validation";
+        private const string Setting = "fixture.inspection.primary";
+
+        /// <summary>Verifies that the diagnostic read observes live state and releases with the owner.</summary>
+        [Test]
+        public async Task InspectionReportsCurrentStateWithoutAvailabilityReads()
+        {
+            using var registry = NewRegistry(out var service, out var inspection);
+            Assert.That(inspection.Audience, Is.EqualTo(FORGE_AUDIENCE.DEVELOPER));
+            Assert.That(inspection.Read(), Is.EqualTo("Definitions: 0; Pending: False; Busy: False"));
+            service.ConfigureStorage(new SettingsMemoryStore());
+            int reads = 0;
+            var actual = ForgeSettingValue.Integer(1);
+            var definition = Descriptor(Setting);
+            var adapter = new SettingsValueAdapter(() => actual, value => actual = value, availability: () => { reads++; return null; });
+            using var connected = service.Register(new SettingsProvider(Owner, new[] { new ForgeSettingRegistration(definition, adapter) }));
+            service.Declare(new[] { Descriptor("fixture.inspection.stopped") });
+            await service.InitializeAsync();
+            reads = 0;
+            Assert.That(inspection.Read(), Is.EqualTo("Definitions: 2; Pending: False; Busy: False"));
+            Assert.That(reads, Is.Zero);
+
+            Assert.That(service.Stage(Setting, ForgeSettingValue.Integer(2)), Is.Null);
+            Assert.That(inspection.Read(), Is.EqualTo("Definitions: 2; Pending: True; Busy: False"));
+            string busy = null;
+            service.Changed += () => { if (service.IsBusy && busy == null) busy = inspection.Read(); };
+            await service.ApplyAsync();
+            Assert.That(busy, Is.EqualTo("Definitions: 2; Pending: True; Busy: True"));
+            Assert.That(actual.AsInteger(), Is.EqualTo(2));
+            Assert.That(inspection.Read(), Is.EqualTo("Definitions: 2; Pending: False; Busy: False"));
+            reads = 0;
+            Assert.That(service.Snapshot().Single(item => item.Definition.Id == Setting).Available, Is.True);
+            Assert.That(reads, Is.EqualTo(1));
+
+            connected.Dispose();
+            Assert.That(inspection.Read(), Is.EqualTo("Definitions: 2; Pending: False; Busy: False"));
+            registry.Unregister(SettingsBrick.PackageId);
+            Assert.That(ForgeDiagnostics.Values.Contains(inspection), Is.False);
+            Assert.That(inspection.Read(), Is.EqualTo("Stopped"));
+        }
+
+        /// <summary>Benchmarks the released formatting path and the current registered reader on the same coordinator.</summary>
+        /// <param name="definitions">The number of prespecified connected rows.</param>
+        [TestCase(0)]
+        [TestCase(128)]
+        public void MeasureRegisteredReader(int definitions)
+        {
+            using var registry = NewRegistry(out var service, out var inspection);
+            int availabilityReads = 0;
+            var initial = ForgeSettingValue.Integer(1);
+            var adapter = new SettingsValueAdapter(() => initial, _ => { }, availability: () => { availabilityReads++; return null; });
+            using var token = service.Register(new SettingsProvider(Owner, Enumerable.Range(0, definitions)
+                .Select(index => new ForgeSettingRegistration(Descriptor("fixture.inspection.row" + index), adapter))));
+            Func<string> previous = () =>
+                "Definitions: " + service.Snapshot().Count + "; Pending: " + service.HasPending + "; Busy: " + service.IsBusy;
+            Func<string> current = inspection.Read;
+            Assert.That(current(), Is.EqualTo(previous()));
+            for (int step = 0; step < 128; step++) { previous(); current(); }
+            for (int sample = 0; sample < 7; sample++)
+            {
+                if (sample % 2 == 0)
+                {
+                    Measure(previous, "baseline", sample);
+                    Measure(current, "candidate", sample);
+                }
+                else
+                {
+                    Measure(current, "candidate", sample);
+                    Measure(previous, "baseline", sample);
+                }
+            }
+
+            // Both paths retain identical output, and a current snapshot still asks each live adapter once.
+            Assert.That(availabilityReads, Is.EqualTo(definitions * (129 + 7 * 2048)));
+        }
+
+        /// <summary>Runs a warmed timing sample with thread-local allocation accounting.</summary>
+        /// <param name="read">The registered or released inspection route.</param>
+        /// <param name="role">The role of the measurement in the pair.</param>
+        /// <param name="sample">The stable pairing index.</param>
+        private static void Measure(Func<string> read, string role, int sample)
+        {
+            var beforeBytes = GC.GetAllocatedBytesForCurrentThread();
+            long beforeTime = Stopwatch.GetTimestamp();
+            string observed = null;
+            for (int index = 0; index < 2048; index++) observed = read();
+            long ticks = Stopwatch.GetTimestamp() - beforeTime;
+            long bytes = GC.GetAllocatedBytesForCurrentThread() - beforeBytes;
+            GC.KeepAlive(observed);
+            Console.WriteLine(FormattableString.Invariant($"settings-inspection,{role},{sample},2048,{ticks},{Stopwatch.Frequency},{bytes}"));
+        }
+
+        /// <summary>Builds a stable fixture definition without a scene or persistent asset.</summary>
+        /// <param name="id">The definition identity.</param>
+        /// <returns>The validated descriptor.</returns>
+        private static ForgeSettingDescriptor Descriptor(string id) =>
+            new ForgeSettingDescriptor(id, Owner, "Validation setting", "Fixture-owned inspection setting", ForgeSettingValue.Integer(1));
+
+        /// <summary>Starts the Settings brick in its own registry and selects only that registry's inspection.</summary>
+        /// <param name="service">The active Settings coordinator.</param>
+        /// <param name="inspection">The registered read-only callback to verify.</param>
+        /// <returns>The registry that controls all fixture lifetime.</returns>
+        private static BrickRegistry NewRegistry(out SettingsService service, out ForgeInspection inspection)
+        {
+            Assert.That(Application.isBatchMode && File.Exists(".geurts-settings-inspection-fixture"), Is.True);
+            var before = ForgeDiagnostics.Values;
+            var defaults = new BrickSettingsBundle { bricks = new[] { new BrickSettingsRecord { id = SettingsBrick.PackageId } } };
+            var registry = new BrickRegistry(new BrickSettingsStore(Path.GetFullPath("Library/SettingsInspectionValidation"), defaults));
+            try
+            {
+                registry.Register(new FixtureFoundation());
+                registry.Register(new SettingsBrick());
+                Assert.That(registry.Find(SettingsBrick.PackageId).Status, Is.EqualTo(BRICK_STATUS.RUNNING));
+                Assert.That(registry.TryGet<IForgeSettingsService>(out var provider), Is.True);
+                service = (SettingsService)provider;
+                inspection = ForgeDiagnostics.Values.Except(before).Single(value => value.Owner == SettingsBrick.PackageId);
+                return registry;
+            }
+            catch
+            {
+                registry.Dispose();
+                throw;
+            }
+        }
+
+        /// <summary>Supplies the God identity required to exercise the real Settings brick inside the isolated registry.</summary>
+        private sealed class FixtureFoundation : IBrick
+        {
+            public string Id => BrickHost.GodId;
+            public string DisplayName => "Isolated inspection foundation";
+            public string Version => "0.0.1";
+            public string[] Dependencies => Array.Empty<string>();
+            /// <summary>Leaves global Unity state untouched while the fixture starts its dependents.</summary>
+            /// <param name="context">The fixture registry's owned context.</param>
+            public void Start(BrickContext context) { }
+            /// <summary>Ends the foundation's inert fixture lifetime.</summary>
+            public void Stop() { }
+        }
+    }
+}
