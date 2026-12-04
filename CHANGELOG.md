@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.12
+
+- Read the Settings diagnostics summary without building a full settings snapshot.
+
 ## 0.9.11
 
 - Check committed Unity metadata in the existing release job using the shared Commandments action.

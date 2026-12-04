@@ -17,7 +17,7 @@ namespace Geurts.GameForge.Settings
         /// <summary>The stable Unity Package Manager identity.</summary>
         public const string PackageId = "com.geurts.gameforge.settings";
         /// <summary>The version shared by the package manifest and God registration.</summary>
-        public const string PackageVersion = "0.9.11";
+        public const string PackageVersion = "0.9.12";
         private SettingsService _service;
         private SettingsRuntimeHost _host;
         private SettingsOptions _runtimeOptions;
@@ -51,7 +51,7 @@ namespace Geurts.GameForge.Settings
                 context.Own(ForgeDiagnostics.Register(new ForgeInspection
                 {
                     Owner = PackageId, Id = "Settings.State." + System.Guid.NewGuid().ToString("N"), Label = "Settings state", Audience = FORGE_AUDIENCE.DEVELOPER,
-                    Read = () => _service == null ? "Stopped" : "Definitions: " + _service.Snapshot().Count + "; Pending: " + _service.HasPending + "; Busy: " + _service.IsBusy
+                    Read = () => _service?.ReadInspectionSummary() ?? "Stopped"
                 }));
                 if (UnityEngine.Application.isPlaying)
                 {

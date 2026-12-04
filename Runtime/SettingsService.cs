@@ -148,6 +148,14 @@ namespace Geurts.GameForge.Settings
         public IDisposable RegisterRule(ISettingsRule rule)
         { CheckMutable(); if (rule == null) throw new ArgumentNullException(nameof(rule)); _rules.Add(rule); Notify(); return new Release(() => { _rules.Remove(rule); if (!_disposed) Notify(); }); }
 
+        /// <summary>Reports the coordinator state without consulting individual adapters.</summary>
+        /// <returns>The registered definition count, pending status and current operation state.</returns>
+        internal string ReadInspectionSummary()
+        {
+            CheckThread();
+            return "Definitions: " + _entries.Count + "; Pending: " + HasPending + "; Busy: " + IsBusy;
+        }
+
         /// <summary>Returns an ordered read-only snapshot using one current availability check per setting.</summary>
         /// <returns>Captured draft, accepted, effective and persisted facets, including unavailable settings.</returns>
         public IReadOnlyList<ForgeSettingState> Snapshot()

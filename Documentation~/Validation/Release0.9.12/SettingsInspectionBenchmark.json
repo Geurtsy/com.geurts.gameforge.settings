@@ -1,0 +1,152 @@
+{
+  "baselineCommit": "d4dd0711267b2298d55dbce973090e3facc267cf",
+  "testedSourceCommit": "bfd02942aeaaf874ff63ad87a38cd237465412f5",
+  "unityVersion": "6000.6.10f1",
+  "pairedSamplesPerWorkload": 7,
+  "readsPerSample": 2048,
+  "scope": "The prior released expression and actual registered candidate ran on the same coordinator in one Unity Editor process. Timing covers synchronous diagnostic reads. No allocation reduction is inferred from the thread allocation counter.",
+  "workloads": [
+    {
+      "definitions": 0,
+      "baselineAvailabilityCallsPerRead": 0,
+      "candidateAvailabilityCallsPerRead": 0,
+      "baseline": {
+        "medianMicrosecondsPerRead": 3.35791015625,
+        "samples": [
+          {
+            "microsecondsPerRead": 1.3427734375,
+            "reportedThreadAllocationBytes": 0
+          },
+          {
+            "microsecondsPerRead": 4.71767578125,
+            "reportedThreadAllocationBytes": 0
+          },
+          {
+            "microsecondsPerRead": 6.03134765625,
+            "reportedThreadAllocationBytes": 0
+          },
+          {
+            "microsecondsPerRead": 3.35791015625,
+            "reportedThreadAllocationBytes": 0
+          },
+          {
+            "microsecondsPerRead": 3.430126953125,
+            "reportedThreadAllocationBytes": 0
+          },
+          {
+            "microsecondsPerRead": 1.80146484375,
+            "reportedThreadAllocationBytes": 0
+          },
+          {
+            "microsecondsPerRead": 1.82861328125,
+            "reportedThreadAllocationBytes": 0
+          }
+        ]
+      },
+      "candidate": {
+        "medianMicrosecondsPerRead": 3.081396484375,
+        "samples": [
+          {
+            "microsecondsPerRead": 1.059814453125,
+            "reportedThreadAllocationBytes": 0
+          },
+          {
+            "microsecondsPerRead": 3.081396484375,
+            "reportedThreadAllocationBytes": 0
+          },
+          {
+            "microsecondsPerRead": 3.71904296875,
+            "reportedThreadAllocationBytes": 0
+          },
+          {
+            "microsecondsPerRead": 3.577001953125,
+            "reportedThreadAllocationBytes": 0
+          },
+          {
+            "microsecondsPerRead": 4.46826171875,
+            "reportedThreadAllocationBytes": 0
+          },
+          {
+            "microsecondsPerRead": 1.65361328125,
+            "reportedThreadAllocationBytes": 0
+          },
+          {
+            "microsecondsPerRead": 1.60927734375,
+            "reportedThreadAllocationBytes": 0
+          }
+        ]
+      }
+    },
+    {
+      "definitions": 128,
+      "baselineAvailabilityCallsPerRead": 128,
+      "candidateAvailabilityCallsPerRead": 0,
+      "baseline": {
+        "medianMicrosecondsPerRead": 35.75732421875,
+        "samples": [
+          {
+            "microsecondsPerRead": 35.664501953125,
+            "reportedThreadAllocationBytes": 0
+          },
+          {
+            "microsecondsPerRead": 37.141650390625,
+            "reportedThreadAllocationBytes": 0
+          },
+          {
+            "microsecondsPerRead": 34.686572265625,
+            "reportedThreadAllocationBytes": 0
+          },
+          {
+            "microsecondsPerRead": 34.086279296875,
+            "reportedThreadAllocationBytes": 0
+          },
+          {
+            "microsecondsPerRead": 35.75732421875,
+            "reportedThreadAllocationBytes": 0
+          },
+          {
+            "microsecondsPerRead": 39.010595703125,
+            "reportedThreadAllocationBytes": 0
+          },
+          {
+            "microsecondsPerRead": 38.99775390625,
+            "reportedThreadAllocationBytes": 0
+          }
+        ]
+      },
+      "candidate": {
+        "medianMicrosecondsPerRead": 5.2052734375,
+        "samples": [
+          {
+            "microsecondsPerRead": 5.253271484375,
+            "reportedThreadAllocationBytes": 0
+          },
+          {
+            "microsecondsPerRead": 4.682861328125,
+            "reportedThreadAllocationBytes": 0
+          },
+          {
+            "microsecondsPerRead": 5.350146484375,
+            "reportedThreadAllocationBytes": 0
+          },
+          {
+            "microsecondsPerRead": 4.85732421875,
+            "reportedThreadAllocationBytes": 0
+          },
+          {
+            "microsecondsPerRead": 4.8078125,
+            "reportedThreadAllocationBytes": 0
+          },
+          {
+            "microsecondsPerRead": 6.43193359375,
+            "reportedThreadAllocationBytes": 0
+          },
+          {
+            "microsecondsPerRead": 5.2052734375,
+            "reportedThreadAllocationBytes": 0
+          }
+        ]
+      }
+    }
+  ]
+}
